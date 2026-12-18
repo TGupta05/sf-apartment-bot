@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SF apartment finder</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e6e4df;
+    --accent: #1f5fd1; --good: #1d7a46; --good-bg: #e6f4ec; --warn: #9a5b00; --warn-bg: #fdf1dc;
+    --bad: #b42318; --bad-bg: #fde8e6; --chip: #efeee9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --card: #1e1e21; --ink: #f2f2f3; --muted: #9a9aa1; --line: #2e2e33;
+      --accent: #7aa7ff; --good: #6fd39b; --good-bg: #183225; --warn: #f2bd5c; --warn-bg: #3a2c12;
+      --bad: #ff8a7f; --bad-bg: #3d1a17; --chip: #2a2a2e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  header { padding: 24px 20px 8px; max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 10px; }
+  nav button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 7px 12px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; }
+  nav button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  nav .n { opacity: .65; margin-left: 4px; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); }
+  select, input[type=number] { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+  input[type=number] { width: 90px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 60px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .card img { width: 100%; height: 190px; object-fit: cover; background: var(--chip); display: block; }
+  .noimg { height: 190px; display: grid; place-items: center; color: var(--muted); background: var(--chip); font-size: 13px; }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .price { font-size: 19px; font-weight: 650; }
+  .meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .title { font-size: 14px; text-decoration: none; color: var(--accent); }
+  .title:hover { text-decoration: underline; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
+  .chip.good { background: var(--good-bg); color: var(--good); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .why { font-size: 12.5px; color: var(--bad); background: var(--bad-bg); border-radius: 8px; padding: 6px 8px; }
+  .actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
+  .actions button { flex: 1; font: inherit; font-size: 13px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 6px; cursor: pointer; }
+  .actions button:hover { background: var(--chip); }
+  .actions button.on { background: var(--good-bg); color: var(--good); border-color: transparent; }
+  details { font-size: 13px; color: var(--muted); }
+  details p { white-space: pre-line; margin: 6px 0 0; color: var(--ink); max-height: 220px; overflow: auto; }
+  .empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 60px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SF apartment finder</h1>
+  <div class="sub" id="sub">Loading…</div>
+  <nav id="tabs"></nav>
+  <div class="filters">
+    <label>Neighborhood <select id="hood"><option value="">All</option></select></label>
+    <label>Max $ <input id="max" type="number" step="250" placeholder="8000"></label>
+    <label>Sort <select id="sort"><option value="rank">Best match</option><option value="new">Newest</option><option value="price">Price</option></select></label>
+  </div>
+</header>
+<main id="list"></main>
+
+<script>
+// Listing text comes from the web: it is always inserted as text, never as HTML.
+const TABS = [
+  ["best", "Best matches", l => l.status === "top" || l.status === "match"],
+  ["confirm", "Confirm laundry/cats", l => l.status === "confirm"],
+  ["suspicious", "Suspicious", l => l.status === "suspicious"],
+  ["contacted", "Contacted", null],
+  ["hidden", "Hidden by you", null],
+];
+const store = {
+  get: k => JSON.parse(localStorage.getItem("apt:" + k) || "{}"),
+  set: (k, v) => localStorage.setItem("apt:" + k, JSON.stringify(v)),
+};
+let data = { listings: [] }, tab = "best";
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const titleCase = s => (s || "").replace(/\b\w/g, c => c.toUpperCase());
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
+}
+
+function chips(l) {
+  const c = [];
+  c.push(l.laundry === "yes" ? ["In-unit W/D", "good"] : ["W/D? confirm", "warn"]);
+  c.push(l.cats === "yes" ? ["Cats OK", "good"] : ["Cats? confirm", "warn"]);
+  if (l.parking === "yes") c.push(["Parking", "good"]);
+  if (l.dishwasher) c.push(["Dishwasher", "good"]);
+  if (l.sunny) c.push(["Sunny", "good"]);
+  if (l.quiet) c.push(["Quiet / rear", "good"]);
+  if (l.noisy) c.push(["Maybe noisy", "warn"]);
+  if (l.ai_phrases >= 4 && l.status !== "suspicious") c.push(["AI-ish text", "warn"]);
+  if (l.scam_score >= 3 && l.status !== "suspicious") c.push([`Scam risk ${l.scam_score}`, "bad"]);
+  c.push([l.source, ""]);
+  return el("div", { class: "chips" }, c.map(([t, k]) => el("span", { class: "chip " + k }, t)));
+}
+
+const safe = u => /^https?:\/\//i.test(u || "") ? u : "#";
+function card(l) {
+  const hidden = store.get("hidden"), contacted = store.get("contacted");
+  const beds = l.beds ? `${l.beds} bd` : "? bd", baths = l.baths ? ` · ${l.baths} ba` : "";
+  const img = l.images && l.images[0]
+    ? el("img", { src: safe(l.images[0]), alt: "", loading: "lazy", referrerpolicy: "no-referrer" })
+    : el("div", { class: "noimg" }, "No photo");
+  const toggle = (key, id, btn) => { const s = store.get(key); s[id] ? delete s[id] : (s[id] = Date.now()); store.set(key, s); render(); };
+  return el("article", { class: "card" },
+    el("a", { href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, img),
+    el("div", { class: "body" },
+      el("div", { class: "head" },
+        el("span", { class: "price" }, "$" + (l.price || 0).toLocaleString()),
+        el("span", { class: "meta" }, `${beds}${baths} · ${titleCase(l.neighborhood) || l.source}`)),
+      el("a", { class: "title", href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, l.title || "(no title)"),
+      el("div", { class: "meta" }, [l.address, "found " + ago(l.first_seen)].filter(Boolean).join(" · ")),
+      chips(l),
+      l.status === "suspicious" && el("div", { class: "why" }, "Hidden because: " + (l.scam_reasons || []).join("; ")),
+      l.body && el("details", {}, el("summary", {}, "Description"), el("p", {}, l.body)),
+      el("div", { class: "actions" },
+        el("button", { class: contacted[l.id] ? "on" : "", onclick: () => toggle("contacted", l.id) }, contacted[l.id] ? "✓ Contacted" : "Mark contacted"),
+        el("button", { onclick: () => toggle("hidden", l.id) }, hidden[l.id] ? "Unhide" : "Hide"))));
+}
+
+function render() {
+  const hidden = store.get("hidden"), contacted = store.get("contacted");
+  const hood = document.getElementById("hood").value;
+  const max = +document.getElementById("max").value || Infinity;
+  const sort = document.getElementById("sort").value;
+  const inTab = (t, l) => {
+    if (t === "hidden") return hidden[l.id];
+    if (hidden[l.id]) return false;
+    if (t === "contacted") return contacted[l.id];
+    return TABS.find(x => x[0] === t)[2](l);
+  };
+  const nav = document.getElementById("tabs"); nav.replaceChildren();
+  for (const [k, label] of TABS) {
+    const n = data.listings.filter(l => inTab(k, l)).length;
+    nav.append(el("button", { "aria-pressed": String(k === tab), onclick: () => { tab = k; render(); } }, label, el("span", { class: "n" }, n)));
+  }
+  let rows = data.listings.filter(l => inTab(tab, l) && (!hood || l.neighborhood === hood) && (l.price || 0) <= max);
+  rows.sort(sort === "price" ? (a, b) => a.price - b.price : sort === "new" ? (a, b) => (b.first_seen > a.first_seen ? 1 : -1) : (a, b) => b.rank - a.rank);
+  const list = document.getElementById("list");
+  list.replaceChildren(...(rows.length ? rows.map(card) : [el("div", { class: "empty" }, "Nothing here yet.")]));
+}
+
+fetch("listings.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  data = d;
+  const c = d.config || {};
+  document.getElementById("sub").textContent =
+    `${c.min_bedrooms || 2}+ bd · up to $${(c.max_price || 8000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${d.updated ? ago(d.updated) : "never"}`;
+  const hoodSel = document.getElementById("hood");
+  for (const h of c.neighborhoods || []) hoodSel.append(el("option", { value: h }, titleCase(h)));
+  for (const id of ["hood", "max", "sort"]) document.getElementById(id).oninput = render;
+  render();
+}).catch(() => { document.getElementById("sub").textContent = "No listings yet: the bot hasn't run."; });
+</script>
+</body>
+</html>

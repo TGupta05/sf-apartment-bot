@@ -1,0 +1,41 @@
+# What the bot looks for. Edit this file on GitHub to change the search;
+# the next hourly run picks it up.
+
+search:
+  min_bedrooms: 2
+  min_bathrooms: 1
+  max_price: 8000          # hard limit: anything above is ignored
+  ideal_price: 7000        # instant phone alerts only at or below this
+  sweet_spot: [6000, 7000] # ranked highest; cheaper is fine too
+
+  # Required, but a listing that doesn't say either way is still shown,
+  # ranked lower and tagged "confirm".
+  require_in_unit_laundry: true
+  require_cats_ok: true
+
+  # Always excluded.
+  exclude_furnished: true
+  exclude_sublets: true    # sublets, short-term, rooms, shared housing
+
+  # Raise a listing's rank when present.
+  nice_to_haves: [parking, dishwasher, sunlight, quiet]
+
+neighborhoods:
+  - lower haight
+  - cole valley
+  - castro
+  - noe valley
+  - nopa
+  - haight ashbury
+  - japantown
+  - mission
+  - potrero hill
+
+schedule:
+  timezone: America/Los_Angeles
+  first_hour: 7        # 7am
+  last_hour: 21        # 9pm (the run that starts in the 9pm hour is the last)
+  digest_hour: 18      # daily email digest goes out with the first run at/after 6pm
+
+scam_filter:
+  hide_at_score: 5     # listings scoring this or more go to the "Suspicious" tab only
