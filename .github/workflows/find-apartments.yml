@@ -1,0 +1,41 @@
+name: Find apartments
+
+on:
+  schedule:
+    # Every hour that could be 7am-9pm in San Francisco (UTC, covers both PST and PDT).
+    # The script itself skips runs outside 7am-9pm Pacific.
+    - cron: "7 14-23,0-5 * * *"
+  workflow_dispatch: {}   # "Run workflow" button: runs right away, any hour
+
+permissions:
+  contents: write   # to save state and the dashboard's listings.json
+
+concurrency:
+  group: apartment-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Find and score listings
+        run: python -m bot.main ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+      - name: Save results
+        run: |
+          git config user.name "apartment-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/listings.json
+          git diff --cached --quiet || (git commit -q -m "Update listings" && git push -q)
