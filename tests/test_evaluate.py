@@ -52,3 +52,33 @@ def test_not_false_positives():
 def test_bmr_not_called_scam():
     l = run(title="2BR BMR unit", price=2360, body="Below market rate unit, income limits apply (80% AMI). W/D in unit, cats ok. " * 3)
     assert l["status"] != "suspicious"
+
+
+def test_no_subletting_policy_is_not_a_sublet():
+    ok = "In-unit W/D. Cats OK. "
+    for rule in ("Subletting is strictly prohibited. Contact staff should you come across a sublet or short term stay at this location.",
+                 "No sublets or short-term rentals.", "Subleasing not allowed.", "Laundry room available too."):
+        l = run(title="2BR", body=ok * 4 + rule)
+        assert l["status"] == "top", (rule, l.get("exclude_reason"))
+    for real in ("This is a sublet, no pets issue.", "Sublease available Jan to March.", "Room available in shared flat."):
+        assert run(title="2BR", body=ok * 4 + real)["exclude_reason"].startswith("sublet"), real
+
+
+def test_site_facts_and_trust():
+    l = run(title="2BR", body="Nestled oasis, stunning vibrant retreat, seamless haven awaits. Washer / Dryer: in Unit. " * 2,
+            trusted=True, image_count=None, facts={"cats": "yes"})
+    assert l["status"] == "top" and l["laundry"] == "yes"
+    assert run(title="2BR", body="Amenities: Onsite Coin Operated Laundry. ", trusted=True, facts={"cats": "yes"})["exclude_reason"] == "no in-unit laundry"
+    assert run(title="2BR", body="W/D in unit. Cats not allowed, Dogs allowed. " * 5)["exclude_reason"] == "no cats"
+
+
+def test_same_unit_across_sites():
+    from bot.evaluate import same_unit
+    cl = {**BASE, "title": "1040 Ashbury@Downey/2BA", "address": "Ashbury near Downey"}
+    mgr = {**BASE, "source": "Manager", "title": "Nice flat", "address": "1040 Ashbury St #2, San Francisco, CA"}
+    assert same_unit(mgr, [cl]) is cl
+    assert same_unit({**mgr, "price": 1}, [cl]) is None
+    assert same_unit({**mgr, "address": "1040 Ashbury St #3"}, [{**mgr, "source": "Craigslist"}]) is None
+    assert same_unit({**mgr, "address": "2 bedroom home", "title": "20 min to BART"}, [cl]) is None
+    a = {**BASE, "title": "2 bedroom + office w/ 2 decks and yard  ~ J.Wavro"}
+    assert same_unit({**BASE, "source": "J.Wavro", "title": "2 bedroom + office w/ 2 decks and yard"}, [a]) is a

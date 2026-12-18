@@ -39,3 +39,20 @@ schedule:
 
 scam_filter:
   hide_at_score: 5     # listings scoring this or more go to the "Suspicious" tab only
+
+# Property managers' own websites. Delete a line to stop checking that company.
+property_managers:
+  - {name: RentSFNow, type: rentsfnow}
+  - {name: J.Wavro, type: jwavro}
+  - {name: Rentals in SF, type: rentalsinsf}
+  - {name: Rentals Inc, type: rentalsinc}
+  - {name: Chandler Properties, type: appfolio, account: chandlerproperties}
+  - {name: Gordon Property Mgmt, type: appfolio, account: gordon}
+  - {name: Gaetani Real Estate, type: appfolio, account: gaetanirealestate}
+  - {name: Structure Properties, type: appfolio, account: spsf}
+  - {name: SF City Rents, type: appfolio, account: sfcityrents}
+  - {name: Hayes Management, type: appfolio, account: hayesmanagement}
+  - {name: HRH Real Estate, type: appfolio, account: hrhre}
+  - {name: Bay Property Group, type: appfolio, account: baypropertygroup}
+  - {name: Mavericks, type: buildium, account: mavericks, may_be_empty: true}
+  - {name: KeyOpp, type: buildium, account: keyopp, may_be_empty: true}

@@ -17,11 +17,13 @@ def _has(pattern, text):
 
 # ---------- features ----------
 
-IN_UNIT = r"(w/?d|washer\s*(/|&|and)\s*dryer|laundry)\s*(is\s*)?(in[\s-]*unit|inside the unit|in the unit|in apartment|in[\s-]*suite)|in[\s-]*unit\s*(w/?d|washer|laundry)|private (laundry|washer)"
-SHARED_LAUNDRY = r"laundry (in|on) (bldg|building|site|premises)|shared laundry|coin[\s-]*(op|operated)? laundry|laundromat|w/d hookups|no laundry"
+IN_UNIT = r"(w/?d|washer\s*(/|&|and)\s*dryer|laundry)\s*(is\s*)?(in[\s-]*unit|inside the unit|in the unit|in apartment|in[\s-]*suite)|in[\s-]*unit\s*(w/?d|washer|laundry)|private (laundry|washer)|washer\s*/\s*dryer:\s*in unit"
+SHARED_LAUNDRY = r"laundry (in|on)[\s-]*(the )?(bldg|building|site|premises)|(shared|communal|common[\s-]*area|on[\s-]*site)[\s,-]*(on[\s-]*site )?laundry|coin[\s-]*(op\.?|operated)?[\s-]*laundry|laundromat|w/d hookups|no laundry"
 
 
 def laundry(listing):
+    if listing.get("facts", {}).get("laundry"):
+        return listing["facts"]["laundry"]  # stated in a field on the manager's site
     attrs = " | ".join(listing.get("attrs", []))
     text = listing.get("title", "") + "\n" + listing.get("body", "")
     if listing.get("from_saved_search"):
@@ -34,11 +36,13 @@ def laundry(listing):
 
 
 def cats(listing):
+    if listing.get("facts", {}).get("cats"):
+        return listing["facts"]["cats"]
     attrs = " | ".join(listing.get("attrs", []))
     text = listing.get("title", "") + "\n" + listing.get("body", "")
     if listing.get("from_saved_search"):
         return "yes"
-    if _has(r"no (pets|cats|animals)|pets? (are )?not (allowed|permitted|accepted)|no pet policy|dogs only", text):
+    if _has(r"no (pets|cats|animals)|pets? (are )?not (allowed|permitted|accepted)|cats? (are )?not (allowed|permitted|accepted)|no pet policy|dogs only", text):
         return "no"
     if "cats are ok" in attrs or _has(r"cats? (ok|okay|allowed|welcome|friendly|considered)|pet[\s-]*friendly|pets? (ok|okay|allowed|welcome|considered)|cat[\s-]*friendly", text):
         return "yes"
@@ -60,9 +64,22 @@ SUBLET = (
     r"|short[\s-]*term (rental|stay|sublet|housing|only)"
     r"|(month[\s-]*to[\s-]*month|short[\s-]*term) only"
     r"|temporary (housing|rental)|corporate (housing|rental)"
-    r"|room (for rent|available)|private room|roommate (wanted|needed)|looking for (a )?roommate"
+    r"|(?<!laundry )(?<!storage )(?<!bike )(?<!package )room (for rent|available)|private room|roommate (wanted|needed)|looking for (a )?roommate"
     r"|\bshared (apartment|house|flat)\b|\b\d\s*[-\u2013]\s*\d+\s*mo(nth)?s?\b"
 )
+
+
+# House rules like "Subletting is strictly prohibited" don't make it a sublet.
+_SUB = r"(sub[\s-]*(lets?|leases?|letting|leasing)|short[\s-]*term (rentals?|stays?|sublets?|leases?))"
+SUBLET_RULE = (
+    rf"\bno {_SUB}(\s*(or|and|/|,)\s*{_SUB})*"
+    rf"|\b{_SUB}(\s*(or|and|/|,)\s*{_SUB})*\s+(is |are )?(strictly |absolutely )?(not (allowed|permitted|accepted)|prohibited|forbidden)"
+    rf"|(come across|encounter) (a |any )?{_SUB}(\s*(or|and|/)\s*{_SUB})*"
+)
+
+
+def is_sublet(text):
+    return _has(SUBLET, re.sub(SUBLET_RULE, " ", text, flags=re.I))
 
 
 def furnished(listing):
@@ -86,7 +103,9 @@ def features(listing):
         "quiet": _has(r"\bquiet\b|rear (unit|of the building)|back of (the )?building|faces? (the )?(back|rear|garden|yard|courtyard)|garden[\s-]*facing|courtyard[\s-]*facing|not street[\s-]*facing|peaceful|tranquil", text),
         "noisy": _has(r"street[\s-]*facing|faces? (the )?street|above (a |the )?(bar|restaurant|cafe|store|shop)|busy (street|corner)|on (market|mission|valencia|divisadero|haight|castro|24th|church|fillmore|geary|van ness|cesar chavez|potrero) st(reet)?\b", text) and not _has(r"not street[\s-]*facing", text),
         "furnished": furnished(listing),
-        "sublet": _has(SUBLET, text) or _has(r"rent period: (daily|weekly)", " | ".join(listing.get("attrs", []))),
+        "sublet": is_sublet(text) or (
+            # Posters sometimes pick "weekly" by mistake on a normal monthly rent.
+            (listing.get("price") or 0) < 3000 and _has(r"rent period: (daily|weekly)", " | ".join(listing.get("attrs", [])))),
     }
 
 
@@ -119,6 +138,9 @@ EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 def scam_check(listing, cfg):
     text = (listing.get("title", "") + "\n" + listing.get("body", "")).lower()
     score, reasons = 0, []
+    if listing.get("trusted"):  # on the property manager's own website
+        listing["ai_phrases"] = 0
+        return score, reasons
 
     for pts, pat, why in SCAM_PATTERNS:
         if re.search(pat, text, re.I):
@@ -186,9 +208,13 @@ def evaluate(listing, cfg, fingerprints):
     # The same description reposted at a different price or place is a common scam.
     fp = body_fingerprint(listing)
     listing["fingerprint"] = fp
-    if fp and fp in fingerprints:
+    if fp and fp in fingerprints and fingerprints[fp].get("id") != listing["id"]:
         prev = fingerprints[fp]
-        if prev.get("price") != listing.get("price") or prev.get("neighborhood") != listing.get("neighborhood"):
+        if listing.get("trusted"):
+            pass  # managers reuse a building's description across units
+        elif prev.get("neighborhood") == listing.get("neighborhood") and prev.get("price") != listing.get("price"):
+            score += 1  # usually two units in one building
+        elif prev.get("neighborhood") != listing.get("neighborhood"):
             score += 4
             reasons.append(f"same text posted before at ${prev.get('price') or '?'} in {prev.get('neighborhood') or '?'}")
         else:
@@ -262,3 +288,37 @@ def rank(listing, cfg):
     if (listing.get("baths") or 0) >= 2:
         r += 4
     return round(r, 1)
+
+
+# ---------- the same unit on two sites ----------
+
+def unit_key(listing):
+    """(street number, street name, beds) from the address or title, plus the unit number."""
+    for text in (listing.get("address"), listing.get("title")):
+        m = re.search(r"\b(\d{2,5})\s+((?:\d+(?:st|nd|rd|th))|[a-z]{3,})", text or "", re.I)
+        if m and not re.match(r"(bed|bath|sq|unit|month|car|min|block|feet|story|bd|br)", m.group(2), re.I):
+            u = re.search(r"(?:#|\bunit\s*|\bapt\.?\s*)\s*#?([a-z]?\d+[a-z]?|[a-z])\b", text, re.I)
+            return (m.group(1), m.group(2).lower(), listing.get("beds")), (u.group(1).lower().lstrip("0") if u else None)
+    return None, None
+
+
+def same_unit(listing, known):
+    """A listing from another site that is the same unit at the same price."""
+    def words(l):
+        return re.sub(r"[^a-z0-9]+", " ", (l.get("title") or "").lower()).strip()
+
+    key, unit = unit_key(listing)
+    title = words(listing)
+    for other in known:
+        if other.get("source") == listing.get("source") or other.get("price") != listing.get("price"):
+            continue
+        # Same headline, e.g. "Sunny flat with yard" / "Sunny flat with yard ~ J.Wavro"
+        a, b = sorted((title, words(other)), key=len)
+        if len(a) >= 25 and b.startswith(a) and other.get("beds") == listing.get("beds"):
+            return other
+        if not key:
+            continue
+        k2, u2 = unit_key(other)
+        if k2 == key and (unit is None or u2 is None or unit == u2):
+            return other
+    return None

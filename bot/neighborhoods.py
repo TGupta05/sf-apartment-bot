@@ -30,7 +30,7 @@ BOXES = {
     "castro": (37.7550, 37.7700, -122.4430, -122.4280),
     "noe valley": (37.7420, 37.7570, -122.4420, -122.4200),
     "mission": (37.7480, 37.7700, -122.4265, -122.4050),
-    "potrero hill": (37.7520, 37.7680, -122.4050, -122.3880),
+    "potrero hill": (37.7490, 37.7680, -122.4050, -122.3880),
 }
 
 # Craigslist area names that are clearly NOT wanted; skipped without opening.

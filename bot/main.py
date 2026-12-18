@@ -8,19 +8,36 @@ import argparse
 import json
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import yaml
 
-from . import craigslist, email_alerts, notify
-from .evaluate import evaluate
+from . import craigslist, email_alerts, managers, notify
+from .evaluate import evaluate, same_unit
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "state.json"
 LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
+MAX_ALERTS = 5      # phone alerts per run; the rest are summed up in one
+RULES_VERSION = 2   # raise after changing the filters: skipped listings get re-checked
+
+
+class Seen(dict):
+    """Remembers which ids came up this run, so long-running ads are not forgotten."""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.touched = set()
+
+    def __contains__(self, key):
+        hit = super().__contains__(key)
+        if hit:
+            self.touched.add(key)
+        return hit
 
 
 def load_json(path, default):
@@ -59,10 +76,15 @@ def main(argv=None):
 
     state = load_json(STATE, {"seen": {}, "fingerprints": {}, "last_digest": None})
     listings = {l["id"]: l for l in load_json(LISTINGS, {"listings": []})["listings"]}
-    seen, fps = state["seen"], state["fingerprints"]
+    if state.get("rules", 1) != RULES_VERSION:
+        state["seen"] = {k: v for k, v in state["seen"].items() if v.get("status") not in ("excluded",)}
+        state["rules"] = RULES_VERSION
+    seen, fps = Seen(state["seen"]), state["fingerprints"]
 
     # ---- collect ----
     new = []
+    pool = ThreadPoolExecutor(max_workers=1)
+    from_managers = pool.submit(managers.collect, cfg, seen)  # alongside Craigslist
     try:
         new += craigslist.collect(cfg, seen)
     except craigslist.Blocked as e:
@@ -71,6 +93,10 @@ def main(argv=None):
                          "Craigslist refused the request from the cloud runner. If this repeats, see README > Troubleshooting.")
     except Exception as e:
         print(f"WARNING: Craigslist failed: {e}")
+    try:
+        new += from_managers.result()
+    except Exception as e:
+        print(f"WARNING: property managers failed: {e}")
     try:
         if not args.dry_run:  # reading marks alert emails as read
             new += [l for l in email_alerts.collect(gmail_user, gmail_pw) if l["id"] not in seen]
@@ -87,6 +113,9 @@ def main(argv=None):
     stamp = now.isoformat(timespec="minutes")
     for l in new:
         evaluate(l, cfg, fps)
+        twin = l["status"] != "excluded" and same_unit(l, listings.values())
+        if twin:
+            l["status"], l["exclude_reason"] = "excluded", f"already found on {twin['source']}"
         counts[l["status"]] = counts.get(l["status"], 0) + 1
         seen[l["id"]] = {"at": stamp, "status": l["status"], "why": l.get("exclude_reason")}
         if l.get("fingerprint") and l["fingerprint"] not in fps:
@@ -97,6 +126,7 @@ def main(argv=None):
         l["first_seen"] = stamp
         l["body"] = (l.get("body") or "")[:1500]
         l.pop("attrs", None)
+        l.pop("facts", None)
         listings[l["id"]] = l
         print(f"  {l['status']:<10} {l['price']} {l.get('neighborhood')} rank={l['rank']} scam={l['scam_score']} | {l['title'][:60]}")
         if l["status"] == "top":
@@ -110,7 +140,12 @@ def main(argv=None):
         notify.ntfy_text(topic, f"Apartment bot is running: {len(alerts)} top matches already listed",
                          f"Open the dashboard to see them. From now on you'll get one alert per new top match. {dashboard_url}")
         alerts = []
-    for l in sorted(alerts, key=lambda x: -x["rank"]):
+    alerts.sort(key=lambda x: -x["rank"])
+    if len(alerts) > MAX_ALERTS:
+        notify.ntfy_text(topic, f"{len(alerts) - MAX_ALERTS} more top matches",
+                         f"Alerts are limited to {MAX_ALERTS} per run. See the rest on the dashboard. {dashboard_url}")
+        alerts = alerts[:MAX_ALERTS]
+    for l in alerts:
         try:
             if notify.ntfy(topic, l):
                 l["alerted"] = stamp
@@ -119,7 +154,11 @@ def main(argv=None):
 
     # ---- forget old ----
     cutoff = (now - timedelta(days=KEEP_DAYS)).isoformat()
-    listings = {k: v for k, v in listings.items() if v.get("first_seen", stamp) >= cutoff}
+    for k in seen.touched:
+        dict.__getitem__(seen, k)["at"] = stamp
+        if k in listings:
+            listings[k]["last_seen"] = stamp
+    listings = {k: v for k, v in listings.items() if v.get("last_seen", v.get("first_seen", stamp)) >= cutoff}
     state["seen"] = {k: v for k, v in seen.items() if not isinstance(v, dict) or v.get("at", stamp) >= cutoff}
     state["fingerprints"] = {k: v for k, v in fps.items() if v.get("at", stamp) >= cutoff}
 
