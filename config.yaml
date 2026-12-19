@@ -49,7 +49,8 @@ schedule:
   digest_hour: 18      # daily email digest goes out with the first run at/after 6pm
 
 scam_filter:
-  hide_at_score: 5     # listings scoring this or more go to the "Suspicious" tab only
+  enabled: false       # true brings the scam checks back
+  hide_at_score: 5     # listings scoring this or more are hidden
 
 # Property managers' own websites. Delete a line to stop checking that company.
 property_managers:

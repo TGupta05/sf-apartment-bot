@@ -65,7 +65,7 @@ def digest_html(groups, dashboard_url):
         parts.extend(_card(l) for l in items)
         parts.append("</table>")
     if dashboard_url:
-        parts.append(f'<p style="margin-top:24px"><a href="{html.escape(dashboard_url)}">Open the dashboard</a> for everything, including listings hidden as suspicious.</p>')
+        parts.append(f'<p style="margin-top:24px"><a href="{html.escape(dashboard_url)}">Open the dashboard</a> to see everything.</p>')
     parts.append("</div>")
     return "".join(parts)
 

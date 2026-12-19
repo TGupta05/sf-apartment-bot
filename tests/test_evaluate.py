@@ -3,6 +3,7 @@ from pathlib import Path
 from bot.evaluate import evaluate
 
 CFG = yaml.safe_load((Path(__file__).parent.parent / "config.yaml").read_text())
+CFG["scam_filter"]["enabled"] = True  # off in config.yaml, still tested
 BASE = dict(id="t", source="Craigslist", url="https://x", price=6400, beds=2, baths=2,
             neighborhood="noe valley", attrs=[], image_count=8, address="24th near Castro", lat=37.75, lon=-122.43)
 
@@ -164,3 +165,13 @@ def test_blocked_areas():
     assert why(lat=None, lon=None, title="Tenderloin 2BR loft") == "in tenderloin"
     assert why(lat=None, lon=None, area_text="western addition") == "in western addition"
     assert why(title="Mission flat, 10 min to SoMa", body=ok + "Close to Civic Center BART.") is None
+
+
+def test_scam_filter_can_be_turned_off():
+    from bot.evaluate import recheck
+    off = {**CFG, "scam_filter": {**CFG["scam_filter"], "enabled": False}}
+    ad = {**BASE, "title": "2BR", "body": "In-unit W/D. Cats OK. Message me on WhatsApp and pay by wire transfer. " * 3}
+    hidden = evaluate(dict(ad), CFG, {})
+    assert hidden["status"] == "suspicious"
+    assert recheck(hidden, off)["status"] == "top" and hidden["scam_score"] == 0
+    assert evaluate(dict(ad), off, {})["status"] == "top"

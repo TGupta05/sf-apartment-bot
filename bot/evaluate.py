@@ -244,7 +244,14 @@ def evaluate(listing, cfg, fingerprints):
 
     listing["scam_score"] = score
     listing["scam_reasons"] = reasons
+    switch_off(listing, cfg)
     return decide(listing, cfg)
+
+
+def switch_off(listing, cfg):
+    """Ignore the scam score when the filter is turned off in config.yaml."""
+    if not cfg["scam_filter"].get("enabled", True):
+        listing["scam_score"], listing["scam_reasons"] = 0, []
 
 
 def recheck(listing, cfg):
@@ -253,6 +260,7 @@ def recheck(listing, cfg):
     old = listing.get("scam_reasons") or []
     listing["scam_reasons"] = reasons + [r for r in old if r.startswith("same text") and r not in reasons]
     listing["scam_score"] = max(score, listing.get("scam_score", 0))
+    switch_off(listing, cfg)
     return decide(listing, cfg)
 
 

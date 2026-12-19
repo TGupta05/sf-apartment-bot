@@ -30,6 +30,7 @@
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); }
   select, input[type=number] { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
   input[type=number] { width: 90px; }
+  .filters button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
   main { max-width: 1100px; margin: 0 auto; padding: 8px 20px 60px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
   .card img { width: 100%; height: 190px; object-fit: cover; background: var(--chip); display: block; }
@@ -65,6 +66,8 @@
     <label>Max $ <input id="max" type="number" step="250" placeholder="Any"></label>
     <label><input id="parking" type="checkbox"> Has parking</label>
     <label>Sort <select id="sort"><option value="rank">Best match</option><option value="new">Newest</option><option value="price">Price</option></select></label>
+    <button id="share" type="button">Share contacted marks</button>
+    <span id="syncmsg" role="status"></span>
   </div>
 </header>
 <main id="list"></main>
@@ -74,7 +77,6 @@
 const TABS = [
   ["best", "Best matches", l => l.status === "top" || l.status === "match"],
   ["confirm", "Needs confirming", l => l.status === "confirm"],
-  ["suspicious", "Suspicious", l => l.status === "suspicious"],
   ["contacted", "Contacted", null],
   ["hidden", "Hidden by you", null],
 ];
@@ -109,8 +111,6 @@ function chips(l) {
   if (l.sunny) c.push(["Sunny", "good"]);
   if (l.quiet) c.push(["Quiet / rear", "good"]);
   if (l.noisy) c.push(["Maybe noisy", "warn"]);
-  if (l.ai_phrases >= 4 && l.status !== "suspicious") c.push(["AI-ish text", "warn"]);
-  if (l.scam_score >= 3 && l.status !== "suspicious") c.push([`Scam risk ${l.scam_score}`, "bad"]);
   c.push([l.source, ""]);
   return el("div", { class: "chips" }, c.map(([t, k]) => el("span", { class: "chip " + k }, t)));
 }
@@ -122,7 +122,7 @@ function card(l) {
   const img = l.images && l.images[0]
     ? el("img", { src: safe(l.images[0]), alt: "", loading: "lazy", referrerpolicy: "no-referrer" })
     : el("div", { class: "noimg" }, "No photo");
-  const toggle = (key, id, btn) => { const s = store.get(key); s[id] ? delete s[id] : (s[id] = Date.now()); store.set(key, s); render(); };
+  const toggle = (key, id, btn) => { const s = store.get(key); s[id] ? delete s[id] : (s[id] = Date.now()); store.set(key, s); render(); if (key === "contacted") queueMark(id, !!s[id]); };
   return el("article", { class: "card" },
     el("a", { href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, img),
     el("div", { class: "body" },
@@ -132,7 +132,6 @@ function card(l) {
       el("a", { class: "title", href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, l.title || "(no title)"),
       el("div", { class: "meta" }, [l.address, "found " + ago(l.first_seen)].filter(Boolean).join(" · ")),
       chips(l),
-      l.status === "suspicious" && el("div", { class: "why" }, "Hidden because: " + (l.scam_reasons || []).join("; ")),
       l.body && el("details", {}, el("summary", {}, "Description"), el("p", {}, l.body)),
       el("div", { class: "actions" },
         el("button", { class: contacted[l.id] ? "on" : "", onclick: () => toggle("contacted", l.id) }, contacted[l.id] ? "✓ Contacted" : "Mark contacted"),
@@ -162,16 +161,90 @@ function render() {
   list.replaceChildren(...(rows.length ? rows.map(card) : [el("div", { class: "empty" }, "Nothing here yet.")]));
 }
 
-fetch("listings.json", { cache: "no-store" }).then(r => r.json()).then(d => {
-  data = d;
-  const c = d.config || {};
+function showHeader() {
+  const c = data.config || {};
   document.getElementById("sub").textContent =
-    `${c.min_bedrooms || 2}+ bd · ${c.min_bathrooms || 1}+ ba · $${(c.min_price || 0).toLocaleString()} to $${(c.max_price || 10000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${d.updated ? ago(d.updated) : "never"}`;
-  const hoodSel = document.getElementById("hood");
-  for (const h of c.neighborhoods || []) hoodSel.append(el("option", { value: h }, titleCase(h)));
-  for (const id of ["hood", "max", "parking", "sort"]) document.getElementById(id).oninput = render;
-  render();
-}).catch(() => { document.getElementById("sub").textContent = "No listings yet: the bot hasn't run."; });
+    `${c.min_bedrooms || 2}+ bd · ${c.min_bathrooms || 1}+ ba · $${(c.min_price || 0).toLocaleString()} to $${(c.max_price || 10000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${data.updated ? ago(data.updated) : "never"}`;
+}
+
+async function load() {
+  try {
+    const d = await (await fetch("listings.json", { cache: "no-store" })).json();
+    const first = !data.updated, changed = d.updated !== data.updated;
+    data = d;
+    if (first) {
+      const hoodSel = document.getElementById("hood");
+      for (const h of (d.config || {}).neighborhoods || []) hoodSel.append(el("option", { value: h }, titleCase(h)));
+    }
+    if (changed) render();
+    showHeader();
+  } catch {
+    if (data.updated) showHeader();
+    else document.getElementById("sub").textContent = "No listings yet: the bot hasn't run.";
+  }
+}
+
+// ---- "Contacted" marks shared between computers ----
+// The Google script's address works like a password: it is kept in this browser only.
+const SYNC_URL = /^https:\/\/script\.google\.com\/(a\/)?macros\/[\w.\/-]+\/exec$/;
+const syncUrl = () => localStorage.getItem("apt:sync") || "";
+const say = t => { document.getElementById("syncmsg").textContent = t; };
+let syncing = false, again = false;
+
+function queueMark(id, on) {
+  if (!syncUrl()) return;
+  const p = store.get("pending");
+  p[id] = on;
+  store.set("pending", p);
+  sync();
+}
+
+async function sync() {
+  const url = syncUrl();
+  if (!url) return;
+  if (syncing) { again = true; return; }
+  syncing = true;
+  try {
+    const sent = store.get("pending");
+    const r = await fetch(url, Object.keys(sent).length
+      ? { method: "POST", body: JSON.stringify({ changes: sent }), credentials: "omit" }
+      : { credentials: "omit", cache: "no-store" });
+    const marks = (await r.json()).contacted;
+    if (!marks) throw new Error("unexpected reply");
+    const left = store.get("pending");  // keep clicks made while this was on its way
+    for (const id in sent) if (left[id] === sent[id]) delete left[id];
+    store.set("pending", left);
+    for (const id in left) { if (left[id]) marks[id] = marks[id] || Date.now(); else delete marks[id]; }
+    const ids = o => Object.keys(o).sort().join();
+    const changed = ids(marks) !== ids(store.get("contacted"));
+    store.set("contacted", marks);
+    if (changed) render();
+    say("Contacted marks are shared");
+  } catch {
+    say("Couldn't share contacted marks. Will keep trying.");
+  }
+  syncing = false;
+  if (again) { again = false; sync(); }
+}
+
+document.getElementById("share").onclick = () => {
+  const now = syncUrl();
+  const url = (prompt("Paste the Google script's web app address. Use the same one on both computers.", now) || "").trim();
+  if (!url || url === now) return;
+  if (!SYNC_URL.test(url)) { say("That isn't a Google script address ending in /exec"); return; }
+  localStorage.setItem("apt:sync", url);
+  const p = store.get("pending");  // bring along marks already made on this computer
+  for (const id in store.get("contacted")) p[id] = true;
+  store.set("pending", p);
+  sync();
+};
+
+for (const id of ["hood", "max", "parking", "sort"]) document.getElementById(id).oninput = render;
+load();
+sync();
+setInterval(() => { if (!document.hidden) load(); }, 5 * 60000);
+setInterval(() => { if (!document.hidden) sync(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); sync(); } });
 </script>
 </body>
 </html>
