@@ -3,13 +3,16 @@
 Every hour from 7am to 9pm Pacific, this bot:
 
 1. Collects new SF listings from **Craigslist** and **14 property managers' own websites** (RentSFNow, J.Wavro, Gaetani, Structure, Chandler and others; see `property_managers` in `config.yaml`). It also reads saved-search alert emails from **Zillow, Trulia, HotPads, Zumper, PadMapper and Apartments.com**, because those sites block bots.
-2. Keeps the listings that are **2+ bedrooms, 1+ bathroom and up to $10,000**, in Duboce Triangle, Lower Haight, Cole Valley, Castro, Noe Valley, NoPa, Haight-Ashbury, Japantown, Mission or Potrero Hill.
-3. Drops anything that is **furnished, a sublet or short-term, a room share, without in-unit laundry, or with no cats allowed**. A listing that doesn't mention laundry or cats is kept, but tagged **"confirm"** and ranked lower.
+2. Keeps the listings that are **2+ bedrooms, 1.5+ bathrooms and $4,500 to $10,000**, in Duboce Triangle, Lower Haight, Cole Valley, Castro, Noe Valley, NoPa, Haight-Ashbury, Japantown, Mission or Potrero Hill.
+3. Drops anything in **SoMa, Civic Center, the Tenderloin or the Western Addition**, going by its map position first and the ad's wording second, plus anything that doesn't say where it is. Also drops anything that is **furnished, a sublet or short-term, a room share, without in-unit laundry, or with no cats allowed**. A listing that doesn't mention laundry or cats is kept, but tagged **"confirm"** and ranked lower.
 4. Scores each listing for **scam or AI-generated** signals and moves high-scoring ones to a "Suspicious" tab. The signals are:
    - wire, gift-card or crypto payment requests
    - "I'm overseas" or "I'll mail you the keys"
    - a deposit asked for before a viewing
-   - a price far below market
+   - a price far below what similar listings cost
+   - photos copied from another listing that costs more or is somewhere else
+   - a map pin that doesn't match the stated neighborhood
+   - WhatsApp or Telegram, disguised phone numbers or emails, deposits by payment app, or ID and personal details asked for up front
    - text that was posted before in a different neighborhood
    - stock AI phrases such as "nestled," "boasts" and "vibrant oasis"
    - no photos
@@ -41,8 +44,8 @@ Create a **new Gmail account just for the bot**, for example `yourname.aptbot@gm
 
 ### 4. Saved-search alerts on the other sites
 Using the bot's Gmail address, create an account on each site below and save a search with these filters:
-- Rent at most $10,000
-- 2+ beds and 1+ bath
+- Rent from $4,500 to $10,000
+- 2+ beds and 1.5+ baths
 - In-unit laundry
 - Cats allowed
 - Your neighborhoods drawn on the map, or chosen from the list

@@ -80,7 +80,11 @@ def _wanted(item, cfg):
     s = cfg["search"]
     if item["price"] and item["price"] > s["max_price"]:
         return False
+    if item["price"] and item["price"] < s.get("min_price", 0):
+        return False
     if item["beds"] is not None and item["beds"] < s["min_bedrooms"]:
+        return False
+    if item["baths"] is not None and item["baths"] < s["min_bathrooms"]:
         return False
     return True
 

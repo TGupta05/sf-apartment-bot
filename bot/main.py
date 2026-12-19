@@ -5,19 +5,22 @@
     python -m bot.main --dry-run  # collect and evaluate, but send nothing
 """
 import argparse
+import hashlib
 import json
 import os
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
+from statistics import median
 from zoneinfo import ZoneInfo
 
 import requests
 import yaml
 
-from . import craigslist, email_alerts, managers, notify
-from .evaluate import evaluate, same_unit
+from . import craigslist, email_alerts, managers, notify, photos
+from .evaluate import decide, evaluate, recheck, same_unit
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "state.json"
@@ -25,7 +28,7 @@ LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
 MIN_GAP = 40        # minutes; GitHub is asked to start 3x an hour because it skips some
 MAX_ALERTS = 5      # phone alerts per run; the rest are summed up in one
-RULES_VERSION = 3   # raise after changing the filters: skipped listings get re-checked
+RULES_VERSION = 5   # raise after changing the filters in the code (config.yaml changes are noticed)
 
 
 class Seen(dict):
@@ -52,6 +55,29 @@ def load_json(path, default):
 def save_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False, sort_keys=True))
+
+
+def typical_rents(listings):
+    """Median rent by bedroom count, from the listings found so far."""
+    by_beds = {}
+    for l in listings:
+        if l.get("beds") and l.get("price") and not l.get("income_restricted") and l.get("status") != "suspicious":
+            by_beds.setdefault(l["beds"], []).append(l["price"])
+    return {b: int(median(p)) for b, p in by_beds.items() if len(p) >= 5}
+
+
+def find_on_map(l, session):
+    """Look up an address that came without a map position, for the final area check."""
+    if l.get("lat") is None and re.match(r"\s*\d", l.get("address") or ""):
+        address = l["address"] if "san francisco" in l["address"].lower() else l["address"] + ", San Francisco, CA"
+        l["lat"], l["lon"] = managers.geocode(session, address)
+        return l["lat"] is not None
+    return False
+
+
+def remember_photos(l, known, session):
+    known[l["id"]] = {"hashes": photos.fingerprints(l, session), "price": l["price"],
+                      "neighborhood": l.get("neighborhood"), "source": l["source"]}
 
 
 def main(argv=None):
@@ -82,21 +108,25 @@ def main(argv=None):
     if last and not args.force and now - datetime.fromisoformat(last) < timedelta(minutes=MIN_GAP):
         print(f"Already ran at {last}; nothing to do.")
         return 0
-    recheck = []
-    if state.get("rules", 1) != RULES_VERSION:
-        # Re-read listings that came from emails, and forget everything skipped.
-        for l in [l for l in listings.values() if l.get("from_email") or l.get("from_saved_search")]:
-            del listings[l["id"]]
-            recheck.append(email_alerts.make_listing(l["body"], l["url"], l["source"], (l.get("images") or [None])[0]))
-        recheck = list({l["id"]: l for l in recheck}.values())
+    # Any change to the settings or rules re-checks what is shown and forgets what was skipped.
+    rules = f"{RULES_VERSION}:" + hashlib.sha1(json.dumps(
+        [cfg["search"], cfg["neighborhoods"], cfg.get("exclude_neighborhoods"), cfg["scam_filter"]], sort_keys=True).encode()).hexdigest()[:10]
+    session = requests.Session()
+    cfg["market"] = typical_rents(listings.values())
+    if state.get("rules") != rules:
+        for l in list(listings.values()):
+            find_on_map(l, session)
+            if recheck(l, cfg)["status"] == "excluded":
+                print(f"  drop  {l['price']} {l.get('neighborhood')}: {l['exclude_reason']} | {l['title'][:60]}")
+                del listings[l["id"]]
         state["seen"] = {k: v for k, v in state["seen"].items() if k in listings}
         state["fingerprints"] = {k: v for k, v in state["fingerprints"].items() if v.get("id") in listings}
-        state["rules"] = RULES_VERSION
-    quiet = {l["id"] for l in recheck}  # already shown once: no second phone alert
+        state["rules"] = rules
     seen, fps = Seen(state["seen"]), state["fingerprints"]
 
     # ---- collect ----
     new = []
+    from_emails = []
     pool = ThreadPoolExecutor(max_workers=1)
     from_managers = pool.submit(managers.collect, cfg, seen)  # alongside Craigslist
     try:
@@ -113,12 +143,11 @@ def main(argv=None):
         print(f"WARNING: property managers failed: {e}")
     try:
         if not args.dry_run:  # reading marks alert emails as read
-            recheck += email_alerts.collect(gmail_user, gmail_pw)
+            from_emails = email_alerts.collect(gmail_user, gmail_pw)
     except Exception as e:
         print(f"WARNING: email alerts failed: {e}")
 
-    session = requests.Session()
-    for l in {l["id"]: l for l in reversed(recheck)}.values():
+    for l in {l["id"]: l for l in reversed(from_emails)}.values():
         if l["id"] not in seen:
             new.append(email_alerts.place_listing(l, cfg["neighborhoods"], lambda a: managers.geocode(session, a)))
 
@@ -130,8 +159,27 @@ def main(argv=None):
     # ---- evaluate ----
     counts, alerts = {}, []
     stamp = now.isoformat(timespec="minutes")
+    known_photos = state.setdefault("photos", {})
+    photo_session = photos.new_session()
+    if photos.Image:
+        for l in listings.values():
+            if l["id"] not in known_photos:
+                remember_photos(l, known_photos, photo_session)
+    new.sort(key=lambda l: not l.get("trusted"))  # managers first: theirs are the originals
     for l in new:
         evaluate(l, cfg, fps)
+        # A vague "western addition" label gets a second look once the address is on the map.
+        if (l["status"] != "excluded" or l["exclude_reason"].startswith("in ")) and find_on_map(l, session):
+            l.pop("exclude_reason", None)
+            decide(l, cfg)
+        if photos.Image and l["status"] != "excluded":
+            remember_photos(l, known_photos, photo_session)
+            match = photos.compare(l, known_photos[l["id"]]["hashes"], known_photos)
+            if match and match[0] == "copied":
+                l["copied_photos"] = match[1:]
+                evaluate(l, cfg, fps)
+            elif match:
+                l["status"], l["exclude_reason"] = "excluded", f"same photos and price as a listing from {match[1]}"
         twin = l["status"] != "excluded" and same_unit(l, listings.values())
         if twin:
             l["status"], l["exclude_reason"] = "excluded", f"already found on {twin['source']}"
@@ -148,7 +196,7 @@ def main(argv=None):
         l.pop("facts", None)
         listings[l["id"]] = l
         print(f"  {l['status']:<10} {l['price']} {l.get('neighborhood')} rank={l['rank']} scam={l['scam_score']} | {l['title'][:60]}")
-        if l["status"] == "top" and l["id"] not in quiet:
+        if l["status"] == "top":
             alerts.append(l)
 
     print(f"new listings: {len(new)} -> {counts}")
@@ -179,6 +227,7 @@ def main(argv=None):
             listings[k]["last_seen"] = stamp
     listings = {k: v for k, v in listings.items() if v.get("last_seen", v.get("first_seen", stamp)) >= cutoff}
     state["seen"] = {k: v for k, v in seen.items() if not isinstance(v, dict) or v.get("at", stamp) >= cutoff}
+    state["photos"] = {k: v for k, v in known_photos.items() if k in listings}
     state["fingerprints"] = {k: v for k, v in fps.items() if v.get("at", stamp) >= cutoff}
 
     # ---- daily digest ----
@@ -205,7 +254,7 @@ def main(argv=None):
     save_json(STATE, state)
     save_json(LISTINGS, {
         "updated": stamp,
-        "config": {k: cfg["search"][k] for k in ("max_price", "ideal_price", "min_bedrooms")} | {"neighborhoods": cfg["neighborhoods"]},
+        "config": {k: cfg["search"][k] for k in ("min_price", "max_price", "ideal_price", "min_bedrooms", "min_bathrooms")} | {"neighborhoods": cfg["neighborhoods"]},
         "listings": sorted(listings.values(), key=lambda x: -x.get("rank", 0)),
     })
     return 0

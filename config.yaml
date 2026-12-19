@@ -3,7 +3,8 @@
 
 search:
   min_bedrooms: 2
-  min_bathrooms: 1
+  min_bathrooms: 1.5
+  min_price: 4500          # anything below is ignored
   max_price: 10000         # hard limit: anything above is ignored
   ideal_price: 7000        # instant phone alerts only at or below this
   sweet_spot: [6000, 7000] # ranked highest; cheaper is fine too
@@ -31,6 +32,15 @@ neighborhoods:           # first match wins where areas overlap
   - japantown
   - mission
   - potrero hill
+
+# Final check on every listing, whatever the ad claims. "western addition" is
+# often used for NoPa, Japantown and Lower Haight, so those are kept when the
+# map position is inside a neighborhood listed above.
+exclude_neighborhoods:
+  - soma
+  - civic center
+  - tenderloin
+  - western addition
 
 schedule:
   timezone: America/Los_Angeles

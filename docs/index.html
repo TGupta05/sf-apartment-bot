@@ -102,6 +102,7 @@ function chips(l) {
   c.push(l.laundry === "yes" ? ["In-unit W/D", "good"] : ["W/D? confirm", "warn"]);
   c.push(l.cats === "yes" ? ["Cats OK", "good"] : ["Cats? confirm", "warn"]);
   if (l.location_unknown) c.push(["Location? confirm", "warn"]);
+  if (l.baths == null) c.push(["Baths? confirm", "warn"]);
   if (l.parking === "yes") c.push(["Parking", "good"]);
   if (l.dishwasher) c.push(["Dishwasher", "good"]);
   if (l.sunny) c.push(["Sunny", "good"]);
@@ -163,7 +164,7 @@ fetch("listings.json", { cache: "no-store" }).then(r => r.json()).then(d => {
   data = d;
   const c = d.config || {};
   document.getElementById("sub").textContent =
-    `${c.min_bedrooms || 2}+ bd · up to $${(c.max_price || 10000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${d.updated ? ago(d.updated) : "never"}`;
+    `${c.min_bedrooms || 2}+ bd · ${c.min_bathrooms || 1}+ ba · $${(c.min_price || 0).toLocaleString()} to $${(c.max_price || 10000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${d.updated ? ago(d.updated) : "never"}`;
   const hoodSel = document.getElementById("hood");
   for (const h of c.neighborhoods || []) hoodSel.append(el("option", { value: h }, titleCase(h)));
   for (const id of ["hood", "max", "sort"]) document.getElementById(id).oninput = render;

@@ -3,12 +3,14 @@
 Every listing ends up with a status:
   top         meets every requirement, priced at or under ideal_price -> instant alert
   match       meets every requirement
-  confirm     wanted, but laundry, cat policy or location isn't stated -> check before applying
+  confirm     wanted, but laundry, cats, baths or location isn't stated -> check before applying
   suspicious  scam / AI-generated signals -> dashboard "Suspicious" tab only
   excluded    fails a hard requirement (reason recorded, not shown)
 """
 import hashlib
 import re
+
+from . import neighborhoods as nh
 
 
 def _has(pattern, text):
@@ -60,7 +62,7 @@ SUBLET = (
     r"|short[\s-]*term (rental|stay|sublet|housing|only)"
     r"|(month[\s-]*to[\s-]*month|short[\s-]*term) only"
     r"|temporary (housing|rental)|corporate (housing|rental)"
-    r"|(?<!laundry )(?<!storage )(?<!bike )(?<!package )room (for rent|available)|private room|roommate (wanted|needed)|looking for (a )?roommate"
+    r"|(?<!laundry )(?<!storage )(?<!bike )(?<!package )room (for rent|available)|private (bed)?room (to rent|in (a|an|my|our|the)? ?(\w+ )?(shared|house|home|apartment|flat|condo))|roommate (wanted|needed)|looking for (a )?roommate"
     r"|\bshared (apartment|house|flat)\b|\b\d\s*[-\u2013]\s*\d+\s*mo(nth)?s?\b"
 )
 
@@ -116,6 +118,13 @@ SCAM_PATTERNS = [
     (4, r"deposit (before|prior to) (viewing|showing|seeing)|pay (the )?(deposit|first month).{0,40}(before|to hold|to reserve)|holding (fee|deposit) (via|through) (zelle|venmo|cash ?app|paypal)", "deposit before viewing"),
     (3, r"airbnb (will|to) (handle|process|hold)|through airbnb|via airbnb|zillow (will|to) (handle|hold)|ebay|escrow (service|agent)", "fake third-party 'escrow' payment"),
     (3, r"(text|email|contact) me (only )?(at|on)\s*\S*@|\b[a-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|aol|icloud)\.com\b", "pushes you to a personal email off-platform"),
+    (4, r"whats ?app|telegram( app)?\b|signal app", "wants to talk on WhatsApp/Telegram"),
+    (4, r"(full )?name:?.{0,80}(occupation|marital status|reason for (moving|leaving)).{0,200}(move[\s-]*in date|how (soon|long)|phone)", "asks for personal details up front"),
+    (4, r"(social security|ssn|photo of your (id|license)|copy of your (id|license)).{0,60}(before|prior|to (schedule|view|hold|reserve))", "asks for ID or SSN before a viewing"),
+    (4, r"(application|background|screening|viewing|showing) fee.{0,40}(before|prior to) (the |a |any )?(view|show|tour|see)", "fee before a viewing"),
+    (3, r"refundable (application|viewing|holding|showing) fee|(zelle|venmo|cash ?app|paypal|apple pay).{0,40}(deposit|hold|reserve|secure)|(deposit|hold|reserve|secure).{0,40}(zelle|venmo|cash ?app|paypal|apple pay)", "deposit through a payment app"),
+    (3, r"[a-z0-9._]+\s*[\(\[]\s*at\s*[\)\]]\s*[a-z]+|\b(gmail|yahoo|outlook|hotmail)\s*(\(dot\)|\[dot\]| dot )\s*com|\b(two|three|four|five|six|seven|eight|nine)[\s-]+(one|two|three|four|five|six|seven|eight|nine|zero|oh)[\s-]+(one|two|three|four|five|six|seven|eight|nine|zero|oh)[\s-]+(one|two|three|four|five|six|seven|eight|nine|zero|oh)\b", "contact details disguised from filters"),
+    (3, r"rent[\s-]*to[\s-]*own|no (credit|background) check", "rent-to-own / no-credit-check bait"),
     (2, r"god bless|honest (and|&) (god[\s-]*fearing|trustworthy)|tenant who will (take|treat) (good |great )?care|my late (husband|wife|mother|father)", "classic scam phrasing"),
     (2, r"\bfill out (the|this) (application|form) (at|on|via)\s*(https?://|www\.|bit\.ly)|bit\.ly|tinyurl|forms\.gle", "sends you to an outside form/short link"),
 ]
@@ -159,6 +168,22 @@ def scam_check(listing, cfg):
             score += 3
             reasons.append(f"price ${price:,} is unusually low for {beds}BR")
 
+        typical = (cfg.get("market") or {}).get(beds)
+        if typical and price < 0.6 * typical and price >= floor_soft:
+            score += 3
+            reasons.append(f"${price:,} is far below the ${typical:,} typical for {beds}BR here")
+        elif typical and price < 0.7 * typical and price >= floor_soft:
+            score += 1
+            reasons.append(f"${price:,} is below the ${typical:,} typical for {beds}BR here")
+
+    pin = nh.pin_problem(listing.get("lat"), listing.get("lon"), listing.get("neighborhood"))
+    if pin:
+        score += 3
+        reasons.append(pin)
+    if listing.get("copied_photos"):
+        score += listing["copied_photos"][0]
+        reasons.append(listing["copied_photos"][1])
+
     ai_hits = sorted({p for p in AI_PHRASES if re.search(r"\b" + p, text, re.I)})
     emojis = len(EMOJI.findall(listing.get("body", "")))
     if len(ai_hits) >= 6:
@@ -198,7 +223,6 @@ def body_fingerprint(listing):
 # ---------- requirements + ranking ----------
 
 def evaluate(listing, cfg, fingerprints):
-    s = cfg["search"]
     f = features(listing)
     listing.update(f)
     score, reasons = scam_check(listing, cfg)
@@ -220,6 +244,21 @@ def evaluate(listing, cfg, fingerprints):
 
     listing["scam_score"] = score
     listing["scam_reasons"] = reasons
+    return decide(listing, cfg)
+
+
+def recheck(listing, cfg):
+    """Apply changed settings or scam rules to a listing that was kept earlier."""
+    score, reasons = scam_check(listing, cfg)
+    old = listing.get("scam_reasons") or []
+    listing["scam_reasons"] = reasons + [r for r in old if r.startswith("same text") and r not in reasons]
+    listing["scam_score"] = max(score, listing.get("scam_score", 0))
+    return decide(listing, cfg)
+
+
+def decide(listing, cfg):
+    """Status and rank, from the features and scam score already on the listing."""
+    s, f, score = cfg["search"], listing, listing["scam_score"]
 
     def exclude(why):
         listing["status"] = "excluded"
@@ -233,12 +272,19 @@ def evaluate(listing, cfg, fingerprints):
         return exclude("no price")
     if price > s["max_price"]:
         return exclude(f"over ${s['max_price']:,}")
+    if price < s.get("min_price", 0):
+        return exclude(f"under ${s['min_price']:,}")
     if listing.get("beds") is not None and listing["beds"] < s["min_bedrooms"]:
         return exclude("too few bedrooms")
     if listing.get("baths") is not None and listing["baths"] < s["min_bathrooms"]:
         return exclude("too few bathrooms")
     if not listing.get("neighborhood") and not listing.get("location_unknown"):
         return exclude("outside neighborhoods")
+    if listing.get("location_unknown"):
+        return exclude("location not stated")  # can't rule out a blocked area
+    area = nh.blocked(listing, cfg["neighborhoods"], cfg.get("exclude_neighborhoods") or [])
+    if area:
+        return exclude(f"in {area}")
     if s.get("exclude_furnished") and f["furnished"]:
         return exclude("furnished")
     if s.get("exclude_sublets") and f["sublet"]:
@@ -250,7 +296,7 @@ def evaluate(listing, cfg, fingerprints):
 
     if score >= cfg["scam_filter"]["hide_at_score"]:
         listing["status"] = "suspicious"
-    elif f["laundry"] == "unknown" or f["cats"] == "unknown" or listing.get("location_unknown"):
+    elif f["laundry"] == "unknown" or f["cats"] == "unknown" or listing.get("location_unknown") or listing.get("baths") is None:
         listing["status"] = "confirm"
     elif price <= s["ideal_price"]:
         listing["status"] = "top"

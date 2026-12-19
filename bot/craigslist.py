@@ -34,7 +34,8 @@ def search(session, cfg):
     s = cfg["search"]
     params = {
         "min_bedrooms": s["min_bedrooms"],
-        "min_bathrooms": s["min_bathrooms"],
+        "min_bathrooms": int(s["min_bathrooms"]),  # half baths are checked later
+        "min_price": s.get("min_price", 0),
         "max_price": s["max_price"],
         "sort": "date",
     }

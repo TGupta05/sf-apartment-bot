@@ -3,7 +3,7 @@ from pathlib import Path
 from bot.evaluate import evaluate
 
 CFG = yaml.safe_load((Path(__file__).parent.parent / "config.yaml").read_text())
-BASE = dict(id="t", source="Craigslist", url="https://x", price=6400, beds=2, baths=1,
+BASE = dict(id="t", source="Craigslist", url="https://x", price=6400, beds=2, baths=2,
             neighborhood="noe valley", attrs=[], image_count=8, address="24th near Castro", lat=37.75, lon=-122.43)
 
 
@@ -19,7 +19,7 @@ def test_good_listing_is_top():
 
 
 def test_overseas_wire_scam_hidden():
-    l = run(title="2BR Noe Valley", price=2500, attrs=["w/d in unit", "cats are ok - purrr"],
+    l = run(title="2BR Noe Valley", price=4600, attrs=["w/d in unit", "cats are ok - purrr"],
             body="I am currently out of the country on a mission trip. Send the deposit by wire transfer and I will mail you the keys. " * 2)
     assert l["status"] == "suspicious" and l["scam_score"] >= 10
 
@@ -47,11 +47,6 @@ def test_exclusions():
 def test_not_false_positives():
     l = run(title="Unfurnished 2BR", body="In-unit W/D. Cats OK. Great for roommates. Short Term Leases Available too. " * 3)
     assert l["status"] == "top", l.get("exclude_reason")
-
-
-def test_bmr_not_called_scam():
-    l = run(title="2BR BMR unit", price=2360, body="Below market rate unit, income limits apply (80% AMI). W/D in unit, cats ok. " * 3)
-    assert l["status"] != "suspicious"
 
 
 def test_no_subletting_policy_is_not_a_sublet():
@@ -92,13 +87,13 @@ def email(text):
 
 
 def test_email_cards_are_checked_not_trusted():
-    l = email("$4,695 2 Beds | 1 Bath 312 Baker, San Francisco View Listing Call (866) 350-6591")
+    l = email("$4,695 2 Beds | 2 Baths 312 Baker, San Francisco View Listing Call (866) 350-6591")
     assert (l["title"], l["neighborhood"], l["status"]) == ("312 Baker", "nopa", "confirm")
-    assert email("$4,500 2 Beds | 2 Baths 4242 Irving Street, San Francisco View Listing")["exclude_reason"] == "outside neighborhoods"
+    assert email("$4,600 2 Beds | 2 Baths 4242 Irving Street, San Francisco View Listing")["exclude_reason"] == "outside neighborhoods"
     assert email("SPECIALS $6,180 to $6,445 2 Beds | 2 Baths Avalon at Mission Bay View Listing")["exclude_reason"] == "outside neighborhoods"
-    assert email("$5,580 2 Beds | 2 Baths Somewhere, San Francisco Dishwasher Furnished + View Listing")["exclude_reason"] == "furnished"
+    assert email("$5,580 2 Beds | 2 Baths Castro Villa, San Francisco Dishwasher Furnished + View Listing")["exclude_reason"] == "furnished"
     l = email("$5,611 Total Monthly Price 2 Beds | 2 Baths Astella, San Francisco View Listing")
-    assert l["title"] == "Astella" and l["status"] == "confirm" and l["location_unknown"]
+    assert l["title"] == "Astella" and l["exclude_reason"] == "location not stated"
     assert l["id"] == email("$5,700 2 Beds | 2 Baths Astella, San Francisco View Listing")["id"]
 
 
@@ -109,3 +104,63 @@ def test_duboce_triangle():
     assert nh.from_coords(37.7665, -122.4320, w) == "duboce triangle"  # Noe & 14th
     assert nh.from_coords(37.7609, -122.4350, w) == "castro"  # 18th & Castro
     assert nh.from_coords(37.7720, -122.4310, w) == "lower haight"  # Haight & Fillmore
+
+
+def test_private_room_wording():
+    ok = "In-unit W/D. Cats OK. " * 4
+    assert run(title="3BR condo", body=ok + "Close the pocket door to make the parlor a nice private room to be used as an office.")["status"] == "top"
+    for real in ("Private Room For Rent!!", "Private room in a shared house.", "Private bedroom in our apartment."):
+        assert run(title=real, body=ok)["exclude_reason"].startswith("sublet"), real
+
+
+def test_price_and_bath_limits():
+    ok = "In-unit W/D. Cats OK. " * 10
+    assert run(title="2BR", body=ok, price=4495)["exclude_reason"] == "under $4,500"
+    assert run(title="2BR", body=ok, price=4500)["status"] == "top"
+    assert run(title="2BR", body=ok, baths=1)["exclude_reason"] == "too few bathrooms"
+    assert run(title="2BR", body=ok, baths=1.5)["status"] == "top"
+    assert run(title="2BR", body=ok, baths=None)["status"] == "confirm"
+
+
+def test_new_scam_signals():
+    ok = "In-unit W/D. Cats OK. " * 10
+    for bad in ("Message me on WhatsApp for a tour.", "Send deposit by Zelle to hold it.", "Email me: jane (at) gmail (dot) com",
+                "Call four one five five five five", "Reply with full name, occupation, reason for moving, move-in date"):
+        assert run(title="2BR", body=ok + bad)["scam_score"] >= 3, bad
+    for fine in ("Application fee $48 paid at the time of applying. Open house Sunday at 2.", "Rent may be paid online. Security deposit $6,000.",
+                 "Two four-burner stoves and three bedrooms, one bath."):
+        assert run(title="2BR", body=ok + fine)["scam_score"] == 0, fine
+    assert "outside San Francisco" in run(title="2BR", body=ok, lat=37.80, lon=-122.27)["scam_reasons"][0]
+    assert run(title="2BR", body=ok)["scam_score"] == 0
+    assert evaluate({**BASE, "title": "3BR", "body": ok, "beds": 3, "price": 5300}, {**CFG, "market": {3: 9000}}, {})["scam_score"] == 3
+
+
+def test_copied_photos():
+    from bot.photos import compare
+    a, b = "0f1e2d3c4b5a6978", "8899aabbccddeeff"
+    known = {"m": {"hashes": [a, b], "price": 7000, "neighborhood": "castro", "source": "J.Wavro"}}
+    l = {"id": "x", "price": 5000, "neighborhood": "castro"}
+    assert compare(l, [a, b], known)[:2] == ("copied", 5)
+    assert compare({**l, "price": 7000}, [a, b], known)[0] == "duplicate"
+    assert compare({**l, "price": 6900}, [a, b], known) is None
+    assert compare({**l, "price": 6900, "neighborhood": "mission"}, [a, b], known)[:2] == ("copied", 3)
+    assert compare(l, [a], known) is None  # one shared lobby photo
+
+
+def test_blocked_areas():
+    ok = "In-unit W/D. Cats OK. " * 10
+    def why(**kw):
+        return run(**{"title": "2BR", "body": ok, **kw}).get("exclude_reason")
+    # The map position wins over what the ad claims.
+    assert why(neighborhood="mission", lat=37.7785, lon=-122.4056) == "in soma"            # 6th & Howard
+    assert why(neighborhood="nopa", lat=37.7795, lon=-122.4185) == "in civic center"       # City Hall
+    assert why(neighborhood="japantown", lat=37.7840, lon=-122.4140) == "in tenderloin"    # Eddy & Leavenworth
+    assert why(neighborhood="japantown", lat=37.7815, lon=-122.4290) == "in western addition"
+    for name, lat, lon in (("nopa", 37.7765, -122.4380), ("japantown", 37.7852, -122.4300), ("lower haight", 37.7722, -122.4310),
+                           ("mission", 37.7650, -122.4190), ("potrero hill", 37.7620, -122.3980), ("duboce triangle", 37.7665, -122.4320)):
+        assert why(neighborhood=name, lat=lat, lon=lon, area_text="western addition") is None, name
+    # Without a map position, the poster's own words decide.
+    assert why(lat=None, lon=None, area_text="SOMA / south beach") == "in soma"
+    assert why(lat=None, lon=None, title="Tenderloin 2BR loft") == "in tenderloin"
+    assert why(lat=None, lon=None, area_text="western addition") == "in western addition"
+    assert why(title="Mission flat, 10 min to SoMa", body=ok + "Close to Civic Center BART.") is None

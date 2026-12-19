@@ -73,6 +73,68 @@ def is_known_other(text):
     return any(o in t for o in KNOWN_OTHER)
 
 
+# Areas to block: words posters use, and rough (lat, lon) outlines.
+BLOCKED_WORDS = {
+    "soma": r"soma|south of market|south beach|yerba buena|rincon hill|mid[\s-]*market",
+    "civic center": r"civic cent(?:er|re)|civic",
+    "tenderloin": r"tenderloin|tendernob|little saigon",
+    "western addition": r"western addition|fillmore district",
+}
+BLOCKED_AREAS = {
+    "soma": [(37.7940, -122.3945), (37.7752, -122.4192), (37.7699, -122.4178), (37.7699, -122.4050),
+             (37.7765, -122.3945), (37.7795, -122.3880), (37.7880, -122.3870)],
+    "civic center": [(37.7752, -122.4192), (37.7752, -122.4235), (37.7825, -122.4245), (37.7832, -122.4165),
+                     (37.7800, -122.4130)],
+    "tenderloin": [(37.7800, -122.4130), (37.7832, -122.4165), (37.7830, -122.4212), (37.7875, -122.4220),
+                   (37.7890, -122.4110), (37.7848, -122.4070)],
+    "western addition": [(37.7740, -122.4390), (37.7740, -122.4245), (37.7862, -122.4268), (37.7845, -122.4405)],
+}
+
+
+def _inside(lat, lon, outline):
+    hit = False
+    for (a, b), (c, d) in zip(outline, outline[1:] + outline[:1]):
+        if (b > lon) != (d > lon) and lat < (c - a) * (lon - b) / (d - b) + a:
+            hit = not hit
+    return hit
+
+
+def blocked(listing, wanted, unwanted):
+    """The blocked area a listing is in, going by its map position, then by the
+    neighborhood and title the poster typed. A mention in the description
+    ("10 minutes to SoMa") doesn't count."""
+    lat, lon = listing.get("lat"), listing.get("lon")
+    in_wanted = from_coords(lat, lon, wanted)
+    if lat is not None and lon is not None:
+        for name in unwanted:
+            if name == "western addition" and in_wanted:
+                continue  # the outline covers parts of NoPa, Japantown and Lower Haight
+            if name in BLOCKED_AREAS and _inside(lat, lon, BLOCKED_AREAS[name]):
+                return name
+    for name in unwanted:
+        words = r"(?<![a-z])(?:" + BLOCKED_WORDS.get(name, re.escape(name)) + r")(?![a-z])"
+        if re.search(words, _norm(listing.get("area_text"))) and not in_wanted:
+            return name
+        # Titles also say "steps to ..." and "near ..."
+        title = re.sub(r"\b(near|close to|steps (to|from)|walk(ing distance)? (to|from)|min(ute)?s? (to|from)|next to|views? of)\b.*", "", _norm(listing.get("title")))
+        if re.search(words, title) and not in_wanted:
+            return name
+    return None
+
+
+def pin_problem(lat, lon, name):
+    """Why the map pin contradicts the claimed neighborhood, or None."""
+    if lat is None or lon is None or name not in BOXES:
+        return None
+    if not (37.70 <= lat <= 37.84 and -122.52 <= lon <= -122.35):
+        return "map pin is outside San Francisco"
+    s, n, w, e = BOXES[name]
+    dy = max(s - lat, 0, lat - n) * 111
+    dx = max(w - lon, 0, lon - e) * 88
+    km = (dx * dx + dy * dy) ** 0.5
+    return f"map pin is {km:.1f} km from {name.title()}" if km > 1.5 else None
+
+
 def from_coords(lat, lon, wanted):
     if lat is None or lon is None:
         return None
