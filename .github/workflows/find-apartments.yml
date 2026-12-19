@@ -4,7 +4,7 @@ on:
   schedule:
     # Every hour that could be 7am-9pm in San Francisco (UTC, covers both PST and PDT).
     # The script itself skips runs outside 7am-9pm Pacific.
-    - cron: "7 14-23,0-5 * * *"
+    - cron: "7,27,47 14-23,0-5 * * *"
   workflow_dispatch: {}   # "Run workflow" button: runs right away, any hour
 
 permissions:
