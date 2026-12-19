@@ -66,8 +66,6 @@
     <label>Max $ <input id="max" type="number" step="250" placeholder="Any"></label>
     <label><input id="parking" type="checkbox"> Has parking</label>
     <label>Sort <select id="sort"><option value="rank">Best match</option><option value="new">Newest</option><option value="price">Price</option></select></label>
-    <button id="share" type="button">Share contacted marks</button>
-    <span id="syncmsg" role="status"></span>
   </div>
 </header>
 <main id="list"></main>
@@ -77,7 +75,6 @@
 const TABS = [
   ["best", "Best matches", l => l.status === "top" || l.status === "match"],
   ["confirm", "Needs confirming", l => l.status === "confirm"],
-  ["contacted", "Contacted", null],
   ["hidden", "Hidden by you", null],
 ];
 const store = {
@@ -117,12 +114,12 @@ function chips(l) {
 
 const safe = u => /^https?:\/\//i.test(u || "") ? u : "#";
 function card(l) {
-  const hidden = store.get("hidden"), contacted = store.get("contacted");
+  const hidden = store.get("hidden");
   const beds = l.beds ? `${l.beds} bd` : "? bd", baths = l.baths ? ` · ${l.baths} ba` : "";
   const img = l.images && l.images[0]
     ? el("img", { src: safe(l.images[0]), alt: "", loading: "lazy", referrerpolicy: "no-referrer" })
     : el("div", { class: "noimg" }, "No photo");
-  const toggle = (key, id, btn) => { const s = store.get(key); s[id] ? delete s[id] : (s[id] = Date.now()); store.set(key, s); render(); if (key === "contacted") queueMark(id, !!s[id]); };
+  const toggleHidden = () => { const s = store.get("hidden"); s[l.id] ? delete s[l.id] : (s[l.id] = Date.now()); store.set("hidden", s); render(); };
   return el("article", { class: "card" },
     el("a", { href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, img),
     el("div", { class: "body" },
@@ -134,12 +131,11 @@ function card(l) {
       chips(l),
       l.body && el("details", {}, el("summary", {}, "Description"), el("p", {}, l.body)),
       el("div", { class: "actions" },
-        el("button", { class: contacted[l.id] ? "on" : "", onclick: () => toggle("contacted", l.id) }, contacted[l.id] ? "✓ Contacted" : "Mark contacted"),
-        el("button", { onclick: () => toggle("hidden", l.id) }, hidden[l.id] ? "Unhide" : "Hide"))));
+        el("button", { onclick: toggleHidden }, hidden[l.id] ? "Unhide" : "Hide"))));
 }
 
 function render() {
-  const hidden = store.get("hidden"), contacted = store.get("contacted");
+  const hidden = store.get("hidden");
   const hood = document.getElementById("hood").value;
   const max = +document.getElementById("max").value || Infinity;
   const parking = document.getElementById("parking").checked;
@@ -147,7 +143,6 @@ function render() {
   const inTab = (t, l) => {
     if (t === "hidden") return hidden[l.id];
     if (hidden[l.id]) return false;
-    if (t === "contacted") return contacted[l.id];
     return TABS.find(x => x[0] === t)[2](l);
   };
   const nav = document.getElementById("tabs"); nav.replaceChildren();
@@ -184,67 +179,10 @@ async function load() {
   }
 }
 
-// ---- "Contacted" marks shared between computers ----
-// The Google script's address works like a password: it is kept in this browser only.
-const SYNC_URL = /^https:\/\/script\.google\.com\/(a\/)?macros\/[\w.\/-]+\/exec$/;
-const syncUrl = () => localStorage.getItem("apt:sync") || "";
-const say = t => { document.getElementById("syncmsg").textContent = t; };
-let syncing = false, again = false;
-
-function queueMark(id, on) {
-  if (!syncUrl()) return;
-  const p = store.get("pending");
-  p[id] = on;
-  store.set("pending", p);
-  sync();
-}
-
-async function sync() {
-  const url = syncUrl();
-  if (!url) return;
-  if (syncing) { again = true; return; }
-  syncing = true;
-  try {
-    const sent = store.get("pending");
-    const r = await fetch(url, Object.keys(sent).length
-      ? { method: "POST", body: JSON.stringify({ changes: sent }), credentials: "omit" }
-      : { credentials: "omit", cache: "no-store" });
-    const marks = (await r.json()).contacted;
-    if (!marks) throw new Error("unexpected reply");
-    const left = store.get("pending");  // keep clicks made while this was on its way
-    for (const id in sent) if (left[id] === sent[id]) delete left[id];
-    store.set("pending", left);
-    for (const id in left) { if (left[id]) marks[id] = marks[id] || Date.now(); else delete marks[id]; }
-    const ids = o => Object.keys(o).sort().join();
-    const changed = ids(marks) !== ids(store.get("contacted"));
-    store.set("contacted", marks);
-    if (changed) render();
-    say("Contacted marks are shared");
-  } catch {
-    say("Couldn't share contacted marks. Will keep trying.");
-  }
-  syncing = false;
-  if (again) { again = false; sync(); }
-}
-
-document.getElementById("share").onclick = () => {
-  const now = syncUrl();
-  const url = (prompt("Paste the Google script's web app address. Use the same one on both computers.", now) || "").trim();
-  if (!url || url === now) return;
-  if (!SYNC_URL.test(url)) { say("That isn't a Google script address ending in /exec"); return; }
-  localStorage.setItem("apt:sync", url);
-  const p = store.get("pending");  // bring along marks already made on this computer
-  for (const id in store.get("contacted")) p[id] = true;
-  store.set("pending", p);
-  sync();
-};
-
 for (const id of ["hood", "max", "parking", "sort"]) document.getElementById(id).oninput = render;
 load();
-sync();
 setInterval(() => { if (!document.hidden) load(); }, 5 * 60000);
-setInterval(() => { if (!document.hidden) sync(); }, 30000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); sync(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 </script>
 </body>
 </html>

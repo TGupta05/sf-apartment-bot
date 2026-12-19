@@ -56,7 +56,7 @@ The bot reads these emails every hour. The sites also send "deals" emails that i
 2. Copy the site URL (`https://<you>.github.io/<repo>/`).
 3. Under **Settings → Secrets and variables → Actions → Variables**, add the variable `DASHBOARD_URL` with that URL. The digest and alerts will link to it.
 
-"Mark contacted" is shared between computers once each one has the Google script's web app address (the **Share contacted marks** button). Treat that address like a password and keep it out of this repo. "Hide" is saved in your browser only.
+"Hide" is saved in your browser only.
 
 ### 6. Turn it on
 Open **Actions → Find apartments → Run workflow** to run it once now. The first run marks everything already posted as found and sends a single "bot is running" alert. After that, you get one alert per new top match. Hourly runs then happen on their own.
