@@ -63,6 +63,7 @@
   <div class="filters">
     <label>Neighborhood <select id="hood"><option value="">All</option></select></label>
     <label>Max $ <input id="max" type="number" step="250" placeholder="Any"></label>
+    <label><input id="parking" type="checkbox"> Has parking</label>
     <label>Sort <select id="sort"><option value="rank">Best match</option><option value="new">Newest</option><option value="price">Price</option></select></label>
   </div>
 </header>
@@ -142,6 +143,7 @@ function render() {
   const hidden = store.get("hidden"), contacted = store.get("contacted");
   const hood = document.getElementById("hood").value;
   const max = +document.getElementById("max").value || Infinity;
+  const parking = document.getElementById("parking").checked;
   const sort = document.getElementById("sort").value;
   const inTab = (t, l) => {
     if (t === "hidden") return hidden[l.id];
@@ -154,7 +156,7 @@ function render() {
     const n = data.listings.filter(l => inTab(k, l)).length;
     nav.append(el("button", { "aria-pressed": String(k === tab), onclick: () => { tab = k; render(); } }, label, el("span", { class: "n" }, n)));
   }
-  let rows = data.listings.filter(l => inTab(tab, l) && (!hood || l.neighborhood === hood) && (l.price || 0) <= max);
+  let rows = data.listings.filter(l => inTab(tab, l) && (!hood || l.neighborhood === hood) && (l.price || 0) <= max && (!parking || l.parking === "yes"));
   rows.sort(sort === "price" ? (a, b) => a.price - b.price : sort === "new" ? (a, b) => (b.first_seen > a.first_seen ? 1 : -1) : (a, b) => b.rank - a.rank);
   const list = document.getElementById("list");
   list.replaceChildren(...(rows.length ? rows.map(card) : [el("div", { class: "empty" }, "Nothing here yet.")]));
@@ -167,7 +169,7 @@ fetch("listings.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     `${c.min_bedrooms || 2}+ bd · ${c.min_bathrooms || 1}+ ba · $${(c.min_price || 0).toLocaleString()} to $${(c.max_price || 10000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${d.updated ? ago(d.updated) : "never"}`;
   const hoodSel = document.getElementById("hood");
   for (const h of c.neighborhoods || []) hoodSel.append(el("option", { value: h }, titleCase(h)));
-  for (const id of ["hood", "max", "sort"]) document.getElementById(id).oninput = render;
+  for (const id of ["hood", "max", "parking", "sort"]) document.getElementById(id).oninput = render;
   render();
 }).catch(() => { document.getElementById("sub").textContent = "No listings yet: the bot hasn't run."; });
 </script>
