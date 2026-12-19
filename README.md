@@ -11,6 +11,8 @@ Every hour from 7am to 9pm Pacific, this bot:
 
 Change any of these settings in [`config.yaml`](config.yaml).
 
+Every run also opens each listing already on the dashboard and removes the ones that were taken down. Listings from alert emails can't be checked that way, so they leave the dashboard after 14 days.
+
 ## One-time setup (about 20 minutes)
 
 ### 1. Put this folder in a GitHub repo

@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 import requests
 import yaml
 
-from . import craigslist, email_alerts, managers, notify, photos
+from . import craigslist, email_alerts, live, managers, notify, photos
 from .evaluate import decide, evaluate, recheck, same_unit
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -122,6 +122,21 @@ def main(argv=None):
         state["seen"] = {k: v for k, v in state["seen"].items() if k in listings}
         state["fingerprints"] = {k: v for k, v in state["fingerprints"].items() if v.get("id") in listings}
         state["rules"] = rules
+    # ---- drop listings that were taken down ----
+    gone = live.find_gone(listings.values(), now)
+    for i, why in gone.items():
+        l = listings.pop(i)
+        print(f"  gone  {l['price']} {l.get('neighborhood')}: {why} | {l['title'][:60]}")
+        if why.startswith("no longer on"):
+            state["seen"].pop(i, None)  # add it again if the manager relists it
+    if gone:
+        # A copy skipped as a duplicate of a removed ad may still be up: look at it again.
+        copies = ("already found on", "repost of", "same photos")
+        state["seen"] = {k: v for k, v in state["seen"].items() if not (v.get("why") or "").startswith(copies)}
+        state["fingerprints"] = {k: v for k, v in state["fingerprints"].items() if v.get("id") not in gone}
+        state["photos"] = {k: v for k, v in state.get("photos", {}).items() if k not in gone}
+    print(f"still up: {len(listings)} listings ({len(gone)} removed)")
+
     seen, fps = Seen(state["seen"]), state["fingerprints"]
 
     # ---- collect ----

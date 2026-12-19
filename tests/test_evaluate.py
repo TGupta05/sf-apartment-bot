@@ -175,3 +175,28 @@ def test_scam_filter_can_be_turned_off():
     assert hidden["status"] == "suspicious"
     assert recheck(hidden, off)["status"] == "top" and hidden["scam_score"] == 0
     assert evaluate(dict(ad), off, {})["status"] == "top"
+
+
+def test_taken_down_pages():
+    from bot.live import page_gone
+    assert page_gone(410, "Craigslist", "")
+    assert page_gone(200, "Craigslist", "<p>This posting has been deleted by its author.</p>")
+    assert page_gone(200, "Chandler Properties", "<p>The listing you are trying to access was not found.</p>")
+    assert page_gone(200, "RentSFNow", "<b>No Longer Available</b>")
+    assert not page_gone(200, "Craigslist", "<h1>2BR</h1><section id=postingbody>Delete this posting has expired notice</section>")
+    assert not page_gone(500, "Craigslist", "") and not page_gone(403, "Craigslist", "")
+
+
+def test_old_listings_age_out(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from bot import live
+    now = datetime.now(timezone.utc)
+    ago = lambda **k: (now - timedelta(**k)).isoformat()
+    monkeypatch.setattr(live, "_check_site", lambda items: {})
+    out = live.find_gone([
+        {"id": "old-email", "source": "Zumper", "url": "https://z/1", "from_email": True, "first_seen": ago(days=15)},
+        {"id": "new-email", "source": "Zumper", "url": "https://z/2", "from_email": True, "first_seen": ago(days=2)},
+        {"id": "unlisted", "source": "J.Wavro", "url": "https://j/1", "first_seen": ago(days=3), "last_seen": ago(hours=30)},
+        {"id": "listed", "source": "J.Wavro", "url": "https://j/2", "first_seen": ago(days=3), "last_seen": ago(hours=10)},
+    ], now)
+    assert set(out) == {"old-email", "unlisted"}
