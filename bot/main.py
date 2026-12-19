@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import requests
 import yaml
 
 from . import craigslist, email_alerts, managers, notify
@@ -22,8 +23,9 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "state.json"
 LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
+MIN_GAP = 40        # minutes; GitHub is asked to start 3x an hour because it skips some
 MAX_ALERTS = 5      # phone alerts per run; the rest are summed up in one
-RULES_VERSION = 2   # raise after changing the filters: skipped listings get re-checked
+RULES_VERSION = 3   # raise after changing the filters: skipped listings get re-checked
 
 
 class Seen(dict):
@@ -76,9 +78,21 @@ def main(argv=None):
 
     state = load_json(STATE, {"seen": {}, "fingerprints": {}, "last_digest": None})
     listings = {l["id"]: l for l in load_json(LISTINGS, {"listings": []})["listings"]}
+    last = state.get("last_run")
+    if last and not args.force and now - datetime.fromisoformat(last) < timedelta(minutes=MIN_GAP):
+        print(f"Already ran at {last}; nothing to do.")
+        return 0
+    recheck = []
     if state.get("rules", 1) != RULES_VERSION:
-        state["seen"] = {k: v for k, v in state["seen"].items() if v.get("status") not in ("excluded",)}
+        # Re-read listings that came from emails, and forget everything skipped.
+        for l in [l for l in listings.values() if l.get("from_email") or l.get("from_saved_search")]:
+            del listings[l["id"]]
+            recheck.append(email_alerts.make_listing(l["body"], l["url"], l["source"], (l.get("images") or [None])[0]))
+        recheck = list({l["id"]: l for l in recheck}.values())
+        state["seen"] = {k: v for k, v in state["seen"].items() if k in listings}
+        state["fingerprints"] = {k: v for k, v in state["fingerprints"].items() if v.get("id") in listings}
         state["rules"] = RULES_VERSION
+    quiet = {l["id"] for l in recheck}  # already shown once: no second phone alert
     seen, fps = Seen(state["seen"]), state["fingerprints"]
 
     # ---- collect ----
@@ -99,9 +113,14 @@ def main(argv=None):
         print(f"WARNING: property managers failed: {e}")
     try:
         if not args.dry_run:  # reading marks alert emails as read
-            new += [l for l in email_alerts.collect(gmail_user, gmail_pw) if l["id"] not in seen]
+            recheck += email_alerts.collect(gmail_user, gmail_pw)
     except Exception as e:
         print(f"WARNING: email alerts failed: {e}")
+
+    session = requests.Session()
+    for l in {l["id"]: l for l in reversed(recheck)}.values():
+        if l["id"] not in seen:
+            new.append(email_alerts.place_listing(l, cfg["neighborhoods"], lambda a: managers.geocode(session, a)))
 
     for v in seen.values():
         if isinstance(v, dict):
@@ -129,7 +148,7 @@ def main(argv=None):
         l.pop("facts", None)
         listings[l["id"]] = l
         print(f"  {l['status']:<10} {l['price']} {l.get('neighborhood')} rank={l['rank']} scam={l['scam_score']} | {l['title'][:60]}")
-        if l["status"] == "top":
+        if l["status"] == "top" and l["id"] not in quiet:
             alerts.append(l)
 
     print(f"new listings: {len(new)} -> {counts}")
@@ -169,7 +188,7 @@ def main(argv=None):
         recent = sorted((l for l in listings.values() if l["first_seen"] >= since), key=lambda x: -x["rank"])
         groups = [
             ("Best matches", [l for l in recent if l["status"] in ("top", "match")]),
-            ("Worth a look: confirm laundry or cats", [l for l in recent if l["status"] == "confirm"]),
+            ("Worth a look: confirm laundry, cats or location", [l for l in recent if l["status"] == "confirm"]),
         ]
         n = sum(len(g[1]) for g in groups)
         hidden = sum(1 for l in recent if l["status"] == "suspicious")

@@ -3,7 +3,7 @@
 Every hour from 7am to 9pm Pacific, this bot:
 
 1. Collects new SF listings from **Craigslist** and **14 property managers' own websites** (RentSFNow, J.Wavro, Gaetani, Structure, Chandler and others; see `property_managers` in `config.yaml`). It also reads saved-search alert emails from **Zillow, Trulia, HotPads, Zumper, PadMapper and Apartments.com**, because those sites block bots.
-2. Keeps the listings that are **2+ bedrooms, 1+ bathroom and up to $8,000**, in Lower Haight, Cole Valley, Castro, Noe Valley, NoPa, Haight-Ashbury, Japantown, Mission or Potrero Hill.
+2. Keeps the listings that are **2+ bedrooms, 1+ bathroom and up to $10,000**, in Duboce Triangle, Lower Haight, Cole Valley, Castro, Noe Valley, NoPa, Haight-Ashbury, Japantown, Mission or Potrero Hill.
 3. Drops anything that is **furnished, a sublet or short-term, a room share, without in-unit laundry, or with no cats allowed**. A listing that doesn't mention laundry or cats is kept, but tagged **"confirm"** and ranked lower.
 4. Scores each listing for **scam or AI-generated** signals and moves high-scoring ones to a "Suspicious" tab. The signals are:
    - wire, gift-card or crypto payment requests
@@ -41,7 +41,7 @@ Create a **new Gmail account just for the bot**, for example `yourname.aptbot@gm
 
 ### 4. Saved-search alerts on the other sites
 Using the bot's Gmail address, create an account on each site below and save a search with these filters:
-- Rent at most $8,000
+- Rent at most $10,000
 - 2+ beds and 1+ bath
 - In-unit laundry
 - Cats allowed
@@ -56,7 +56,7 @@ Then turn on **instant** (or "as soon as possible") email alerts.
 | Zumper (also covers PadMapper) | Search → **Save search** → email alerts on |
 | Apartments.com | Search → **Save search** → email alerts on |
 
-The bot reads these emails every hour. Email layouts change sometimes. If a run log shows *"could not find listings in a … email"*, the parser for that site needs an update.
+The bot reads these emails every hour. The sites also send "deals" emails that ignore your filters, so the bot checks location, furnished, laundry and cats itself, and tags anything the email doesn't say as "confirm". Email layouts change sometimes. If a run log shows *"could not find listings in a … email"*, the parser for that site needs an update.
 
 ### 5. Dashboard
 1. Go to **Settings → Pages** and choose **Deploy from a branch**, branch `main`, folder `/docs`.
@@ -72,7 +72,7 @@ Open **Actions → Find apartments → Run workflow** to run it once now. The fi
 - **Property manager sites:** each one is read slowly, only where its robots.txt allows it. Listings on a manager's own site skip the scam check. A unit already found on another site at the same price is not shown twice. If a log shows "the site's layout may have changed", that site's reader needs an update.
 - **Not covered, check by hand:** Goodwin Realty and ZipRent (their robots.txt says no bots), Compass (bot check), and ReLISTO, Brown Patki and RentBT (no listing data a simple bot can read).
 - **Phone alerts are limited to 5 per run**, plus one summary alert.
-- **Scheduled runs can start 5–30 minutes late.** GitHub delays scheduled jobs when it is busy.
+- **Scheduled runs can start 5–30 minutes late.** GitHub delays or skips scheduled jobs when it is busy, so the workflow asks for three starts an hour and the bot ignores the extras.
 - **"Craigslist blocked this run" alert:** Craigslist sometimes refuses requests from cloud servers. If it keeps happening, the bot can run from a Mac instead: `python -m bot.main` on an hourly schedule, using the same code.
 - **The schedule pauses after 60 days without repo activity.** GitHub sends an email with a re-enable button when this happens.
 - **Scam scoring is a filter, not a guarantee.** Check the Suspicious tab now and then for false positives. Below-market-rate (BMR) units with income limits are not counted as scams. Never pay a deposit before seeing a place in person and verifying the landlord.

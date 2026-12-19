@@ -8,9 +8,10 @@ import re
 
 # canonical name -> phrases that mean it
 ALIASES = {
+    "duboce triangle": ["duboce triangle"],
     "lower haight": ["lower haight", "duboce park"],
     "cole valley": ["cole valley", "ashbury hts", "ashbury heights", "parnassus"],
-    "castro": ["castro", "upper market", "duboce triangle", "corona heights", "eureka valley", "dolores heights"],
+    "castro": ["castro", "upper market", "corona heights", "eureka valley", "dolores heights"],
     "noe valley": ["noe valley"],
     "nopa": ["nopa", "alamo square", "north panhandle", "panhandle"],
     "haight ashbury": ["haight ashbury", "haight-ashbury", "upper haight", "buena vista"],
@@ -22,6 +23,7 @@ ALIASES = {
 # Rough (south, north, west, east) boxes. Approximate on purpose: they are only
 # used when the poster's neighborhood text is vague.
 BOXES = {
+    "duboce triangle": (37.7640, 37.7692, -122.4355, -122.4285),
     "japantown": (37.7820, 37.7890, -122.4360, -122.4240),
     "nopa": (37.7710, 37.7810, -122.4470, -122.4320),
     "lower haight": (37.7680, 37.7750, -122.4360, -122.4240),

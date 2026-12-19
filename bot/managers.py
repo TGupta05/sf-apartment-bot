@@ -85,6 +85,18 @@ def _wanted(item, cfg):
     return True
 
 
+def geocode(session, address):
+    """(lat, lon) from the US Census geocoder (free, no key), or (None, None)."""
+    try:
+        street = re.sub(r"\s*(#|\bunit\b|\bapt\b)[^,]*", "", address, flags=re.I)
+        r = session.get(GEOCODER, timeout=20, params={
+            "address": street, "benchmark": "Public_AR_Current", "format": "json"})
+        c = r.json()["result"]["addressMatches"][0]["coordinates"]
+        return c["y"], c["x"]
+    except Exception:
+        return None, None
+
+
 def locate(session, item, cfg, area_text=""):
     """Set the neighborhood from the site's own label, else the map position."""
     wanted = cfg["neighborhoods"]
@@ -92,14 +104,7 @@ def locate(session, item, cfg, area_text=""):
     if item["neighborhood"] or (area_text and nh.is_known_other(area_text)):
         return item["neighborhood"]
     if item["lat"] is None and item["address"]:
-        try:  # US Census geocoder: free, no key
-            street = re.sub(r"\s*(#|unit|apt)[^,]*", "", item["address"], flags=re.I)
-            r = session.get(GEOCODER, timeout=20, params={
-                "address": street, "benchmark": "Public_AR_Current", "format": "json"})
-            c = r.json()["result"]["addressMatches"][0]["coordinates"]
-            item["lat"], item["lon"] = c["y"], c["x"]
-        except Exception:
-            pass
+        item["lat"], item["lon"] = geocode(session, item["address"])
     item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
     return item["neighborhood"]
 

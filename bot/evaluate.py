@@ -3,7 +3,7 @@
 Every listing ends up with a status:
   top         meets every requirement, priced at or under ideal_price -> instant alert
   match       meets every requirement
-  confirm     wanted, but laundry or cat policy isn't stated -> check before applying
+  confirm     wanted, but laundry, cat policy or location isn't stated -> check before applying
   suspicious  scam / AI-generated signals -> dashboard "Suspicious" tab only
   excluded    fails a hard requirement (reason recorded, not shown)
 """
@@ -26,8 +26,6 @@ def laundry(listing):
         return listing["facts"]["laundry"]  # stated in a field on the manager's site
     attrs = " | ".join(listing.get("attrs", []))
     text = listing.get("title", "") + "\n" + listing.get("body", "")
-    if listing.get("from_saved_search"):
-        return "yes"  # the site's saved-search filter already requires it
     if "w/d in unit" in attrs or _has(IN_UNIT, text):
         return "yes"
     if _has(r"laundry in bldg|laundry on site|w/d hookups|no laundry", attrs) or _has(SHARED_LAUNDRY, text):
@@ -40,8 +38,6 @@ def cats(listing):
         return listing["facts"]["cats"]
     attrs = " | ".join(listing.get("attrs", []))
     text = listing.get("title", "") + "\n" + listing.get("body", "")
-    if listing.get("from_saved_search"):
-        return "yes"
     if _has(r"no (pets|cats|animals)|pets? (are )?not (allowed|permitted|accepted)|cats? (are )?not (allowed|permitted|accepted)|no pet policy|dogs only", text):
         return "no"
     if "cats are ok" in attrs or _has(r"cats? (ok|okay|allowed|welcome|friendly|considered)|pet[\s-]*friendly|pets? (ok|okay|allowed|welcome|considered)|cat[\s-]*friendly", text):
@@ -85,10 +81,12 @@ def is_sublet(text):
 def furnished(listing):
     attrs = " | ".join(listing.get("attrs", []))
     title, body = listing.get("title", ""), listing.get("body", "")
-    if _has(r"(^| \| )furnished( \||$)", attrs):
-        return True
+    if _has(r"(^| \| )furnished( \||$)", attrs) or _has(r"\bblueground\b", title + " " + body):
+        return True  # Blueground only rents furnished places
     if _has(r"unfurnished|furnished or unfurnished|optional(ly)? furnished|can be furnished", title + " " + body):
         return False
+    if listing.get("from_email") and _has(r"\bfurnished\b", body):
+        return True  # listed among the amenities
     return _has(r"furnished", title) or _has(r"(fully|beautifully|completely|newly|tastefully) furnished|comes furnished|furnished (apartment|unit|flat|home|rental)", body)
 
 
@@ -175,7 +173,7 @@ def scam_check(listing, cfg):
         score += 1
         reasons.append("emoji-heavy")
 
-    if not listing.get("from_saved_search"):
+    if not listing.get("from_email"):
         if listing.get("image_count") == 0:
             score += 2
             reasons.append("no photos")
@@ -239,7 +237,7 @@ def evaluate(listing, cfg, fingerprints):
         return exclude("too few bedrooms")
     if listing.get("baths") is not None and listing["baths"] < s["min_bathrooms"]:
         return exclude("too few bathrooms")
-    if not listing.get("neighborhood") and not listing.get("from_saved_search"):
+    if not listing.get("neighborhood") and not listing.get("location_unknown"):
         return exclude("outside neighborhoods")
     if s.get("exclude_furnished") and f["furnished"]:
         return exclude("furnished")
@@ -252,7 +250,7 @@ def evaluate(listing, cfg, fingerprints):
 
     if score >= cfg["scam_filter"]["hide_at_score"]:
         listing["status"] = "suspicious"
-    elif f["laundry"] == "unknown" or f["cats"] == "unknown":
+    elif f["laundry"] == "unknown" or f["cats"] == "unknown" or listing.get("location_unknown"):
         listing["status"] = "confirm"
     elif price <= s["ideal_price"]:
         listing["status"] = "top"
@@ -282,6 +280,7 @@ def rank(listing, cfg):
     r -= 10 if listing.get("noisy") else 0
     r -= 12 if listing.get("laundry") == "unknown" else 0
     r -= 12 if listing.get("cats") == "unknown" else 0
+    r -= 12 if listing.get("location_unknown") else 0
     r -= 3 * listing.get("scam_score", 0)
     if (listing.get("beds") or 0) >= 3:
         r += 4

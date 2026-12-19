@@ -41,7 +41,7 @@ def test_exclusions():
     assert run(title="Fully furnished 2BR", body="w/d in unit, cats ok " * 10)["exclude_reason"] == "furnished"
     assert run(title="2BR sublet Jan-Mar", body="w/d in unit, cats ok " * 10)["exclude_reason"].startswith("sublet")
     assert run(title="2BR", body="laundry in building. no pets. " * 10)["status"] == "excluded"
-    assert run(title="2BR", price=8200, body="x " * 50)["exclude_reason"] == "over $8,000"
+    assert run(title="2BR", price=10200, body="x " * 50)["exclude_reason"] == "over $10,000"
 
 
 def test_not_false_positives():
@@ -82,3 +82,30 @@ def test_same_unit_across_sites():
     assert same_unit({**mgr, "address": "2 bedroom home", "title": "20 min to BART"}, [cl]) is None
     a = {**BASE, "title": "2 bedroom + office w/ 2 decks and yard  ~ J.Wavro"}
     assert same_unit({**BASE, "source": "J.Wavro", "title": "2 bedroom + office w/ 2 decks and yard"}, [a]) is a
+
+
+def email(text):
+    from bot.email_alerts import make_listing, place_listing
+    coords = {"312 Baker, San Francisco, CA": (37.7735, -122.4410), "4242 Irving Street, San Francisco, CA": (37.7636, -122.5040)}
+    l = make_listing(text, "https://x/1", "Zumper")
+    return evaluate(place_listing(l, CFG["neighborhoods"], lambda a: coords.get(a, (None, None))), CFG, {})
+
+
+def test_email_cards_are_checked_not_trusted():
+    l = email("$4,695 2 Beds | 1 Bath 312 Baker, San Francisco View Listing Call (866) 350-6591")
+    assert (l["title"], l["neighborhood"], l["status"]) == ("312 Baker", "nopa", "confirm")
+    assert email("$4,500 2 Beds | 2 Baths 4242 Irving Street, San Francisco View Listing")["exclude_reason"] == "outside neighborhoods"
+    assert email("SPECIALS $6,180 to $6,445 2 Beds | 2 Baths Avalon at Mission Bay View Listing")["exclude_reason"] == "outside neighborhoods"
+    assert email("$5,580 2 Beds | 2 Baths Somewhere, San Francisco Dishwasher Furnished + View Listing")["exclude_reason"] == "furnished"
+    l = email("$5,611 Total Monthly Price 2 Beds | 2 Baths Astella, San Francisco View Listing")
+    assert l["title"] == "Astella" and l["status"] == "confirm" and l["location_unknown"]
+    assert l["id"] == email("$5,700 2 Beds | 2 Baths Astella, San Francisco View Listing")["id"]
+
+
+def test_duboce_triangle():
+    from bot import neighborhoods as nh
+    w = CFG["neighborhoods"]
+    assert nh.from_text("castro / duboce triangle", w) == "duboce triangle"
+    assert nh.from_coords(37.7665, -122.4320, w) == "duboce triangle"  # Noe & 14th
+    assert nh.from_coords(37.7609, -122.4350, w) == "castro"  # 18th & Castro
+    assert nh.from_coords(37.7720, -122.4310, w) == "lower haight"  # Haight & Fillmore

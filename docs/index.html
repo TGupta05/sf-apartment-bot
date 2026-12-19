@@ -62,7 +62,7 @@
   <nav id="tabs"></nav>
   <div class="filters">
     <label>Neighborhood <select id="hood"><option value="">All</option></select></label>
-    <label>Max $ <input id="max" type="number" step="250" placeholder="8000"></label>
+    <label>Max $ <input id="max" type="number" step="250" placeholder="Any"></label>
     <label>Sort <select id="sort"><option value="rank">Best match</option><option value="new">Newest</option><option value="price">Price</option></select></label>
   </div>
 </header>
@@ -72,7 +72,7 @@
 // Listing text comes from the web: it is always inserted as text, never as HTML.
 const TABS = [
   ["best", "Best matches", l => l.status === "top" || l.status === "match"],
-  ["confirm", "Confirm laundry/cats", l => l.status === "confirm"],
+  ["confirm", "Needs confirming", l => l.status === "confirm"],
   ["suspicious", "Suspicious", l => l.status === "suspicious"],
   ["contacted", "Contacted", null],
   ["hidden", "Hidden by you", null],
@@ -101,6 +101,7 @@ function chips(l) {
   const c = [];
   c.push(l.laundry === "yes" ? ["In-unit W/D", "good"] : ["W/D? confirm", "warn"]);
   c.push(l.cats === "yes" ? ["Cats OK", "good"] : ["Cats? confirm", "warn"]);
+  if (l.location_unknown) c.push(["Location? confirm", "warn"]);
   if (l.parking === "yes") c.push(["Parking", "good"]);
   if (l.dishwasher) c.push(["Dishwasher", "good"]);
   if (l.sunny) c.push(["Sunny", "good"]);
@@ -162,7 +163,7 @@ fetch("listings.json", { cache: "no-store" }).then(r => r.json()).then(d => {
   data = d;
   const c = d.config || {};
   document.getElementById("sub").textContent =
-    `${c.min_bedrooms || 2}+ bd · up to $${(c.max_price || 8000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${d.updated ? ago(d.updated) : "never"}`;
+    `${c.min_bedrooms || 2}+ bd · up to $${(c.max_price || 10000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${d.updated ? ago(d.updated) : "never"}`;
   const hoodSel = document.getElementById("hood");
   for (const h of c.neighborhoods || []) hoodSel.append(el("option", { value: h }, titleCase(h)));
   for (const id of ["hood", "max", "sort"]) document.getElementById(id).oninput = render;

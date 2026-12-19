@@ -2,9 +2,13 @@
 Apartments.com) from the bot's Gmail inbox.
 
 Those sites block bots, but they all email new matches for a saved search.
-Set each saved search up with your filters (2+ beds, <= $8,000, in-unit
-laundry, cats OK, your neighborhoods) and have the alerts sent to the bot's
-Gmail address. This module turns those emails into listings.
+Set each saved search up with your filters (2+ beds, price, in-unit laundry,
+cats OK, your neighborhoods) and have the alerts sent to the bot's Gmail
+address. This module turns those emails into listings.
+
+The sites also send "deals" and "similar places" emails that ignore the saved
+filters, so nothing is taken on trust: location, laundry and cats are checked
+from what the email says, and anything it doesn't say is marked "confirm".
 
 Email layouts change without notice, so parsing is heuristic: it looks for
 blocks of the email that contain a listing link and a price. Emails it can't
@@ -18,6 +22,8 @@ from email.header import decode_header, make_header
 from urllib.parse import urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
+
+from . import neighborhoods as nh
 
 SITES = {
     "zillow.com": "Zillow",
@@ -45,6 +51,57 @@ def _site_for(text):
 def _clean_url(url):
     parts = urlsplit(url)
     return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+
+
+def _place(text):
+    """Street address or building name on a listing card."""
+    t = re.sub(r"\s+", " ", text)
+    addr = ADDRESS.search(re.sub(r"\d+\s*(sq\.? ?ft|sqft)", "|", t, flags=re.I))
+    m = re.search(r"\d\s*(?:ba|baths?|bathrooms?)\b(?:\s*\|\s*[\d,]+\s*sq\.?\s*ft)?\s*(.+?)"
+                  r"(?:,?\s*San Francisco\b(?!,? San Francisco)|\s*Total Monthly Price|\s*View Listing|$)", t, re.I)
+    name = m.group(1).strip(" ,|") if m else ""
+    if name and len(name) <= 60:
+        return name
+    return re.sub(r",?\s*(San Francisco.*|View Listing.*)$", "", addr.group(0)).strip() if addr else ""
+
+
+def make_listing(text, href, site, image=None):
+    """One listing from the text of its card in an email."""
+    text = re.sub(r"\s+", " ", text).strip()
+    prices = [int(p.replace(",", "")) for p in PRICE.findall(text)]
+    prices = [p for p in prices if p >= 500]
+    beds, baths, place = BEDS.search(text), BATHS.search(text), _place(text)
+    # Links are often one-off tracking links, so the place identifies a listing.
+    key = f"{place.lower()}|{beds.group(1) if beds else ''}" if place else _clean_url(href)
+    return {
+        "id": f"{site.lower()}:" + hashlib.sha1(key.encode()).hexdigest()[:12],
+        "source": site,
+        "url": href,
+        "title": place or text[:90],
+        "price": min(prices) if prices else None,
+        "beds": int(beds.group(1)) if beds else None,
+        "baths": float(baths.group(1)) if baths else None,
+        "address": f"{place}, San Francisco, CA" if re.match(r"\d+\w?\s+\w", place) else "",
+        "lat": None, "lon": None, "neighborhood": None,
+        "body": text,
+        "attrs": [],
+        "images": [image] if image else [],
+        "image_count": None,
+        "from_email": True,
+    }
+
+
+def place_listing(item, wanted, geocode):
+    """Set the neighborhood, or location_unknown when the email doesn't say."""
+    item["location_unknown"] = False
+    item["neighborhood"] = nh.from_text(item["title"], wanted)
+    if item["neighborhood"] or nh.is_known_other(item["title"] + " " + item["body"]):
+        return item
+    if item["address"]:
+        item["lat"], item["lon"] = geocode(item["address"])
+        item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
+    item["location_unknown"] = item["lat"] is None
+    return item
 
 
 def _subject(msg):
@@ -83,31 +140,10 @@ def parse_email_html(html, site):
                 break
         if not text or not PRICE.search(text) or len(text) > 600:
             continue  # not a card, or we climbed into the whole email
-        prices = [int(p.replace(",", "")) for p in PRICE.findall(text)]
-        price = min(p for p in prices if p >= 500) if any(p >= 500 for p in prices) else None
-        beds = BEDS.search(text)
-        baths = BATHS.search(text)
-        addr = ADDRESS.search(text)
         img = block.find("img") if block else None
-        key = (addr.group(0).strip().lower() if addr else "") or _clean_url(href)
-        if key in found:
-            continue
-        found[key] = {
-            "id": f"{site.lower()}:" + hashlib.sha1(key.encode()).hexdigest()[:12],
-            "source": site,
-            "url": href,
-            "title": addr.group(0).strip() if addr else text[:90],
-            "price": price,
-            "beds": int(beds.group(1)) if beds else None,
-            "baths": float(baths.group(1)) if baths else None,
-            "address": addr.group(0).strip() if addr else "",
-            "body": text,
-            "attrs": [],
-            "images": [img["src"]] if img is not None and img.get("src", "").startswith("http") else [],
-            "image_count": None,
-            # The saved search on the site applies these filters.
-            "from_saved_search": True,
-        }
+        src = img.get("src", "") if img is not None else ""
+        item = make_listing(text, href, site, src if src.startswith("http") else None)
+        found.setdefault(item["id"], item)
     return list(found.values())
 
 
