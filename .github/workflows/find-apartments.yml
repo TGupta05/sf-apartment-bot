@@ -3,7 +3,8 @@ name: Find apartments
 on:
   schedule:
     # Every hour that could be 7am-9pm in San Francisco (UTC, covers both PST and PDT).
-    # The script itself skips runs outside 7am-9pm Pacific.
+    # GitHub skips some scheduled starts, so ask three times an hour. The script
+    # skips runs outside 7am-9pm Pacific or within 40 minutes of the last one.
     - cron: "7,27,47 14-23,0-5 * * *"
   workflow_dispatch: {}   # "Run workflow" button: runs right away, any hour
 
@@ -20,6 +21,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
