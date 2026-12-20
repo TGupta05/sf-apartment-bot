@@ -336,12 +336,6 @@
    "neighborhood": "potrero hill",
    "price": 5200
   },
-  "8ebae7082c57961a": {
-   "at": "2026-12-18T21:53-08:00",
-   "id": "cl:hw3BTR576E3SFUPcbrUA6X",
-   "neighborhood": "noe valley",
-   "price": 9350
-  },
   "8edcd801118e9513": {
    "at": "2026-12-19T09:26-08:00",
    "id": "cl:3WX27hZPaJVqEi8qw4YgTh",
@@ -596,7 +590,7 @@
   }
  },
  "last_digest": "2026-12-18",
- "last_run": "2026-12-19T16:06-08:00",
+ "last_run": "2026-12-19T17:06-08:00",
  "photos": {
   "af:chandlerproperties:6cf5af90-22c6-492b-b476-f97a35ae9a76": {
    "hashes": [
@@ -786,17 +780,6 @@
    "price": 6300,
    "source": "Craigslist"
   },
-  "cl:hw3BTR576E3SFUPcbrUA6X": {
-   "hashes": [
-    "714327d8c8c9eccb",
-    "e4d8ea38a89bd31a",
-    "303763ed9cb46773",
-    "7c3aa6aca4e6afa7"
-   ],
-   "neighborhood": "noe valley",
-   "price": 9350,
-   "source": "Craigslist"
-  },
   "cl:mj8twKeCrEXb3ATVgacky2": {
    "hashes": [
     "c879f1e331f131b0",
@@ -932,138 +915,146 @@
  "rules": "5:000f55e026",
  "seen": {
   "af:chandlerproperties:6cf5af90-22c6-492b-b476-f97a35ae9a76": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "af:chandlerproperties:ec14e649-439d-40e0-bb18-9f9306998758": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
   "af:gaetanirealestate:19f3d511-dcbb-4759-9305-54d5196a1f54": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "af:sfcityrents:4c1f6bfd-4bfe-4ac1-84b7-5e06f3513b66": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "already found on Craigslist"
   },
   "af:spsf:54090975-ce89-45b8-b385-1026749d67c3": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
   "af:spsf:e4ee879d-f2f6-48e7-9fc1-be4aae6a5197": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "cl:13xMxoabsKo2r1eB3csF67": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:18A5pR5Dvq6EjQbQoYBLwh": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:18bwP9epzasMpkFgKEwubN": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:1J6U6b4gYA52B3nkNAMVzZ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:1M3ENcnLmwsBYfRVV3zyKP": {
-   "at": "2026-12-19T14:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:1M42vd2Ld3d2aHahQ58SWP": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:1PooR63jBJbTmyAeiDhCSn": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
+  "cl:1TdwqZQme3xzm7p7vt2P8T": {
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:1YVrh7TNya4zU2Hxj3C5PD": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
   "cl:1b9XAkg5gmbZSPmQNXXfXD": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:1eqBiSF9eRrun6ojUs3sYw": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "confirm",
    "why": null
   },
   "cl:1hGwJ8pqccz8dUonmAbjLp": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:1p9cCAXWySbz3hxkghZRUg": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
+  "cl:1tvfZ65NS6wRZPWkj8meA8": {
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:1zL6MV37EEZiEGLVPFcUUC": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:28iaNJqRGnqzGyf1ax5bKJ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:29FK479ZrTHqqHsp5SajhA": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2Dm7XVxpZSHonzEFX8mt5d": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2Fwqen2Bo5Jjrc6PKZpekj": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2PMh2ELwuKoZCbjnWChoif": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2QMiPQ8bAr3hiSY4nfGwA4": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2RyjyaW1uhnj3METNzfdoK": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2XLnTTCaxXUe4Lxt6m5eDt": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:2ghzt9erF9nBQ9iq5HGi6L": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2hfujShSHR9B6eijLo5yxk": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2iy3beUtwFMfNVTFnHqnBV": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2mUrDSVQQrXgV7qp3CB3Rw": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:2qwLKYxAgPca5t59H1Qq2Q": {
@@ -1071,21 +1062,21 @@
    "skip": "outside neighborhoods"
   },
   "cl:2s54a7Mzs5xwvDky8ZakiP": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no cats"
   },
   "cl:2thxbfHEDMX4BoX5wDhqfu": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:37GHSwvQaA9isTo45TfB7v": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3DfBdknRnhL9wWEuWK74XS": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3JY4YyAnBrLuDAHttQC7kA": {
@@ -1093,62 +1084,62 @@
    "skip": "outside neighborhoods"
   },
   "cl:3QsQy13J4CtgEKqBmQoRMj": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3U7b7MoA9zbtQCazFq8gPV": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "suspicious",
    "why": null
   },
   "cl:3WX27hZPaJVqEi8qw4YgTh": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:3Wa79YaUBiJ5zpeiRWYFpr": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3ZoKkmxihS87yq4k1Uttwn": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3a4KJweidUu9NqX6bLScrh": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3djFX6MhcZuuKwbQyZub9H": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3hcfgAgCPQ5yNUs9GgGe9B": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3qg3xJguqa2bz5srtB9KFA": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:3tjvnriWaWP4CBAANTCc4y": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "cl:45bjhxnQNFsnCQutmKYhjx": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:49Ain4MjPNs3AsvJvtJAVR": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:4FT5daY9V6HLvfVB9tpTfN": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:4GCRMPEEtURQfCoWsmeazR": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:4UEioqU9fLVSyNdd6ZAJsh": {
@@ -1156,29 +1147,33 @@
    "skip": "outside neighborhoods"
   },
   "cl:4bVBoreNvM5RvaxGgQLh8k": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
+  "cl:4eGkSHg8GZD4FQWxzex4fG": {
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:4o7QYzkw68gHb84PZgNZsw": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "repost of a listing already found"
   },
   "cl:4pTae9dtfFYDP8RgdGfyNE": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "cl:4piM1poSSTKYma2bbfJ11h": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:4t7xfQ2L3w4cUTCUto7GN5": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:4tQE7f5Ya2oMSeT6GqLWj6": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "repost of a listing already found"
   },
@@ -1187,16 +1182,20 @@
    "skip": "outside neighborhoods"
   },
   "cl:55h4aJnFTXNE2ATaPEnjSx": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:59LpeQzmye8CpgCNNCECvQ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
+  "cl:5WnhczQb91aJmYXrQ4Xq2f": {
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
   "cl:5ZDYgJnybBZB2btjjaaam8": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:5fmsseVb17K6F9bXGqQmNw": {
@@ -1204,106 +1203,114 @@
    "skip": "outside neighborhoods"
   },
   "cl:5srfxwaiNvubka5jdRJTdi": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:6TD6hdyuw6u2ywyrUZtQyw": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "cl:6taHk28V7SSks8sA9W3ufm": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:6tz2tXz61oSnHBkCarttja": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "cl:6vrKzDvz3GzQvdbVz86T7U": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:6xR8qJNND9ZQJuhAP118Au": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:74gwSrjLYir2AyFQejAdDY": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:759EmBsxQhWGjzPYUTJqNs": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:76BdpJ8PRR5g4X6U64rJ1G": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "cl:781ZpAFBP7g1uV69DuJ3Kn": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:79qSXGHLGGAi2Z66QDKZ4S": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:7FuZ1mZNsTWARLFq81aec7": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
+  },
+  "cl:7HrybvTNund5JPTSQ3HjAq": {
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
   },
   "cl:7Vb227JgyDtQCkjZPsv4ZC": {
    "at": "2026-12-19T11:19-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:7fXweh4avv58zVLBquq5dY": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:7htSExZqkeLQ5Dfo4A36a5": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:7omAQj9GrMx5iYdym9A1Xj": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:7z49rvfjdwyT1hnkq35Na1": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:83FjSZWeiDeef447hau7nV": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:87R2VZ3YCc8wUhCRSivY8Z": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:88ShEqHBXaYf6djxWmyWc3": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:88cUCfR3ebNpJVH2T8ciF5": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
+  "cl:89XfwopAAoCPF5am7AAma7": {
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:8Qsyt6J2w1Z9T3gRscFhph": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "cl:8Zg2P4DAH2SbqpM1BLfp2B": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:8j6JUevz5dzmpUb7u2YfFS": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:8nHv4xnUpzEHEoWyx4P5zx": {
@@ -1311,24 +1318,24 @@
    "skip": "outside neighborhoods"
   },
   "cl:8nNKPYBvVQ2LPriJHFicqv": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:91G31U2AVszrRjRQD8MyQW": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:96UUS9cvYhJaykfPi6eeM1": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "cl:9N8FnKbFNfCbknZ8yvjMMY": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:9fFDv1JHY489MDEtf6ceBj": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
@@ -1337,11 +1344,15 @@
    "skip": "outside neighborhoods"
   },
   "cl:9qURG2eGymuWiKyxpyGjkm": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
+  "cl:9vyu4gcBYcc9MNsLSFaa4M": {
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:9vzRnxzqtxpkudyL5yxj8t": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
@@ -1350,46 +1361,46 @@
    "skip": "outside neighborhoods"
   },
   "cl:a4ZMzXSjtEHUgvCqst38Cn": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:a73pMBoBy72vGgSuG8r6cG": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:aAhc6UGr5bnu6oWFroh37T": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:aMvLkdZC5GZwSr1SjwJA7W": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:aStTob2Y8UeTyTR2UYkcxX": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:adgfzfvMkcWVFEmKAuqtFA": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "confirm",
    "why": null
   },
   "cl:aqBMHLEns1eCcGWDtsLZfi": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ay4gvu9FBxDHVwmThKSxpZ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:b2YDhsfF4sfd1ew8SL8Fn7": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:bAztinoNLU4X6wn4YUecjr": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:bNZ9vDxdfp41hNGbBJrbKi": {
@@ -1397,21 +1408,21 @@
    "skip": "outside neighborhoods"
   },
   "cl:bULGPm7HjwqkEGTv4kwXYa": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "confirm",
    "why": null
   },
   "cl:bUsW4DXdhnB8xTHyqmGMpQ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:bXM2ZanHqzYTmNFo6ZHfGU": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:bptLgMZRH6W4Gtu6DTjZtm": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:bsftLXQRuBywdWUXChswYf": {
@@ -1419,11 +1430,11 @@
    "skip": "outside neighborhoods"
   },
   "cl:buWyfLG8EsTRjor5anEGqe": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:bvTerTHY4FQe8iMb75sGxT": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:c5UctTzbA9qibNnWFDmJuf": {
@@ -1431,75 +1442,75 @@
    "skip": "outside neighborhoods"
   },
   "cl:c6ztpaJh3QLe88Nr3hUB1G": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:c8oPqL6yGEZndhpptrnu4a": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:c9RSAMzkdaijqJexx6kwye": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "cl:cPWzPdgdrmXDT8KE1dnBLv": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:cQ1MU65t5ZtQXjyop87V2G": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:cRmbQab76qj9rHiPnFEww4": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:cVZeYQwnemnZSgBytMgwQg": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:cWhgLQc3YWvamRpeLf2JCi": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:cd9ziF1vzjKYGnmMN7vEQs": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ci6cfsPbk9HpndSCpEefqX": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:cvV82KYCwj83YxJqLVpYzv": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:cyzjfM51WVrC4unEp9wYns": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:d55PmN5SCPGH8Wkk5Zrpdo": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:d7bZHRtqnnBRxAqCZxSqgb": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
   "cl:dCQtMwLH1CzajR5MYwbtJY": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:dHtRBFoktRB4GPEPDqyaiR": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:dQmrnwLyhpkf4pLq9TLvK6": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:dUTVKjC6KgTEVgJstuRcqm": {
@@ -1507,63 +1518,63 @@
    "skip": "outside neighborhoods"
   },
   "cl:dZNbbPbncGj1xtJRZR43ci": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:dbCLnsZcLYVbW4F9tDHaKv": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:dbGYiJWusVqMik9sHDc7uT": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:de9nczdqN6USZSNj9i1cVh": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:dsEDTza6BG95tfTfCJtyPU": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
   "cl:dxaL5JKcsAHjoyMZWbKoyd": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:dzpANxbr8sLkSoUYiBMa2T": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:e8imCvyZLhXoY7JZHEkdvN": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:eC14xcLBZS4fjKLRxS7UY1": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:eEfsZd5mzBpnHinen3fGbQ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:eGhE6UDVZMNhnLGyTQZyza": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:eHN8sEEJqat86c5KQkaHiT": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:eSHMqYQQNMXRT8rrJvh7Wv": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:eSbv7DWByLmGA7ZRrcp339": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
@@ -1572,34 +1583,38 @@
    "status": "match",
    "why": null
   },
+  "cl:em3BeHf6NH9Axn42m1DdpB": {
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
   "cl:ewx9Twj4d44WLjh77qsXWi": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "cl:f2JFBoTfzaBz1ipXep6dhB": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:fFyQURtefXSMtf2ZvjMcdt": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:fPAV1zBpGdRX1SzyNgWPgK": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:fPcJfuwUe2jyqj1HbhoaAv": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:fQ8h3pJqvsZg2xbMwNoJZB": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:fZFMGcpnpcuLwnoW4apUCC": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:faUZgTwWMjxB7pUmUhyq4y": {
@@ -1611,42 +1626,42 @@
    "skip": "outside neighborhoods"
   },
   "cl:fauTsfdvticCBRaRtXiEqz": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:fb9izm4hxNnes2UR3b8j24": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:fdieKThsQf5mCvNQ3T9KGR": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "cl:fqhHKWqNfXY1wNndydwUtY": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:fxeUNVUoYVaQvYWrqoBW3m": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:fxkW4qDQojVn5QXvJ9n68M": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "confirm",
    "why": null
   },
   "cl:g3Eaj8gbMHxCN3MRCJXpdQ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:gAA6Xv4PSiXYo4NcdtvWC8": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:gEosdJneXfYkKyxMX6kDCh": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:gN43ciajC9qJMXquLoSwkE": {
@@ -1663,42 +1678,42 @@
    "skip": "outside neighborhoods"
   },
   "cl:gQbsboFL8EA3eCUk7m4rB6": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:gSqQLCbFrMa5qYjqR1rCf7": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:gWNX89dur3744a6sYy32DK": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:ghuMDPPk1A5uWeJ5AT8qtr": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:gkT4hZzbJq7HRARtGJ3P8p": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:go9N31QKCJnt6nT25RhzGK": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:guNbzrXk8guMnYPNjSeYss": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:gzTqXQstHpLgLG6kXWc56d": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:h38XZ7dy9XwUh6TA6Bh75n": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:h7z27ZHAspuXCP8m36HR9A": {
@@ -1710,16 +1725,16 @@
    "skip": "outside neighborhoods"
   },
   "cl:hNPMAUzSfDq9faFgXei3yJ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:hSMkRphnJZrDVo42D7H4WH": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:hYxpicPZtdDEFDRUt2fiLd": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:hZK9XkrmctkJUHHY96nqPL": {
@@ -1727,7 +1742,7 @@
    "skip": "outside neighborhoods"
   },
   "cl:hfVqULHbf1RVVsnvGzJs2D": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
@@ -1741,7 +1756,7 @@
    "skip": "outside neighborhoods"
   },
   "cl:https://www.craigslist.org/view/d/san-francisco-fresh-move-in-ready-3bd/7lJ-OwT58RGVg6selpvmVw": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
@@ -1751,20 +1766,20 @@
    "why": null
   },
   "cl:hzfiBepdMVTCmZJXxKoCsi": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:iE9dGAnGVaPFu42feoEVmS": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:iEqxkeSfdwXbBWCLywfqsk": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:iK1QNi3EmfpNGtjT8vvMDF": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ioSt4FrFGWsa5eqkQ5rz4o": {
@@ -1772,31 +1787,31 @@
    "skip": "outside neighborhoods"
   },
   "cl:iwMTx1pwuj7gK1aBicYHKV": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no cats"
   },
   "cl:ix8P1Zc4vQPMFHyAFokDip": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:j6RDWYsoDcjTSAYicfcXhe": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:j7Ac4KxFrwpyzfVBpkspon": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:jCfbSZKUKEZvwvhbRPsFsz": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "furnished"
   },
   "cl:jF1amva9oYsypAXsLR3TTq": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:jGbjQ3smfGmuXsiP2DuBVp": {
@@ -1804,54 +1819,54 @@
    "skip": "outside neighborhoods"
   },
   "cl:jXzKjpFQ597Y2YT59mtgqe": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:jcQnL8y8ciqYSMxS5t1sGB": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:jeMKUkSLyV514hXwJzNYCr": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:jgydF2Dc3m4SrthnyqoEH7": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:jkBTVz3x5D9vL9vdyBCmyx": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:jkZj4SNHhk3gzbGGGQVUgD": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:jmL3gjkmzynrDfYUnRsdvY": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:jnjTZYE49XWqAtjM1r2iL9": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:jpopcUrpHXx9qygrx7pxxs": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:kJEFojXwTnEM5nufStaj8J": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:kJh4n1nN2y972TuZ7Sj1Dk": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:kKFyPX15iUYW9w41p4aC8y": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:kMs7sHBDFubRwxG4KotLs8": {
@@ -1859,50 +1874,54 @@
    "skip": "outside neighborhoods"
   },
   "cl:kN2VnQy1HcgmxjyQD4p56s": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:kZMAUEx3KqivLCCXqXzvoz": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:keB9htN2hdCLAnQvu9MxnG": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:kjDmb59rMJD4AZJbGNeJ9e": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "cl:ky5bn1erufNTXR5JubwddN": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:m2UL78FNZ8RvGDu1tXkj6d": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
+  "cl:m9i7pCvUdvfG5kM1EVXPZe": {
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:mPEDHTSJRZcswNaz1wztqz": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:mVzDgbAZnLUZVx1dRmNvEa": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:mb7VSfBJLDivRsyBX1UppN": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:mdmMhznBmGBEMLJKdzaRoa": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "repost of a listing already found"
   },
   "cl:mgXSFySKdnNhewpaQbPtpU": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:mgypA8FjbNZ3JdaLEjyUEn": {
@@ -1911,7 +1930,7 @@
    "why": null
   },
   "cl:mj8twKeCrEXb3ATVgacky2": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
@@ -1928,16 +1947,16 @@
    "skip": "outside neighborhoods"
   },
   "cl:n78ZY9prjtM1RA8HRaefWq": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:nHZezvwe3QhbrZZYam1L3x": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "repost of a listing already found"
   },
   "cl:nHzmocjrmxftFqzotB2i9A": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:nLF2P5Kmioo9ptKRegYJJL": {
@@ -1945,7 +1964,7 @@
    "skip": "outside neighborhoods"
   },
   "cl:nVMwPVmMUg237r5GbJQZff": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
@@ -1953,251 +1972,263 @@
    "at": "2026-12-19T11:19-08:00",
    "skip": "outside neighborhoods"
   },
+  "cl:njDrF4zA2uGtxD4pSF2JYv": {
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
   "cl:nsedFw3pPG8o8G8sBiUQrB": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:nsucZWwDgk6TyfKcbM1GGD": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:nyEmf5nVNG3RdVcnF2tqMR": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:nyFokr821oXwH5EAvSS1uA": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:o22y7Hof1HuiXZRJfZAWXU": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:oJrzdzwpGmZo3nuYPrC4X4": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:oJxC8KkLvtabfotVDFUAWk": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
   "cl:oQF94gBmmTGGgcmGC2PJeE": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:oXMucMuuSoUmaCUghz8zim": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "repost of a listing already found"
   },
   "cl:oapTA3eiFGu2JAmR2eZTBz": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:of4tS4UuAfRPbvdMQQgkqZ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:oisjAD51dnwfEJTzi5QyVw": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ojYP2X7PvtPL1Do6UToror": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:oriEVce47kDX8Lo8FcCWjt": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ozoZCxByNJXU5n9z9SCuyj": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
+  "cl:p548q8tv5aBxtippV4Copw": {
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:p5UMi8PyradjvYyv33U6pW": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:p6GE3qTENNJ7wGUh1keorE": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:p8CcYrFyTYpCR14e4auxrg": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:p9dCvPDQ1WFd2rbgdEWx6B": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:pGMs3TwiGcY6SDQt55H6a5": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:pK22oqHQPvAkaHP8pCr8yD": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:pKTZG9eMehFmrwJzPcxmvS": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:pXdyV55GDYM4aT1uxsDAS3": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:pb4cKUkb5w3cz7yD2cpaCK": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:pj6CMLLUhX2Z9Ze6U5b9ap": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ptX5ZhpYNGNmS1aS5f3dcd": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:pwQ4EJW4zbi6ASiYxuyV8b": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:pwtX5nvJBTgdt8LW4JiR3p": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:q8VebdPtrpw3odAL85xSDh": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "cl:qGo2JnXCobNfbVBHqxFjqC": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "cl:qNZWw4c2kwa5n4773K1oSh": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "repost of a listing already found"
   },
   "cl:qR3ZrALcAmhXrDmmnfD5bP": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:qRKHKZYM6yEUhLqsi5NERz": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:qVgRES3T2gvJZa1kH5gtQX": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:qWPcusExstqifJaU66i6HD": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:qYFttKA3w8f8SjNWMwWRZq": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "cl:qZ6vqB1EhXejoYXD8cEQ9q": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:qakgyK54YyzMHmeuq9cS3h": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:qftFp4gJHcUKo6XXA5az7t": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:qnLx195B16V1SybwNoBSok": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:qsCxNJxSrGuKRPCzF429ST": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:qwQJufcLyWxzyAsTgRYX8o": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:qzqwVX2nvgoRHAmVhTayzL": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
+   "skip": "outside neighborhoods"
+  },
+  "cl:r2bCriFNw38avX9WxpspJz": {
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:rBULUGjZTbUPhBataiCpPS": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:rFDVuhDqHR4ugmuv49bzYm": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:rPx2H93FNuHhvdfwfFNP66": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:rQNFVCoKFEocKyas6QZnH9": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:rU1V8rwxPEE4NNLB6UfTxu": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:rch5y4gmATHPPGUoFXn2xF": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:rjMoNRmWUZMKLZP9ZbcHeM": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:rtfJhP8J18DHU2ojBY4wvg": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ruyrbPx7To26bv1A7DCPL5": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:rvwS9EHEywH12gdc1yPsHn": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ry6hdeyMWEPXZ6ibUKZDAH": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:s8gpw21ZFrkssLC1BEAAj4": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "repost of a listing already found"
   },
   "cl:sAjWhH3x4PhaA1CeXL639J": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:sNzw2iBcicG8aNEs9hHhd1": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:sghg8eqzdG6WQa8LTfSVop": {
@@ -2205,128 +2236,128 @@
    "skip": "outside neighborhoods"
   },
   "cl:sreWPT8QeMTbasLH6DEmqG": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:szwi2mwL7kUfzJHwcEtX3r": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:t75fGNcuEKNwS7GpouVSZ5": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:tVfnCXKqFiKe6RSaZP4uTg": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:tdX4hwahYE6KsTMiE3MHFT": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:teaDvgU1mZ3TrGUpb8u9KZ": {
-   "at": "2026-12-19T13:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:toVc6hJ8u8KobCy7Qm2Qpw": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:tsKX3gYmoNgyg7HYv6shWq": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:txHb1AhWNoyLzpPR7sybGR": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:tyY4KpsgSGFaZQYCcmspQ8": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:uPfrjSoKc7LnZm4C52NZuQ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "cl:uRmYzuLtKkasbJqRJKfhwK": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
   "cl:uZxhTGo1FvXgyQCQBP9Xh8": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:udcB2hkaShNcrcrMbobztQ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:udmW6YqjPtUj9a8F4oLG3F": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ufrkkXtBAQAaXSP5RnSX3J": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:uh8XELyK2hSEvAW2nQKshi": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:upvaS2RWkZHrFgxU9mB2H9": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:usM7Y2bX4rUrbXGLBbpwLE": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:ut51ej9i16qwuW6MyL9xyn": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:uwYEDi6d6R1H6sQCY4fWK4": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:uzKKEHCpiS6D3TGwxegakR": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "match",
    "why": null
   },
   "cl:vFK1XnvpYp2UPXrSs17HG1": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "confirm",
    "why": null
   },
   "cl:vHk97bAsQVTxMJ9fpWUWnk": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:vKyttALzSDt29PmizNA8iR": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:vV2P8GwUkpzYc3YozUMgNV": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:vVq3GJ52QQodB9dq3vUdaB": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:vbADPfyA8dUCpmERgYytSt": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:vbut5JQAcSGLYwfJRUfzMd": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "no in-unit laundry"
   },
   "cl:vkxHbmcLPj8RjDxxB9fEPa": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
@@ -2335,48 +2366,48 @@
    "skip": "outside neighborhoods"
   },
   "cl:w5D2rtP9eVRmcLTTAnvcYJ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:w7wBHcr4tnZY8i4XLiUCbZ": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wC9YaZJxCoENCNpUT9zdGX": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wHM35FipcW5Cn5G7uTEK68": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wHRHJspB7YHXS5o9CirR3a": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wLDPGeKUzn4eEg4CHPeYAx": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wTrSwpvNkuiHVWXuo8ZkLy": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wYn5AkNCe7HELAPMZDyo1G": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wZiwyuw4ztegh51U3H5HNG": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:weyjHTgBMmYyXi2VsC53Ms": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wmqJjD6xUiVap3FH6Gv5rS": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:wunB7ktyux8MZYUr5FCX48": {
@@ -2384,12 +2415,12 @@
    "skip": "outside neighborhoods"
   },
   "cl:x2nmcuNuHz5WFgS1jAc2RH": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:x3jrJN66Ny28Rd2HNZ3hz4": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
@@ -2398,28 +2429,28 @@
    "skip": "outside neighborhoods"
   },
   "cl:x6ig9fPiZXW7AJVubV5s5J": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:xg2fBWTnFZic8Wu3WQHjYn": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "cl:xnzb7pRmv5JRJW4qbL8e8Q": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:xs1qiunXv32z5qq8yMdwMU": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "cl:xu5gZN6LcTqP7HQMbA1WUb": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "jw:3309147": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "already found on Craigslist"
   },
@@ -2432,436 +2463,436 @@
    "skip": "doesn't fit"
   },
   "ris:post-408853": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "outside neighborhoods"
   },
   "ris:post-409265": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
   "rsn:100-monte-cresta-103@2026-11-20T23:55:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:100-monte-cresta-309@2026-11-03T00:56:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:102-south-park-406@2026-11-10T20:27:08+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1025-post-5@2026-10-26T17:40:12+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1025-sutter-208@2026-11-24T17:59:06+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1025-sutter-304@2026-11-10T18:18:39+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1030-polk-408a@2026-12-14T23:22:18+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1035-sutter-20@2026-11-03T19:18:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1035-sutter-28@2026-11-24T00:25:02+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1035-sutter-29@2026-10-27T18:41:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1035-sutter-6@2026-11-16T18:54:38+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1036-polk-207@2026-11-13T19:25:47+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1036-polk-408@2026-11-06T00:15:50+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:106-south-park-201@2026-11-10T20:27:46+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1060-pine-12@2026-12-01T01:09:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1060-pine-3@2026-11-23T19:28:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1064-dolores-2@2026-10-26T17:43:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:11-dolores-10@2026-12-07T19:15:13+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:110-south-swall-207@2026-11-05T20:06:42+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1128-7th-street-305@2026-12-18T20:03:21+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1130-larkin-36@2026-12-07T19:11:48+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1140-north-ogden-10@2026-12-11T01:24:52+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1140-north-ogden-4@2026-12-03T20:26:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1140-north-ogden-6@2026-12-07T20:16:18+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1140-north-ogden-8@2026-12-14T23:41:36+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:115-moss-103@2026-11-20T23:32:37+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:115-moss-304@2026-12-10T20:29:42+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1163-pine-4@2026-11-17T21:35:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:11700-magnolia-209@2026-12-03T22:42:36+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1201-pine-7@2026-12-14T23:20:00+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1234-jones-1@2026-11-20T23:29:12+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:12707-mitchell-205@2026-10-19T18:32:14+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1320-lombard-404@2026-12-17T16:54:21+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1333-n-martel-109@2026-10-29T20:02:00+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1333-north-martel-102@2026-12-08T20:31:54+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1333-north-martel-204@2026-11-10T18:41:10+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1340-lombard-2@2026-11-04T22:12:41+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1340-lombard-304@2026-10-31T01:07:55+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1340-lombard-605@2026-10-10T03:11:58+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1340-lombard-606@2026-12-04T20:04:04+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1360-lombard-101@2026-11-04T20:04:15+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1360-lombard-203@2026-12-14T21:29:41+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1360-lombard-601@2026-10-06T17:43:05+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1369-hyde-26a@2026-10-28T19:03:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1369-hyde-31@2026-12-14T23:26:54+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1369-hyde-4@2026-12-11T00:36:28+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1369-hyde-66@2026-12-11T19:40:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1395-union-8@2026-12-18T19:53:16+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1405-franklin-207@2026-11-25T18:04:06+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1405-franklin-305@2026-10-08T20:35:15+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1405-franklin-603@2026-10-12T15:09:15+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1405-franklin-606@2026-12-02T21:36:45+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1405-franklin-607@2026-11-18T00:59:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1414-taraval-1@2026-11-23T18:58:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1414-taraval-3@2026-11-23T18:57:46+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1414-taraval-4@2026-10-19T07:14:38+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1424-polk-21@2026-10-13T03:44:14+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1424-valencia-7@2026-12-18T20:30:56+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1442-brockton-7@2026-10-08T20:37:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1450-golden-gate-201@2026-10-29T19:05:42+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1469-pine-1@2026-11-02T19:32:30+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1469-pine-2@2026-11-11T19:10:28+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1469-pine-4@2026-10-22T17:27:17+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1469-pine-5@2026-11-18T21:13:28+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1469-pine-6@2026-10-22T17:27:26+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1469-pine-7@2026-12-01T19:10:43+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1474-sacramento-208@2026-12-17T20:15:47+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1474-sacramento-408@2026-12-11T00:34:17+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1545-north-laurel-104@2026-12-16T01:16:00+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1545-north-laurel-111@2026-12-15T19:19:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1545-north-laurel-203@2026-12-10T01:04:45+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1585-waller-6@2026-11-20T00:58:15+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1585-waller-8@2026-11-10T18:46:48+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1600-3rd-avenue-10@2026-12-10T20:29:26+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1600-3rd-avenue-16@2026-11-17T19:47:52+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1600-3rd-avenue-25@2026-11-19T15:37:59+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1600-3rd-avenue-31@2026-11-28T01:29:40+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1600-3rd-avenue-40@2026-10-12T15:11:31+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1600-3rd-avenue-9@2026-11-28T01:28:52+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1612-3rd-avenue-52@2026-11-24T19:10:20+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1612-3rd-avenue-61@2026-12-15T20:44:15+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1612-3rd-avenue-62@2026-11-03T00:55:51+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1612-3rd-avenue-63@2026-10-23T15:59:24+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1612-3rd-avenue-65@2026-11-10T14:06:55+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1612-3rd-avenue-66@2026-12-02T19:28:50+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1612-3rd-avenue-67@2026-11-04T00:38:00+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1612-3rd-avenue-70@2026-10-13T03:46:06+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1624-sacramento-1@2026-10-09T20:01:57+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1651-market-403@2026-12-10T20:30:49+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1651-market-415@2026-10-07T20:51:26+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1675-clay-4@2026-11-03T00:49:22+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:169-santa-rosa-210@2026-12-09T00:22:40+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:169-santa-rosa-212@2026-12-04T20:54:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1720-golden-gate-1@2026-10-21T00:35:41+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1720-leavenworth-10@2026-11-05T19:47:47+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1750-golden-gate-01@2026-12-14T19:19:34+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1750-golden-gate-14@2026-12-01T22:05:03+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1750-golden-gate-6@2026-11-24T17:59:41+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1750-golden-gate-8@2026-11-23T19:10:47+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1795-ofarrell-202@2026-12-04T21:29:07+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1835-vallejo-505@2026-10-06T17:41:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1844-1850-north-harvard-a12@2026-11-30T19:52:50+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1844-1850-north-harvard-a17@2026-11-04T19:10:37+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1844-1850-north-harvard-a27@2026-11-23T19:18:33+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1844-1850-north-harvard-a28@2026-12-18T19:58:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1844-1850-north-harvard-a2@2026-10-19T18:36:22+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1844-1850-north-harvard-b14@2026-10-06T00:47:47+00:00": {
@@ -2869,836 +2900,836 @@
    "skip": "rented or doesn't fit"
   },
   "rsn:1844-1850-north-harvard-b16@2026-12-18T19:56:34+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1844-1850-north-harvard-b1@2026-12-03T01:37:37+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:185-187-solano-185@2026-11-03T17:34:49+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:185-187-solano-187@2026-11-05T19:49:16+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1900-gough-701@2026-11-10T18:17:32+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:1997-oak-1@2026-10-19T19:29:58+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2023-folsom-7@2026-10-07T18:46:33+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2041-8th-avenue-2041@2026-12-02T19:33:02+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2112-mason-2112@2026-12-14T17:15:58+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2120-clement-11@2026-12-15T21:00:37+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2120-clement-7@2026-12-15T07:34:43+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2136-broderick-16@2026-11-18T21:14:39+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2148-broderick-15@2026-12-11T00:48:37+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:215-church-217@2026-10-19T18:40:09+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2171-pacific-204@2026-10-16T21:58:32+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2171-pacific-207@2026-11-24T17:57:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2171-pacific-401@2026-10-19T18:39:07+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:22-south-park-214@2026-11-10T20:28:43+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:22-vandewater-303@2026-11-13T19:26:40+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2200-leavenworth-505@2026-12-09T19:33:10+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2222-leavenworth-102@2026-12-09T00:21:30+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2240-larkin-103@2026-10-09T19:57:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2240-larkin-104@2026-11-13T19:26:28+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:226-athol-102@2026-11-20T00:58:50+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:226-athol-206@2026-12-03T17:18:55+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:226-athol-212@2026-12-07T19:16:02+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2275-broadway-207@2026-12-05T16:42:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2275-broadway-700@2026-12-05T16:42:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:230-orange-a@2026-10-21T00:37:24+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2355-leavenworth-101@2026-12-12T00:59:08+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2355-leavenworth-606@2026-10-21T00:28:19+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:240-grand-15@2026-11-19T19:20:14+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2459-larkin-1@2026-12-11T00:32:42+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2459-larkin-a@2026-10-28T19:00:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:25-capra-205@2026-10-08T18:25:12+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:250-fell-24@2026-10-21T00:27:09+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:250-fell-65@2026-10-13T03:42:56+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:250-king-646@2026-12-07T19:21:03+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2510-central-304@2026-10-14T18:48:26+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:257-vernon-115@2026-12-09T19:32:12+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:257-vernon-218@2026-12-09T00:08:00+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:257-vernon-306@2026-10-22T19:41:18+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2619-mission-23@2026-12-14T19:17:30+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2619-mission-29@2026-11-05T19:58:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:276-adams-16@2026-12-10T21:03:15+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:276-adams-26@2026-12-10T20:31:33+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:276-adams-3@2026-12-14T09:57:50+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2921-arizona-10@2026-10-27T18:45:30+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2921-arizona-3@2026-12-15T20:42:41+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:2927-sacramento-9@2026-10-08T18:26:17+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:300-buchanan-401@2026-12-14T19:15:22+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:300-buchanan-406@2026-10-30T18:34:02+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:300-buchanan-407@2026-11-10T18:48:26+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:3014-clay-4c@2026-11-30T19:43:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:305-oak-5@2026-12-14T19:00:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:310-6th-avenue-25@2026-10-22T23:06:46+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:312-baker-314a@2026-10-13T19:51:23+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:315-319-10th-street-315@2026-11-06T00:45:23+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:320-turk-302@2026-12-14T19:13:44+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:320-turk-502@2026-10-28T19:00:53+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:3201-23rd-street-302@2026-10-21T00:57:23+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:324-larkin-24@2026-12-11T00:43:09+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:324-larkin-43@2026-12-07T17:18:32+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:3240-fay-2@2026-10-27T18:43:53+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:329-olema@2026-10-15T19:40:48+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:333-olema@2026-10-08T18:25:07+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:341-surrey-a@2026-11-13T19:29:21+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:343-palos-verdes-11@2026-10-09T20:01:18+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:343-palos-verdes-5@2026-10-19T20:41:01+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:343-palos-verdes-6@2026-10-13T22:09:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:3440-20th-street-105@2026-10-10T03:10:56+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:345-fulton-30@2026-10-12T15:08:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:345-macarthur-210@2026-11-03T00:13:00+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:345-macarthur-301@2026-12-17T20:04:17+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:355-staten-303@2026-10-19T18:37:32+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:3560-divisadero-25@2026-10-09T19:58:26+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:37-41-john-41@2026-10-28T21:23:28+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:37-41-john-41a@2026-11-20T19:12:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:3735-anza-7@2026-11-02T22:19:18+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:3875-18th-street-15@2026-12-18T00:57:28+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:401-washington-102@2026-11-10T18:39:23+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:415-buchanan-r@2026-11-11T19:08:36+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:4231-montgomery-105@2026-10-28T18:59:24+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:429-bellevue-202@2026-12-10T20:32:28+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:430-baker-14@2026-11-18T18:58:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:437-san-vicente-439-d@2026-12-18T20:05:10+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:455-hyde-1002@2026-12-17T20:21:32+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:455-hyde-43@2026-11-30T19:41:43+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:455-hyde-71@2026-12-04T20:05:45+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:464-linden@2026-12-14T18:43:39+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:472-jean-15@2026-11-23T19:49:53+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:472-jean-5@2026-11-18T18:56:33+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:472-jean-6@2026-10-28T19:02:50+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:491-crescent-108@2026-11-30T19:40:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:5-65-rodeo-55-24@2026-10-16T20:14:41+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:514-n-hayworth-202@2026-12-07T20:09:51+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:514-north-hayworth-102@2026-10-21T18:56:13+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:514-north-hayworth-105@2026-12-17T20:11:31+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:516-ellis-209@2026-10-24T03:22:19+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:516-ellis-405@2026-10-09T20:00:15+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:52-56-varennes-52@2026-11-02T21:39:48+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:5431-california-4@2026-11-23T19:12:16+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:55-genoa-2b@2026-11-27T00:17:34+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:5519-mission-207@2026-11-20T21:38:01+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:561-41st-avenue-2@2026-11-06T07:19:43+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-132@2026-12-04T20:02:47+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-136@2026-12-03T00:33:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-146@2026-12-10T21:03:07+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-200@2026-12-07T19:17:43+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-220@2026-12-10T19:47:48+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-316@2026-12-11T19:28:44+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-334@2026-10-14T18:49:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-340@2026-11-26T01:13:41+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-422@2026-11-23T19:13:59+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:57-taylor-450@2026-11-06T19:06:55+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:601-609-pennsylvania-603@2026-10-22T19:44:13+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:601-609-pennsylvania-607@2026-10-26T17:44:17+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:605-jones-33@2026-11-12T19:14:48+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:610-clipper-18@2026-11-25T18:07:11+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:610-leavenworth-203@2026-10-07T18:47:27+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:630-mariposa-203@2026-10-21T00:39:47+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:634-powell-37@2026-12-07T19:14:30+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:635-ellis-103@2026-12-18T19:51:09+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:635-ellis-201@2026-11-02T19:20:07+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-01@2026-12-14T19:21:16+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-07@2026-12-08T01:09:15+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-08@2026-12-14T19:25:46+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-101@2026-11-17T21:33:07+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-2@2026-12-14T19:21:58+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-3@2026-12-14T19:22:34+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-4@2026-12-14T19:23:13+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-5@2026-12-14T19:24:01+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-6@2026-12-14T19:16:43+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:642-alvarado-9@2026-12-14T19:26:17+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:650-ellis-14@2026-12-14T19:45:05+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:650-ellis-25@2026-11-10T18:15:54+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:650-ellis-27@2026-12-04T20:01:38+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:650-ellis-29@2026-11-16T23:14:51+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:655-powell-208@2026-10-18T19:52:45+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:655-powell-2@2026-11-24T19:15:10+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:655-powell-308@2026-12-07T19:10:10+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:655-powell-404@2026-11-16T18:53:49+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:655-powell-604@2026-10-19T18:29:39+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:655-powell-6@2026-12-10T01:06:40+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:665-pine-102@2026-10-26T17:47:01+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:665-pine-601@2026-12-14T21:27:57+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:665-pine-801@2026-11-23T19:11:28+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:665-pine-804@2026-11-23T18:59:14+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:686-post-1@2026-12-04T20:04:58+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:686-post-61@2026-10-21T21:33:30+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:686-post-64@2026-12-11T00:40:36+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:727-westbourne-213@2026-10-15T20:27:49+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:727-westbourne-314@2026-10-13T22:10:04+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:727-westbourne-315@2026-11-13T19:27:53+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-ofarrell-24@2026-12-10T01:05:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-ofarrell-43@2026-11-17T21:29:19+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-103@2026-11-30T19:47:27+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-105@2026-11-30T17:28:08+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-206@2026-11-10T18:22:26+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-208@2026-11-30T19:45:34+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-301@2026-11-17T19:48:34+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-307@2026-12-15T00:27:02+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-309@2026-12-09T00:35:41+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-3@2026-11-28T01:55:12+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:735-taylor-7@2026-11-17T22:00:30+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:737-pine-61@2026-10-13T03:49:01+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:755-bush-305@2026-10-26T20:48:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:77-glen-109@2026-11-25T18:02:38+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:77-glen-203@2026-10-26T17:42:21+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:77-glen-204@2026-12-03T17:20:08+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:77-glen-206@2026-10-28T19:01:52+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:77-glen-212@2026-12-09T19:30:54+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:77-glen-305@2026-12-14T23:24:48+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:77-glen-77a@2026-12-07T19:08:39+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:786-geary-204@2026-11-26T01:14:27+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:7941-selma-113@2026-10-22T19:43:06+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:7941-selma-230@2026-12-18T20:00:33+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:795-pine-34@2026-12-17T20:08:35+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:795-pine-36@2026-10-13T03:51:46+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:798-post-205@2026-10-06T17:42:07+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:806-lyon": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "top",
    "why": null
   },
   "rsn:814-818-2nd-street-818-g@2026-11-16T18:56:16+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:815-ofarrell-602@2026-11-30T17:18:31+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:816-geary-21@2026-11-24T19:14:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:816-geary-23@2026-12-02T21:42:24+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:816-geary-33@2026-12-11T00:38:18+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:816-geary-53@2026-11-23T19:02:13+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:8220-norton-5@2026-12-17T20:14:18+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:825-post-517@2026-11-17T19:50:05+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:828-jones-28@2026-10-12T15:07:29+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:8300-de-longpre-302@2026-12-11T01:26:45+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:8430-de-longpre-101@2026-11-17T00:55:24+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:8741-8743-shoreham-15@2026-10-17T05:52:25+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:888-vermont-111@2026-12-07T20:14:33+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:888-vermont-207@2026-11-24T19:12:52+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:900-broderick-6@2026-11-17T00:57:45+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:916-pacific-9@2026-12-14T09:59:10+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:920-leavenworth-302@2026-10-19T18:41:02+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:930-n-martel-307@2026-10-06T21:25:44+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:9400-exposition-105@2026-11-23T19:14:47+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:950-4th-street-301@2026-11-17T01:01:32+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:950-4th-street-304@2026-11-16T18:52:58+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:950-venice-h@2026-10-28T22:02:46+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:969-bush-1@2026-12-07T19:12:33+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:99-lupine-502@2026-12-14T19:14:40+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:990-geary-306@2026-11-03T00:51:33+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:990-geary-402@2026-11-04T22:11:07+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "rsn:990-geary-509@2026-11-30T19:44:06+00:00": {
-   "at": "2026-12-19T16:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "skip": "rented or doesn't fit"
   },
   "zillow:4a58e6094c8b": {
@@ -3711,10 +3742,20 @@
    "status": "excluded",
    "why": "location not stated"
   },
+  "zumper:042d0a1832bc": {
+   "at": "2026-12-19T17:06-08:00",
+   "status": "excluded",
+   "why": "under $4,500"
+  },
   "zumper:0f1e080947dd": {
-   "at": "2026-12-19T11:19-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
+  },
+  "zumper:0fb368914603": {
+   "at": "2026-12-19T17:06-08:00",
+   "status": "excluded",
+   "why": "outside neighborhoods"
   },
   "zumper:14aaa2e628a8": {
    "at": "2026-12-19T11:19-08:00",
@@ -3726,13 +3767,18 @@
    "status": "excluded",
    "why": "location not stated"
   },
+  "zumper:1cdf59c0269c": {
+   "at": "2026-12-19T17:06-08:00",
+   "status": "excluded",
+   "why": "too few bathrooms"
+  },
   "zumper:1ef4bb3d79ba": {
    "at": "2026-12-19T16:02-08:00",
    "status": "excluded",
    "why": "too few bedrooms"
   },
   "zumper:2d27c33b2c12": {
-   "at": "2026-12-19T15:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
@@ -3747,7 +3793,7 @@
    "why": "too few bedrooms"
   },
   "zumper:2f9e2578ede3": {
-   "at": "2026-12-19T15:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
@@ -3755,6 +3801,11 @@
    "at": "2026-12-19T16:02-08:00",
    "status": "excluded",
    "why": "under $4,500"
+  },
+  "zumper:376c4d51f49a": {
+   "at": "2026-12-19T17:06-08:00",
+   "status": "excluded",
+   "why": "too few bathrooms"
   },
   "zumper:38b6886cd714": {
    "at": "2026-12-19T15:06-08:00",
@@ -3776,10 +3827,20 @@
    "status": "excluded",
    "why": "too few bedrooms"
   },
+  "zumper:4443c476e036": {
+   "at": "2026-12-19T17:06-08:00",
+   "status": "excluded",
+   "why": "too few bathrooms"
+  },
   "zumper:4621d0fa2abc": {
    "at": "2026-12-19T15:06-08:00",
    "status": "excluded",
    "why": "location not stated"
+  },
+  "zumper:52100444b5e4": {
+   "at": "2026-12-19T17:06-08:00",
+   "status": "excluded",
+   "why": "too few bathrooms"
   },
   "zumper:6513173cad8d": {
    "at": "2026-12-19T16:02-08:00",
@@ -3797,12 +3858,12 @@
    "why": "too few bathrooms"
   },
   "zumper:82a18d33c783": {
-   "at": "2026-12-19T15:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
   "zumper:8324f2553a94": {
-   "at": "2026-12-19T13:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "too few bathrooms"
   },
@@ -3847,7 +3908,7 @@
    "why": "under $4,500"
   },
   "zumper:f32c3880309b": {
-   "at": "2026-12-19T15:06-08:00",
+   "at": "2026-12-19T17:06-08:00",
    "status": "excluded",
    "why": "outside neighborhoods"
   },
