@@ -36,7 +36,7 @@
    "images": [
     "https://images.cdn.appfolio.com/chandlerproperties/images/d65ce562-92e2-47fb-841f-96dfadc85ad1/medium.jpg"
    ],
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.7504552,
    "laundry": "yes",
    "lon": -122.4004178,
@@ -78,7 +78,7 @@
     "https://images.craigslist.org/00v0v_cZal9yzNk9G_08k06f_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.760388,
    "laundry": "yes",
    "lon": -122.398262,
@@ -116,7 +116,7 @@
     "https://images.craigslist.org/00a0a_bFjTp5KhdkN_0eS0hY_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.7712,
    "laundry": "yes",
    "lon": -122.4413,
@@ -157,7 +157,7 @@
     "https://images.craigslist.org/00m0m_Lbq9iibmDB_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.763992,
    "laundry": "yes",
    "lon": -122.44625,
@@ -176,47 +176,6 @@
    "sunny": false,
    "title": "1040 Ashbury@Downey/2BA/W+D In Unit/Very Spacious Layout/Backyard View",
    "url": "https://www.craigslist.org/view/d/san-francisco-1040-ashburydowney-2ba-wd/qZ6vqB1EhXejoYXD8cEQ9q"
-  },
-  {
-   "address": "806 De Haro Street",
-   "ai_phrases": 0,
-   "area_text": "Potrero Hill / Mt. Diablo",
-   "baths": 2.0,
-   "beds": 2,
-   "body": "Available starting Jan 2 at $5800/month.\nSpanning 1,494 sq. ft. across two levels (built 1993, wood construction), this 6-room condo offers 2 bedrooms, 2 bathrooms with stone finishes, a walk-in closet, custom built-in library shelving, hardwood floors, a gas fireplace, dual-glazed bay windows with custom coverings, and an open living/dining layout with a terrace. The custom kitchen is outfitted with Dacor, Jenn-Air, Bosch, and GE appliances. Down on the garden level, the primary suite opens onto a private landscaped terrace area with conifers and plantings, accompanied by a laundry room, utility closet, 1 parking space, and elevator access from the garage.\nPositioned on 806 De Haro St in Potrero Hill, taking in views of Downtown, the Bay Bridge, and Mt. Diablo.\nCall or text\nshow contact info\nfor details.",
-   "cats": "yes",
-   "dishwasher": false,
-   "fingerprint": "9eca5999ccd4e677",
-   "first_seen": "2026-12-18T14:05-08:00",
-   "furnished": false,
-   "id": "cl:qWPcusExstqifJaU66i6HD",
-   "image_count": 9,
-   "images": [
-    "https://images.craigslist.org/00M0M_e289eA9ib6Y_0gw0c8_600x450.jpg",
-    "https://images.craigslist.org/00X0X_5tGSe6HuXLb_0gw0cj_600x450.jpg",
-    "https://images.craigslist.org/00g0g_3JQXbWn1OEe_0gw0c8_600x450.jpg",
-    "https://images.craigslist.org/01212_f7qwiySPOJQ_0gw0c5_600x450.jpg"
-   ],
-   "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
-   "lat": 37.759636,
-   "laundry": "yes",
-   "lon": -122.401103,
-   "neighborhood": "potrero hill",
-   "noisy": false,
-   "parking": "yes",
-   "posted": "2026-12-14T17:01:28-0800",
-   "price": 5800,
-   "quiet": false,
-   "rank": 91,
-   "scam_reasons": [],
-   "scam_score": 0,
-   "source": "Craigslist",
-   "status": "top",
-   "sublet": false,
-   "sunny": false,
-   "title": "2Bed/2-Bath SF | Elevator Access, Garage & Garden Terrace | 806 De Har",
-   "url": "https://www.craigslist.org/view/d/san-francisco-2bed-bath-sf-elevator/qWPcusExstqifJaU66i6HD"
   },
   {
    "address": "464 Arkansas St",
@@ -239,7 +198,7 @@
     "https://images.craigslist.org/00T0T_ghspGgs2dC6_0lM0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.760316,
    "laundry": "yes",
    "lon": -122.398255,
@@ -280,7 +239,7 @@
     "https://images.craigslist.org/00000_kpc4hcK5kvb_0CI0pP_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.7509,
    "laundry": "yes",
    "lon": -122.4153,
@@ -321,7 +280,7 @@
     "https://images.craigslist.org/00z0z_98qYLbhxJ9c_0fy0kE_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.773897,
    "laundry": "yes",
    "lon": -122.430809,
@@ -363,7 +322,7 @@
     "https://images.craigslist.org/00P0P_dV7dxZks1v5_0hw0nm_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.754026,
    "laundry": "yes",
    "lon": -122.424186,
@@ -399,7 +358,7 @@
    "images": [
     "https://images.cdn.appfolio.com/gaetanirealestate/images/c555d306-a236-4c98-8248-22190e82ee16/medium.jpg"
    ],
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.763267,
    "laundry": "yes",
    "lon": -122.3883424,
@@ -482,7 +441,7 @@
     "https://images.craigslist.org/00w0w_8aE4E61fxxd_0cU08B_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.75721,
    "laundry": "yes",
    "lon": -122.429953,
@@ -523,7 +482,7 @@
     "https://images.craigslist.org/00D0D_3CDXmvxiJBt_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.763992,
    "laundry": "yes",
    "lon": -122.44625,
@@ -564,7 +523,7 @@
     "https://images.craigslist.org/00Z0Z_gAaxuRLs0J9_0CI0pO_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.7572,
    "laundry": "yes",
    "lon": -122.43,
@@ -600,7 +559,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/605645/veritas-806-lyon-unit-806-01.jpg"
    ],
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.77815463141,
    "laundry": "yes",
    "lon": -122.443446834056,
@@ -627,47 +586,6 @@
    "area_text": "lower haight",
    "baths": 2.0,
    "beds": 2,
-   "body": "Alchemy\n200 Buchanan St, San Francisco, CA, 94102\nVisit This Website to See More:\nhttps://greystar.leasehomenow.com/c6vns9\nCall Now -\nshow contact info\nx 32\nOR Text\n32\nto\nshow contact info\nto contact our leasing team.\nAttuned to every element. Aligned with each moment.\n2 Bedroom, 2 Bath | Approximately 1002 Sq. Ft.\nTotal Monthly Leasing Price (TMLP) $7,589.50 (12-month lease)\nCommunity Info:\nLuxury Apartments Now Leasing in the Heart of San Francisco.\nTake in panoramic skyline views from the rooftop terrace; discover our peaceful outdoor courtyard that flows into Waller Park; find your flow in our creative workspaces; pursue wellbeing in our 24-hr fitness center; fire up the grill for an al fresco meal; and more.\nUnit Highlights\n✧  Balconies*\n✧  Quartz Countertops\n✧  Stainless Steel Appliances\n✧  Full Sized Front-Loading Washers and Dryers\n✧  Bedroom Carpeting\n✧  Gas Range\n✧  Under-Cabinet Lighting\n✧  Spacious Kitchens\n✧  Large Windows with Roller Shades\n✧  Tile Backsplash\n✧  Wood-Style Flooring\n✧  Large Bathrooms\n✧  Central Heating in Each Home\n✧  Abundant Storage and Closet Space\n✧  Floor-to-Ceiling Windows*\n✧  Deep Soaking Tubs\n✧  Plenty of Kitchen Storage\nCommunity Highlights\n✧  Regulation Outdoor Bocce Ball Court\n✧  Outdoor BBQ and Dining Area\n✧  Expansive 4.3-acre Outdoor Communal Areas including Waller Park and Community Garden\n✧  Pool Table\n✧  Landscaped Rooftop Terrace with Expansive Views of the San Francisco Skyline, Hayes Valley, and Twin Peaks\n✧  Private Music Ro",
-   "cats": "yes",
-   "dishwasher": false,
-   "fingerprint": "932a3db61ffb5efd",
-   "first_seen": "2026-12-19T15:06-08:00",
-   "furnished": false,
-   "id": "cl:6tz2tXz61oSnHBkCarttja",
-   "image_count": 7,
-   "images": [
-    "https://images.craigslist.org/00H0H_3io3kk7U092_0jm0cU_600x450.jpg",
-    "https://images.craigslist.org/01414_cR1iRtv0iii_0jm0cU_600x450.jpg",
-    "https://images.craigslist.org/00Y0Y_1oNFYM7KEvq_0jm0aT_600x450.jpg",
-    "https://images.craigslist.org/00O0O_gkXkbtJ6fhw_0jm0cU_600x450.jpg"
-   ],
-   "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
-   "lat": 37.771841,
-   "laundry": "yes",
-   "lon": -122.42702,
-   "neighborhood": "lower haight",
-   "noisy": false,
-   "parking": "yes",
-   "posted": "2026-12-19T14:28:42-0800",
-   "price": 7589,
-   "quiet": true,
-   "rank": 80.1,
-   "scam_reasons": [],
-   "scam_score": 0,
-   "source": "Craigslist",
-   "status": "match",
-   "sublet": false,
-   "sunny": false,
-   "title": "TMLP 12-mo. | Spacious Kitchens, On-Site Parking, Quartz Countertops",
-   "url": "https://www.craigslist.org/view/d/san-francisco-tmlp-12-mo-spacious/6tz2tXz61oSnHBkCarttja"
-  },
-  {
-   "address": "200 Buchanan St near Buchanan and Haight",
-   "ai_phrases": 1,
-   "area_text": "lower haight",
-   "baths": 2.0,
-   "beds": 2,
    "body": "Beds:\n2\nBaths:\n2\nSquare Feet:\n1388\nInterested in more information? See link below:\nhttps://greystar.leasehomenow.com/nh31zv\nAttuned to every element. Aligned with each moment.\nCall Now -\nshow contact info\nx 34\nOR Text\n34\nto\nshow contact info\nto text our team directly.\nTotal Monthly Leasing Price (TMLP) $7,724.50 (15-month lease)\nCommunity Info\nLuxury Apartments Now Leasing in the Heart of San Francisco.\nTake in panoramic skyline views from the rooftop terrace; discover our peaceful outdoor courtyard that flows into Waller Park; find your flow in our creative workspaces; pursue wellbeing in our 24-hr fitness center; fire up the grill for an al fresco meal; and more.\nResidence Features\n✩  Large Bathrooms\n✩  Spacious Kitchens\n✩  Large Windows with Roller Shades\n✩  Stainless Steel Appliances\n✩  Bedroom Carpeting\n✩  Abundant Storage and Closet Space\n✩  Central Heating in Each Home\n✩  Under-Cabinet Lighting\n✩  Wood-Style Flooring\n✩  Deep Soaking Tubs\n✩  Full Sized Front-Loading Washers and Dryers\n✩  Plenty of Kitchen Storage\n✩  Quartz Countertops\n✩  Tile Backsplash\n✩  Floor-to-Ceiling Windows*\n✩  Balconies*\n✩  Gas Range\nCommunity Features\n✩  Private Music Room with Piano and Musical Equipment Storage\n✩  On-Site Parking\n✩  Regulation Outdoor Bocce Ball Court\n✩  Short Term Leases Available [ 1 ]\n✩  Club House with Demo Kitchen, Indoor/Outdoor Space and Fireplace\n✩  Pool Table\n✩  Package Room with Concierge\n✩  Outdoor BBQ and Dining Area\n✩  Yoga Studio with Spin Bikes\n✩  Resident Loun",
    "cats": "yes",
    "dishwasher": false,
@@ -683,7 +601,7 @@
     "https://images.craigslist.org/00303_jq9HEoLNetc_0jm0cV_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -724,7 +642,7 @@
     "https://images.craigslist.org/00W0W_2PKjLChILVt_0jm0cU_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -764,7 +682,7 @@
     "https://images.craigslist.org/00j0j_jVqdds7d8eS_0AQ0ox_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.7621,
    "laundry": "yes",
    "lon": -122.3971,
@@ -805,7 +723,7 @@
     "https://images.craigslist.org/00r0r_lPUNM1LGUAu_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.770765,
    "laundry": "yes",
    "lon": -122.421664,
@@ -846,7 +764,7 @@
     "https://images.craigslist.org/00a0a_lxrX2gHdFCR_0jm0cU_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -887,7 +805,7 @@
     "https://images.craigslist.org/00L0L_4FlZZEsYJMD_0jm0cV_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -928,7 +846,7 @@
     "https://images.craigslist.org/00202_8PhcyMt1PqY_00O00O_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.759363,
    "laundry": "yes",
    "lon": -122.40205,
@@ -969,7 +887,7 @@
     "https://images.craigslist.org/00a0a_42sY8CMN0as_0hw0nm_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.745827,
    "laundry": "yes",
    "lon": -122.429103,
@@ -1010,7 +928,7 @@
     "https://images.craigslist.org/00C0C_gH2IvlQxivz_0g80aK_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.759356,
    "laundry": "yes",
    "lon": -122.433745,
@@ -1051,7 +969,7 @@
     "https://images.craigslist.org/00n0n_fdVSPiiSjla_0t20CI_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.738996,
    "laundry": "yes",
    "lon": -122.425106,
@@ -1092,7 +1010,7 @@
     "https://images.craigslist.org/00404_7zbNmgpag5R_0t20jm_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.771456,
    "laundry": "yes",
    "lon": -122.428044,
@@ -1128,7 +1046,7 @@
    "images": [
     "https://images.cdn.appfolio.com/spsf/images/4540d02a-442b-4810-9132-cf62ee7856b8/medium.png"
    ],
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.7558821,
    "laundry": "yes",
    "lon": -122.4175582,
@@ -1163,7 +1081,7 @@
    "id": "bd:mavericks:97221",
    "image_count": null,
    "images": [],
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.764237972156,
    "laundry": "yes",
    "lon": -122.388977472917,
@@ -1315,7 +1233,7 @@
     "https://images.craigslist.org/00c0c_ljnUaghjY4J_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-21T14:06-08:00",
+   "last_seen": "2026-12-21T15:06-08:00",
    "lat": 37.767729,
    "laundry": "yes",
    "lon": -122.428969,
@@ -1336,5 +1254,5 @@
    "url": "https://www.craigslist.org/view/d/san-francisco-renovated-45br-2ba-in/uzKKEHCpiS6D3TGwxegakR"
   }
  ],
- "updated": "2026-12-21T14:06-08:00"
+ "updated": "2026-12-21T15:06-08:00"
 }
