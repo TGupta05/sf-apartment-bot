@@ -68,8 +68,8 @@
   <nav id="tabs"></nav>
   <div class="filters" id="filters">
     <details id="hoods"><summary>Neighborhoods: <span id="hoodCount">All</span></summary><div class="menu"><div><button id="hoodAll" type="button">All</button> <button id="hoodNone" type="button">None</button></div><div id="hoodList"></div></div></details>
-    <label>Beds <select id="beds"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option value="4+">4+</option></select></label>
-    <label>Baths <select id="baths"><option value="">Any</option><option>1</option><option>1.5</option><option value="2+">2+</option></select></label>
+    <label>Beds <select id="beds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+    <label>Baths <select id="baths"><option value="">Any</option><option value="1">1+</option><option value="1.5">1.5+</option><option value="2">2+</option></select></label>
     <label>Laundry <select id="laundry"><option value="">In-unit or on-site</option><option value="yes">In-unit only</option></select></label>
     <label>Max $ <input id="max" type="number" step="250" min="0" placeholder="Any"></label>
     <label>Min sq ft <input id="sqft" type="number" step="50" min="0" placeholder="Any"></label>
@@ -153,8 +153,8 @@ const checked = id => document.getElementById(id).checked;
 function passes(l) {
   const beds = val("beds"), baths = val("baths"), sqft = +val("sqft");
   return !hoodsOff[l.neighborhood]
-    && (!beds || (beds === "4+" ? l.beds >= 4 : l.beds === +beds))
-    && (!baths || (baths === "2+" ? l.baths >= 2 : l.baths === +baths))
+    && (!beds || l.beds >= +beds)
+    && (!baths || l.baths >= +baths)
     && (!val("laundry") || l.laundry === "yes")
     && (l.price || 0) <= (+val("max") || Infinity)
     && (!sqft || (l.sqft ? l.sqft >= sqft : checked("nosize")))
