@@ -38,7 +38,7 @@
    "images": [
     "https://images.cdn.appfolio.com/chandlerproperties/images/d65ce562-92e2-47fb-841f-96dfadc85ad1/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7504552,
    "laundry": "yes",
    "lon": -122.4004178,
@@ -81,7 +81,7 @@
     "https://images.craigslist.org/00i0i_hxUYMoi5Kxu_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7621,
    "laundry": "yes",
    "lon": -122.3971,
@@ -120,7 +120,7 @@
     "https://images.craigslist.org/00a0a_bFjTp5KhdkN_0eS0hY_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7712,
    "laundry": "yes",
    "lon": -122.4413,
@@ -158,7 +158,7 @@
    "images": [
     "https://images.cdn.appfolio.com/spsf/images/8faf0e53-1cda-4491-9f78-60dbfa6e51be/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.788138,
    "laundry": "yes",
    "lon": -122.4267619,
@@ -201,7 +201,7 @@
     "https://images.craigslist.org/00X0X_awLBnZdxsM1_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.774062,
    "laundry": "yes",
    "lon": -122.437611,
@@ -244,7 +244,7 @@
     "https://images.craigslist.org/00m0m_Lbq9iibmDB_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.763992,
    "laundry": "yes",
    "lon": -122.44625,
@@ -264,6 +264,44 @@
    "sunny": false,
    "title": "1040 Ashbury@Downey/2BA/W+D In Unit/Very Spacious Layout/Backyard View",
    "url": "https://www.craigslist.org/view/d/san-francisco-1040-ashburydowney-2ba-wd/oR1nZTFBnjDnWHcE1h8fzE"
+  },
+  {
+   "address": "3201 23rd Street #302, San Francisco, CA",
+   "ai_phrases": 0,
+   "alerted": "2026-12-22T09:06-08:00",
+   "baths": 1.0,
+   "beds": 2,
+   "body": "The Mission District is one of SF's most popular neighborhoods, and for a good reason. With plenty of dining and nightlife options, there's never a dull moment. Drop by El Techo for the gorgeous view and cocktails. Check out Alamo Drafthouse Cinema for great food and a show. Inside this prime location building you'll find hardwood floors, bright bay windows, and updated amenities that keep this vintage residence modern. The gorgeous home features stainless steel kitchen appliances, large closet space, and in-unit laundry.\nAmenities\nCable Ready\nDishwasher\nEfficient Appliances\nGas Range\nHardwood Floors\nRefrigerator\nWasher/Dryer in Apartment\nWindow Covering\nDetails\nNeighborhood:\nMission\nBuilding:\n3201 23rd Street\nRent Controlled\n12 Month Lease Terms\nPets\nCats welcome, Dogs welcome\nPets under 40 lbs allowed\nPet rent varies; please see\nFAQ\nExtras\nBilt Rewards - earn points on rent.\nLearn more\n.\nVisit our Residents page for more details.\nThis unit is a rental unit subject to the San Francisco Rent Ordinance, which limits evictions without just cause, and which states that any waiver by a tenant of their rights under the Rent Ordinance is void as contrary to public policy.\n",
+   "cats": "yes",
+   "dishwasher": true,
+   "fingerprint": "4ab42d8a518e5d00",
+   "first_seen": "2026-12-22T09:06-08:00",
+   "furnished": false,
+   "id": "rsn:3201-23rd-street-302",
+   "image_count": null,
+   "images": [
+    "https://cdn.rentcafe.com/dmslivecafe/3/600128/veritas-3201-23rd-street-unit-302-01(1).jpg"
+   ],
+   "lat": 37.753906493948,
+   "laundry": "yes",
+   "lon": -122.41647971533,
+   "neighborhood": "mission",
+   "noisy": false,
+   "parking": "no",
+   "posted": null,
+   "price": 4695,
+   "quiet": false,
+   "rank": 91,
+   "scam_reasons": [],
+   "scam_score": 0,
+   "source": "RentSFNow",
+   "sqft": null,
+   "status": "top",
+   "sublet": false,
+   "sunny": true,
+   "title": "3201 23rd Street #302",
+   "trusted": true,
+   "url": "https://www.rentsfnow.com/apartments/rental/3201-23rd-street-302/"
   },
   {
    "address": "632 Shotwell St near 20th st",
@@ -287,7 +325,7 @@
     "https://images.craigslist.org/00g0g_heSsZrgHLIX_0hq0c8_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.758308,
    "laundry": "yes",
    "lon": -122.415729,
@@ -330,7 +368,7 @@
     "https://images.craigslist.org/00e0e_eTqV3SbEJaT_0uY0hq_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.77044,
    "laundry": "yes",
    "lon": -122.426683,
@@ -372,7 +410,7 @@
     "https://images.craigslist.org/00T0T_ghspGgs2dC6_0lM0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.760316,
    "laundry": "yes",
    "lon": -122.398255,
@@ -414,7 +452,7 @@
     "https://images.craigslist.org/00000_kpc4hcK5kvb_0CI0pP_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7509,
    "laundry": "yes",
    "lon": -122.4153,
@@ -456,7 +494,7 @@
     "https://images.craigslist.org/00z0z_98qYLbhxJ9c_0fy0kE_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.773897,
    "laundry": "yes",
    "lon": -122.430809,
@@ -499,7 +537,7 @@
     "https://images.craigslist.org/00P0P_dV7dxZks1v5_0hw0nm_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.754026,
    "laundry": "yes",
    "lon": -122.424186,
@@ -541,7 +579,7 @@
     "https://images.craigslist.org/00r0r_7HyYbqi0M3k_0jm0cU_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.785616,
    "laundry": "onsite",
    "lon": -122.424743,
@@ -583,7 +621,7 @@
     "https://images.craigslist.org/00q0q_bNUXan7VG4V_0jm0aT_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -629,7 +667,7 @@
     "https://images.craigslist.org/00S0S_5Gll1YRA9Nm_0uY0hq_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7587,
    "laundry": "yes",
    "lon": -122.433,
@@ -671,7 +709,7 @@
     "https://images.craigslist.org/00808_69RB8ouGjMX_0dD08y_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.785616,
    "laundry": "onsite",
    "lon": -122.424743,
@@ -713,7 +751,7 @@
     "https://images.craigslist.org/00707_exXRKShvJqJ_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75825,
    "laundry": "yes",
    "lon": -122.425395,
@@ -755,7 +793,7 @@
     "https://images.craigslist.org/00303_jq9HEoLNetc_0jm0cV_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -797,7 +835,7 @@
     "https://images.craigslist.org/00G0G_kOM6KSAyLS3_0dF08w_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.785616,
    "laundry": "onsite",
    "lon": -122.424743,
@@ -839,7 +877,7 @@
     "https://images.craigslist.org/00x0x_e75TWL7R0aE_0t20CI_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7587,
    "laundry": "yes",
    "lon": -122.433,
@@ -885,7 +923,7 @@
     "https://images.craigslist.org/00n0n_d4jc1TqZEig_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.77044,
    "laundry": "yes",
    "lon": -122.426683,
@@ -927,7 +965,7 @@
     "https://images.craigslist.org/00M0M_Ex2b3RxNpF_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.772895,
    "laundry": "yes",
    "lon": -122.454285,
@@ -964,7 +1002,7 @@
    "images": [
     "https://images.cdn.appfolio.com/gaetanirealestate/images/c555d306-a236-4c98-8248-22190e82ee16/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.763267,
    "laundry": "yes",
    "lon": -122.3883424,
@@ -1003,7 +1041,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/600162/rentsfnow-642-alvarado-unit-1-01.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75367285961,
    "laundry": "yes",
    "lon": -122.435278073926,
@@ -1041,7 +1079,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/600162/rentsfnow-642-alvarado-unit-4-01.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75367285961,
    "laundry": "yes",
    "lon": -122.435278073926,
@@ -1079,7 +1117,7 @@
    "images": [
     "https://static.letsrent.com/jaguar/1797373439878-0263cd69bd-1797373439596canvas8649703441568977285.png"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": null,
    "laundry": "onsite",
    "lon": null,
@@ -1118,7 +1156,7 @@
    "images": [
     "https://images.cdn.appfolio.com/gaetanirealestate/images/ebaa0547-82f8-4803-a4e5-a45e0bf45fbf/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7720175,
    "laundry": "yes",
    "lon": -122.444856,
@@ -1161,7 +1199,7 @@
     "https://images.craigslist.org/00X0X_fIe8NKOCQi5_0uY0hq_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.78317,
    "laundry": "yes",
    "lon": -122.422562,
@@ -1203,7 +1241,7 @@
     "https://images.craigslist.org/00w0w_8aE4E61fxxd_0cU08B_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75721,
    "laundry": "yes",
    "lon": -122.429953,
@@ -1245,7 +1283,7 @@
     "https://images.craigslist.org/00D0D_3CDXmvxiJBt_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.763992,
    "laundry": "yes",
    "lon": -122.44625,
@@ -1287,7 +1325,7 @@
     "https://images.craigslist.org/00Z0Z_gAaxuRLs0J9_0CI0pO_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7572,
    "laundry": "yes",
    "lon": -122.43,
@@ -1324,7 +1362,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/605645/veritas-806-lyon-unit-806-01.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.77815463141,
    "laundry": "yes",
    "lon": -122.443446834056,
@@ -1367,7 +1405,7 @@
     "https://images.craigslist.org/00s0s_1rbT9jAMhrX_0CI0m8_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.772895,
    "laundry": "onsite",
    "lon": -122.454285,
@@ -1409,7 +1447,7 @@
     "https://images.craigslist.org/00e0e_eTqV3SbEJaT_0uY0hq_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.77044,
    "laundry": "yes",
    "lon": -122.426683,
@@ -1447,7 +1485,7 @@
    "images": [
     "https://static.letsrent.com/jaguar/1603005448946-7f98fae11b-1603005448668canvas2157338924112913875.png"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": null,
    "laundry": "yes",
    "lon": null,
@@ -1494,7 +1532,7 @@
     "https://images.craigslist.org/00O0O_gmLuZPxQ1ra_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.772895,
    "laundry": "onsite",
    "lon": -122.454285,
@@ -1536,7 +1574,7 @@
     "https://images.craigslist.org/00b0b_7vGgY7C3bin_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.772895,
    "laundry": "onsite",
    "lon": -122.454285,
@@ -1578,7 +1616,7 @@
     "https://images.craigslist.org/00U0U_ewds9kqaWUJ_0uY0hq_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.769456,
    "laundry": "onsite",
    "lon": -122.429128,
@@ -1620,7 +1658,7 @@
     "https://images.craigslist.org/00H0H_8kE85Rpyvz1_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.779364,
    "laundry": "onsite",
    "lon": -122.433529,
@@ -1662,7 +1700,7 @@
     "https://images.craigslist.org/00303_jq9HEoLNetc_0jm0cV_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -1704,7 +1742,7 @@
     "https://images.craigslist.org/00W0W_2PKjLChILVt_0jm0cU_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -1745,7 +1783,7 @@
     "https://images.craigslist.org/00j0j_jVqdds7d8eS_0AQ0ox_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7621,
    "laundry": "yes",
    "lon": -122.3971,
@@ -1787,7 +1825,7 @@
     "https://images.craigslist.org/00B0B_9jg7Z03YmEa_0t20CI_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.752573,
    "laundry": "yes",
    "lon": -122.412995,
@@ -1829,7 +1867,7 @@
     "https://images.craigslist.org/00G0G_7nLhyrkBUT_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.766617,
    "laundry": "onsite",
    "lon": -122.426572,
@@ -1871,7 +1909,7 @@
     "https://images.craigslist.org/00505_8gS3QnUCiTr_0uY0hq_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.78317,
    "laundry": "onsite",
    "lon": -122.422562,
@@ -1913,7 +1951,7 @@
     "https://images.craigslist.org/00r0r_lPUNM1LGUAu_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.770765,
    "laundry": "yes",
    "lon": -122.421664,
@@ -1950,7 +1988,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/600162/rentsfnow-642-alvarado-unit-3-01.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75367285961,
    "laundry": "yes",
    "lon": -122.435278073926,
@@ -1988,7 +2026,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/600162/rentsfnow-642-alvarado-unit-2-01.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75367285961,
    "laundry": "yes",
    "lon": -122.435278073926,
@@ -2031,7 +2069,7 @@
     "https://images.craigslist.org/00a0a_deSEAkdGaOr_0gw0b1_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.78317,
    "laundry": "onsite",
    "lon": -122.432681,
@@ -2073,7 +2111,7 @@
     "https://images.craigslist.org/00S0S_dXx6uHGxkPW_09G05r_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.765468,
    "laundry": "onsite",
    "lon": -122.428756,
@@ -2115,7 +2153,7 @@
     "https://images.craigslist.org/00a0a_lxrX2gHdFCR_0jm0cU_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -2152,7 +2190,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/1027416/veritas-1610-golden-gate-unit-2-01(1).jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.77896709442,
    "laundry": "yes",
    "lon": -122.437109671658,
@@ -2190,7 +2228,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/600162/rentsfnow-642-alvarado-unit-9-01.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75367285961,
    "laundry": "yes",
    "lon": -122.435278073926,
@@ -2228,7 +2266,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/600162/rentsfnow-642-alvarado-unit-8-01.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75367285961,
    "laundry": "yes",
    "lon": -122.435278073926,
@@ -2271,7 +2309,7 @@
     "https://images.craigslist.org/00e0e_fl7oS6VHAV6_0qY0fb_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.775111,
    "laundry": "yes",
    "lon": -122.429366,
@@ -2313,7 +2351,7 @@
     "https://images.craigslist.org/00n0n_hvG3p5CBbjZ_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767642,
    "laundry": "yes",
    "lon": -122.428961,
@@ -2355,7 +2393,7 @@
     "https://images.craigslist.org/00O0O_xFecgSbNDM_0nm0hw_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.759164,
    "laundry": "onsite",
    "lon": -122.423613,
@@ -2397,7 +2435,7 @@
     "https://images.craigslist.org/00J0J_fE5fhR50PuE_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.773681,
    "laundry": "onsite",
    "lon": -122.434135,
@@ -2443,7 +2481,7 @@
     "https://images.craigslist.org/00303_kBswI3qQfBA_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.776064,
    "laundry": "onsite",
    "lon": -122.436898,
@@ -2489,7 +2527,7 @@
     "https://images.craigslist.org/00H0H_8WaR59pp902_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.77044,
    "laundry": "yes",
    "lon": -122.426683,
@@ -2531,7 +2569,7 @@
     "https://images.craigslist.org/00c0c_bmxDv14lkhz_0hw0nm_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.77565,
    "laundry": "yes",
    "lon": -122.44016,
@@ -2573,7 +2611,7 @@
     "https://images.craigslist.org/00x0x_2C6redMKFE3_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767642,
    "laundry": "yes",
    "lon": -122.428961,
@@ -2615,7 +2653,7 @@
     "https://images.craigslist.org/00H0H_3St1kooj17J_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767642,
    "laundry": "yes",
    "lon": -122.428961,
@@ -2657,7 +2695,7 @@
     "https://images.craigslist.org/00L0L_4FlZZEsYJMD_0jm0cV_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -2699,7 +2737,7 @@
     "https://images.craigslist.org/00f0f_hJO54itN6f2_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.763992,
    "laundry": "yes",
    "lon": -122.44625,
@@ -2741,7 +2779,7 @@
     "https://images.craigslist.org/00202_8PhcyMt1PqY_00O00O_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.759363,
    "laundry": "yes",
    "lon": -122.40205,
@@ -2783,7 +2821,7 @@
     "https://images.craigslist.org/00a0a_42sY8CMN0as_0hw0nm_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.745827,
    "laundry": "yes",
    "lon": -122.429103,
@@ -2825,7 +2863,7 @@
     "https://images.craigslist.org/00I0I_f6rCwYMSa79_0gw0b1_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.78317,
    "laundry": "onsite",
    "lon": -122.432681,
@@ -2867,7 +2905,7 @@
     "https://images.craigslist.org/00W0W_jcJVeTWvb4v_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767495,
    "laundry": "onsite",
    "lon": -122.431181,
@@ -2909,7 +2947,7 @@
     "https://images.craigslist.org/00t0t_ctSVOUoLtIB_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.769456,
    "laundry": "onsite",
    "lon": -122.429128,
@@ -2951,7 +2989,7 @@
     "https://images.craigslist.org/01010_43lnCrIcpqq_0CI0pQ_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.766681,
    "laundry": "onsite",
    "lon": -122.433015,
@@ -2987,7 +3025,7 @@
    "id": "mls:SF426179912",
    "image_count": null,
    "images": [],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7725673,
    "laundry": "unknown",
    "lon": -122.4233929,
@@ -3025,7 +3063,7 @@
    "images": [
     "https://images.cdn.appfolio.com/thehousingguild/images/cf6f1b03-dbe6-4995-9f1e-6fb8929e85c8/medium.jpeg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7625529,
    "laundry": "unknown",
    "lon": -122.437756,
@@ -3063,7 +3101,7 @@
    "images": [
     "https://images.cdn.appfolio.com/eminvest/images/d7e473a9-8e8d-401a-bd81-2be2abe521c0/medium.png"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7434393,
    "laundry": "yes",
    "lon": -122.4230798,
@@ -3101,7 +3139,7 @@
    "images": [
     "https://images.cdn.appfolio.com/twobliving/images/a8373049-3d2a-499b-a789-bd77c79b6fcc/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7642932,
    "laundry": "yes",
    "lon": -122.3898866,
@@ -3144,7 +3182,7 @@
     "https://images.craigslist.org/00Z0Z_1vsVb3raJiE_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.772094,
    "laundry": "yes",
    "lon": -122.453043,
@@ -3186,7 +3224,7 @@
     "https://images.craigslist.org/00404_6CSNGOe9mmU_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.779364,
    "laundry": "yes",
    "lon": -122.433529,
@@ -3228,7 +3266,7 @@
     "https://images.craigslist.org/00X0X_5YnqAS4FASK_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.776064,
    "laundry": "onsite",
    "lon": -122.436898,
@@ -3306,7 +3344,7 @@
     "https://images.craigslist.org/00C0C_gH2IvlQxivz_0g80aK_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.759356,
    "laundry": "yes",
    "lon": -122.433745,
@@ -3348,7 +3386,7 @@
     "https://images.craigslist.org/00n0n_fdVSPiiSjla_0t20CI_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.738996,
    "laundry": "yes",
    "lon": -122.425106,
@@ -3385,7 +3423,7 @@
    "images": [
     "https://images.cdn.appfolio.com/progressivesf/images/6c4ce1bb-1287-42ea-8ea6-4da3003aa306/medium.jpeg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7768415,
    "laundry": "yes",
    "lon": -122.4382062,
@@ -3428,7 +3466,7 @@
     "https://images.craigslist.org/00404_7zbNmgpag5R_0t20jm_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.771456,
    "laundry": "yes",
    "lon": -122.428044,
@@ -3465,7 +3503,7 @@
    "images": [
     "https://cdn.rentcafe.com/dmslivecafe/3/872938/veritas-390-liberty-unit-6-01.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.757274301571,
    "laundry": "yes",
    "lon": -122.429897342795,
@@ -3503,7 +3541,7 @@
    "images": [
     "https://images.cdn.appfolio.com/gaetanirealestate/images/88aeded2-4029-4112-b290-24fb321c1efe/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7775816,
    "laundry": "yes",
    "lon": -122.4414464,
@@ -3546,7 +3584,7 @@
     "https://images.craigslist.org/00W0W_jcxLpA5K7dW_09G05r_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.769456,
    "laundry": "onsite",
    "lon": -122.429128,
@@ -3588,7 +3626,7 @@
     "https://images.craigslist.org/00y0y_g78WvtvncgH_09G06s_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.776052,
    "laundry": "yes",
    "lon": -122.421985,
@@ -3625,7 +3663,7 @@
    "images": [
     "https://images.cdn.appfolio.com/gaetanirealestate/images/1b955471-1c02-4b84-b71c-5ea5dd9fcc73/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7658767,
    "laundry": "onsite",
    "lon": -122.4357227,
@@ -3663,7 +3701,7 @@
    "image_count": 0,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.761704,
    "laundry": "onsite",
    "lon": -122.438362,
@@ -3705,7 +3743,7 @@
     "https://images.craigslist.org/00A0A_5fg7Srwkkly_0CI0hq_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.748178,
    "laundry": "onsite",
    "lon": -122.432415,
@@ -3747,7 +3785,7 @@
     "https://images.craigslist.org/00404_9cIMcaAnDWh_0jm0cU_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.771841,
    "laundry": "yes",
    "lon": -122.42702,
@@ -3784,7 +3822,7 @@
    "images": [
     "https://images.cdn.appfolio.com/spsf/images/4540d02a-442b-4810-9132-cf62ee7856b8/medium.png"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7558821,
    "laundry": "yes",
    "lon": -122.4175582,
@@ -3827,7 +3865,7 @@
     "https://images.craigslist.org/00u0u_8SwIJKcNBmo_0oM0gw_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.749028,
    "laundry": "onsite",
    "lon": -122.43164,
@@ -3869,7 +3907,7 @@
     "https://images.craigslist.org/00808_7z69ooX7jdK_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.769456,
    "laundry": "onsite",
    "lon": -122.429128,
@@ -3915,7 +3953,7 @@
     "https://images.craigslist.org/00202_dG9PVPOrUjp_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.772895,
    "laundry": "onsite",
    "lon": -122.454285,
@@ -3957,7 +3995,7 @@
     "https://images.craigslist.org/00E0E_gBosnhL9UBg_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.779364,
    "laundry": "onsite",
    "lon": -122.433529,
@@ -3994,7 +4032,7 @@
    "images": [
     "https://images.cdn.appfolio.com/apg/images/df28235b-e732-413a-9560-9cf7f4578b01/medium.jpeg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7510471,
    "laundry": "unknown",
    "lon": -122.4129717,
@@ -4030,7 +4068,7 @@
    "id": "bd:mavericks:97221",
    "image_count": null,
    "images": [],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.764237972156,
    "laundry": "yes",
    "lon": -122.388977472917,
@@ -4073,7 +4111,7 @@
     "https://images.craigslist.org/00Q0Q_4ZZQFvGHjys_0lM0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.770011,
    "laundry": "yes",
    "lon": -122.426566,
@@ -4151,7 +4189,7 @@
     "https://images.craigslist.org/01414_aX9HfZrqzic_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.772829,
    "laundry": "onsite",
    "lon": -122.43228,
@@ -4193,7 +4231,7 @@
     "https://images.craigslist.org/00u0u_6SVLBxlrSSy_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.77287,
    "laundry": "onsite",
    "lon": -122.424445,
@@ -4235,7 +4273,7 @@
     "https://images.craigslist.org/00F0F_jzZSlkdQEwr_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75484,
    "laundry": "yes",
    "lon": -122.420921,
@@ -4277,7 +4315,7 @@
     "https://images.craigslist.org/00P0P_jAYYQIDeSaM_0lM0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.751121,
    "laundry": "yes",
    "lon": -122.436832,
@@ -4319,7 +4357,7 @@
     "https://images.craigslist.org/00404_h6nkQ5CS7E3_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.769001,
    "laundry": "yes",
    "lon": -122.436588,
@@ -4361,7 +4399,7 @@
     "https://images.craigslist.org/00V0V_ixywrTpvT0r_0Ba0oM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.769526,
    "laundry": "onsite",
    "lon": -122.45071,
@@ -4403,7 +4441,7 @@
     "https://images.craigslist.org/00808_g1USL9NvQOG_0CI0lM_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.769001,
    "laundry": "yes",
    "lon": -122.436588,
@@ -4481,7 +4519,7 @@
     "https://img.zumpercdn.com/765064266/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.748546075923,
    "laundry": "unknown",
    "location_unknown": false,
@@ -4523,7 +4561,7 @@
     "https://images.craigslist.org/00U0U_iubUZZyoJhw_0CI0hT_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767595,
    "laundry": "yes",
    "lon": -122.431191,
@@ -4562,7 +4600,7 @@
     "https://zillowstatic.com/s3/email-statics/images/dot.gif"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.766477247663,
    "laundry": "unknown",
    "location_unknown": false,
@@ -4584,6 +4622,44 @@
    "url": "https://click.mail.zillow.com/f/a/QyCyOr0gqgTtv-Ifa-8_Mw~~/AAAAARA~/q74XsJolVh2KAZCFqUoCu3Cc87e5YhWY6kyAEWl7cCXDCVo-_oWw72vjkxmctsCOV-JN8e7vNnxqoOGsRDYubqjeL5_AuJAd4TKBcddl7UMWhxRqcLQgjNMI8tUaWIC-6qawzmzSNBoTbkjePjaAUw~~?target=https%3A%2F%2Fwww.zillow.com%2Fattr%2Femail%2Fapartments%2Fsan-francisco-ca%2Fpotrero-1010%2F65fB7S%2F%3FaToken%3DatrProdV1.1797817580524.vGp9II4pZnvfU6VOxulhVg.THsAbxcRdTfBb3Oav2-Vdg.jVDKLkYczs3XUL51gdidsFWLbF6F_TJIYfWaCJvjXPE%26utm_campaign%3Demo-instantsearchdigest-rental%26utm_source%3Demail%26utm_term%3Durn%3Acmp%3A20261221-32540e20-c496-447b-a693-a763c55465ef%26utm_medium%3Demail%26utm_content%3Dforrentimage"
   },
   {
+   "address": "2830 22nd St, San Francisco, CA",
+   "ai_phrases": 0,
+   "baths": 2.0,
+   "beds": 2,
+   "body": "$5,200 2 Beds | 2 Baths | 1090 sqft 2830 22nd St, San Francisco View Listing",
+   "cats": "unknown",
+   "dishwasher": false,
+   "fingerprint": null,
+   "first_seen": "2026-12-22T09:06-08:00",
+   "from_email": true,
+   "furnished": false,
+   "id": "zumper:43479fee7905",
+   "image_count": null,
+   "images": [
+    "https://img.zumpercdn.com/902197863/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
+   ],
+   "income_restricted": false,
+   "lat": 37.755966457966,
+   "laundry": "unknown",
+   "location_unknown": false,
+   "lon": -122.410922926444,
+   "neighborhood": "mission",
+   "noisy": false,
+   "parking": "no",
+   "price": 5200,
+   "quiet": false,
+   "rank": 55,
+   "scam_reasons": [],
+   "scam_score": 0,
+   "source": "Zumper",
+   "sqft": 1090,
+   "status": "confirm",
+   "sublet": false,
+   "sunny": false,
+   "title": "2830 22nd St",
+   "url": "https://links.zumper.com/z/vo2u69c40z0n04?uid=d21398b1-5389-4ee7-91de-0f31201d7ba9&txnid=774c6b1d-b87a-4937-a325-f064f9ed3744&mid=127f9664-0ebe-4879-9ed5-a2ce243be7a4&bsft_aaid=aa62ecf7-2655-4bf0-bcce-26e6dd5fb92e&bsft_pp=2&bsft_bk=block2&bsft_ek=2026-12-22T16%3A15%3A10Z&T=email&C=viewed-listings-v3&gallery&utm_content=similar_image&lctg=d21398b1-5389-4ee7-91de-0f31201d7ba9&utm_source=v3-email-template&bsft_mime_type=html&bsft_tv=440&bsft_lx=144"
+  },
+  {
    "address": "2037 Castro St #22B, San Francisco, CA",
    "ai_phrases": 0,
    "baths": 2.0,
@@ -4599,7 +4675,7 @@
    "image_count": null,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.745159156985,
    "laundry": "unknown",
    "location_unknown": false,
@@ -4636,7 +4712,7 @@
    "images": [
     "https://images.cdn.appfolio.com/chandlerproperties/images/9f9ca65b-9d1f-4b39-82aa-03a17a8f76b2/medium.png"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7741993,
    "laundry": "onsite",
    "lon": -122.4407301,
@@ -4674,7 +4750,7 @@
    "images": [
     "https://images.cdn.appfolio.com/thehousingguild/images/e9588e64-899f-415b-bb60-e954691e8188/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7443999,
    "laundry": "yes",
    "lon": -122.4208578,
@@ -4712,7 +4788,7 @@
    "images": [
     "https://images.cdn.appfolio.com/ggproperties/images/92b8dbb4-66a6-46cb-b940-84935bdef3da/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.75533,
    "laundry": "unknown",
    "lon": -122.401352,
@@ -4755,7 +4831,7 @@
     "https://images.craigslist.org/00d0d_5TNAVyZ8RLb_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.779419,
    "laundry": "yes",
    "lon": -122.436982,
@@ -4794,7 +4870,7 @@
     "https://img.zumpercdn.com/644536059/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.766686140617,
    "laundry": "unknown",
    "location_unknown": false,
@@ -4833,7 +4909,7 @@
     "https://img.zumpercdn.com/935352316/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767159457346,
    "laundry": "unknown",
    "location_unknown": false,
@@ -4872,7 +4948,7 @@
     "https://img.zumpercdn.com/935352407/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767147296575,
    "laundry": "unknown",
    "location_unknown": false,
@@ -4909,7 +4985,7 @@
    "image_count": null,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.774456965035,
    "laundry": "unknown",
    "location_unknown": false,
@@ -4948,7 +5024,7 @@
     "https://img.zumpercdn.com/29547209/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.783465635738,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5008,6 +5084,44 @@
    "url": "https://links.zumper.com/z/vl2p6mca0hl804?uid=d21398b1-5389-4ee7-91de-0f31201d7ba9&txnid=f28e5482-ef05-465a-b80d-b1196dc2a383&mid=1f81f9ac-ace6-493b-af8a-c69759ea648a&bsft_aaid=aa62ecf7-2655-4bf0-bcce-26e6dd5fb92e&bsft_pp=10&bsft_bk=block2&bsft_ek=2026-12-19T00%3A34%3A38Z&T=email&C=most-popular-recommendations-control-v3&gallery&utm_content=similar_image&lctg=d21398b1-5389-4ee7-91de-0f31201d7ba9&utm_source=v3-email-template&bsft_mime_type=html&bsft_tv=266&bsft_lx=56"
   },
   {
+   "address": "1811 Castro Street **, San Francisco, CA",
+   "ai_phrases": 0,
+   "baths": 1.0,
+   "beds": 2,
+   "body": "$5,100 2 Beds | 1 Bath 1811 Castro Street **, San Francisco View Listing",
+   "cats": "unknown",
+   "dishwasher": false,
+   "fingerprint": null,
+   "first_seen": "2026-12-22T09:06-08:00",
+   "from_email": true,
+   "furnished": false,
+   "id": "zumper:33292d810641",
+   "image_count": null,
+   "images": [
+    "https://img.zumpercdn.com/941750013/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
+   ],
+   "income_restricted": false,
+   "lat": 37.747173025089,
+   "laundry": "unknown",
+   "location_unknown": false,
+   "lon": -122.433613534711,
+   "neighborhood": "noe valley",
+   "noisy": false,
+   "parking": "no",
+   "price": 5100,
+   "quiet": false,
+   "rank": 51,
+   "scam_reasons": [],
+   "scam_score": 0,
+   "source": "Zumper",
+   "sqft": null,
+   "status": "confirm",
+   "sublet": false,
+   "sunny": false,
+   "title": "1811 Castro Street **",
+   "url": "https://links.zumper.com/z/vu2m6ic80d5n04?uid=d21398b1-5389-4ee7-91de-0f31201d7ba9&txnid=774c6b1d-b87a-4937-a325-f064f9ed3744&mid=127f9664-0ebe-4879-9ed5-a2ce243be7a4&bsft_aaid=aa62ecf7-2655-4bf0-bcce-26e6dd5fb92e&bsft_pp=1&bsft_bk=block2&bsft_ek=2026-12-22T16%3A15%3A10Z&T=email&C=viewed-listings-v3&gallery&utm_content=similar_image&lctg=d21398b1-5389-4ee7-91de-0f31201d7ba9&utm_source=v3-email-template&bsft_mime_type=html&bsft_tv=440&bsft_lx=144"
+  },
+  {
    "address": "",
    "ai_phrases": 0,
    "area_text": "USF / panhandle",
@@ -5028,7 +5142,7 @@
     "https://images.craigslist.org/01111_98bc8tPa83d_0aT0ew_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.775464,
    "laundry": "onsite",
    "lon": -122.448592,
@@ -5064,7 +5178,7 @@
    "id": "mls:SF426179077",
    "image_count": null,
    "images": [],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.760827,
    "laundry": "unknown",
    "lon": -122.3980239,
@@ -5107,7 +5221,7 @@
     "https://images.craigslist.org/01010_j7GPNLWn6dw_0CI0pO_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.759593,
    "laundry": "onsite",
    "lon": -122.403441,
@@ -5185,7 +5299,7 @@
     "https://img.zumpercdn.com/928536676/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.751237828133,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5224,7 +5338,7 @@
     "https://img.zumpercdn.com/487530681/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": null,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5261,7 +5375,7 @@
    "image_count": null,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.772477222092,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5298,7 +5412,7 @@
    "image_count": null,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.775160998628,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5335,7 +5449,7 @@
    "image_count": null,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.775160998628,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5372,7 +5486,7 @@
    "image_count": null,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.775160998628,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5409,7 +5523,7 @@
    "image_count": null,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.775160998628,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5451,7 +5565,7 @@
     "https://images.craigslist.org/00707_9AzoWgg4vb_0x20m4_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.759981,
    "laundry": "yes",
    "lon": -122.399194,
@@ -5488,7 +5602,7 @@
    "images": [
     "https://images.cdn.appfolio.com/amsires/images/82a221db-05f4-47f6-bfb1-fdddb3374e88/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.758708,
    "laundry": "unknown",
    "lon": -122.4070864,
@@ -5531,7 +5645,7 @@
     "https://images.craigslist.org/00k0k_73BuFrCkojp_0CI0pP_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7812,
    "laundry": "onsite",
    "lon": -122.4614,
@@ -5573,7 +5687,7 @@
     "https://images.craigslist.org/00c0c_ljnUaghjY4J_0CI0t2_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767729,
    "laundry": "yes",
    "lon": -122.428969,
@@ -5612,7 +5726,7 @@
     "https://img.zumpercdn.com/942270806/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": null,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5632,6 +5746,44 @@
    "sunny": false,
    "title": "9-11 Castro St",
    "url": "https://links.zumper.com/z/vo2665c100n104?uid=d21398b1-5389-4ee7-91de-0f31201d7ba9&txnid=6d521b4b-9216-417d-a7af-cdacaf3f4f2e&mid=a32c1e25-f58f-4fe5-89d5-03fa40b8ae0d&bsft_aaid=aa62ecf7-2655-4bf0-bcce-26e6dd5fb92e&bsft_pp=9&bsft_bk=block2&bsft_ek=2026-12-19T13%3A20%3A12Z&T=email&C=listing-recommendations-v3&gallery&utm_content=similar_image&lctg=d21398b1-5389-4ee7-91de-0f31201d7ba9&utm_source=v3-email-template&bsft_mime_type=html&bsft_tv=432&bsft_lx=56"
+  },
+  {
+   "address": "295 251 San Jose Avenue, San Francisco, CA",
+   "ai_phrases": 0,
+   "baths": null,
+   "beds": null,
+   "body": "$6,295 251 San Jose Avenue, San Francisco View Listing",
+   "cats": "unknown",
+   "dishwasher": false,
+   "fingerprint": null,
+   "first_seen": "2026-12-22T09:06-08:00",
+   "from_email": true,
+   "furnished": false,
+   "id": "zumper:4801a3ca5b37",
+   "image_count": null,
+   "images": [
+    "https://img.zumpercdn.com/928536676/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
+   ],
+   "income_restricted": false,
+   "lat": 37.751237828133,
+   "laundry": "unknown",
+   "location_unknown": false,
+   "lon": -122.421442770767,
+   "neighborhood": "noe valley",
+   "noisy": false,
+   "parking": "no",
+   "price": 6295,
+   "quiet": false,
+   "rank": 46,
+   "scam_reasons": [],
+   "scam_score": 0,
+   "source": "Zumper",
+   "sqft": null,
+   "status": "confirm",
+   "sublet": false,
+   "sunny": false,
+   "title": "295 251 San Jose Avenue",
+   "url": "https://links.zumper.com/z/v6206nch0udt04?uid=d21398b1-5389-4ee7-91de-0f31201d7ba9&txnid=774c6b1d-b87a-4937-a325-f064f9ed3744&mid=127f9664-0ebe-4879-9ed5-a2ce243be7a4&bsft_aaid=aa62ecf7-2655-4bf0-bcce-26e6dd5fb92e&bsft_pp=7&bsft_bk=block1&bsft_ek=2026-12-22T16%3A15%3A10Z&T=email&C=viewed-listings-v3&gallery&utm_content=similar_image&lctg=d21398b1-5389-4ee7-91de-0f31201d7ba9&utm_source=v3-email-template&bsft_mime_type=html&bsft_tv=440&bsft_lx=56"
   },
   {
    "address": "120 San Jose Avenue",
@@ -5654,7 +5806,7 @@
     "https://images.craigslist.org/00909_adfnH9i5fVf_0ne0fu_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.753325,
    "laundry": "yes",
    "lon": -122.42153,
@@ -5689,7 +5841,7 @@
    "id": "bd:skybox:67569",
    "image_count": null,
    "images": [],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.752840449158,
    "laundry": "unknown",
    "lon": -122.42511383212,
@@ -5733,7 +5885,7 @@
     "https://img.zumpercdn.com/939530981/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.766140581979,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5772,7 +5924,7 @@
     "https://img.zumpercdn.com/928040419/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.767511778261,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5809,7 +5961,7 @@
    "images": [
     "https://images.cdn.appfolio.com/progressivesf/images/24f32032-7571-4856-bed2-7d2c2f601c8b/medium.jpeg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7585747,
    "laundry": "onsite",
    "lon": -122.403605,
@@ -5847,7 +5999,7 @@
    "images": [
     "https://images.cdn.appfolio.com/thehousingguild/images/57960765-432f-4f36-a1a4-5723e8a020ff/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7677436,
    "laundry": "unknown",
    "lon": -122.4241396,
@@ -5887,7 +6039,7 @@
     "https://images.craigslist.org/00z0z_3bABDu2M9Ux_0uX0hq_600x450.jpg"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.743899,
    "laundry": "yes",
    "lon": -122.426689,
@@ -5924,7 +6076,7 @@
    "image_count": null,
    "images": [],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.776754929587,
    "laundry": "unknown",
    "location_unknown": false,
@@ -5961,7 +6113,7 @@
    "images": [
     "https://images.cdn.appfolio.com/progressivesf/images/bd705e3d-33a5-43c9-a29b-65c7de1abe37/medium.jpeg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7570928,
    "laundry": "yes",
    "lon": -122.3889163,
@@ -5999,7 +6151,7 @@
    "images": [
     "https://images.cdn.appfolio.com/gaetanirealestate/images/937bad0c-8460-4137-a527-f0aa635e38b9/medium.jpeg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7756179,
    "laundry": "onsite",
    "lon": -122.4427766,
@@ -6077,7 +6229,7 @@
     "https://zillowstatic.com/s3/email-statics/images/zui/icons/CheckmarkCircle_ZillowBlue.png"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.766188495026,
    "laundry": "unknown",
    "location_unknown": false,
@@ -6114,7 +6266,7 @@
    "images": [
     "https://images.cdn.appfolio.com/ggproperties/images/18360764-7a15-40b0-a0ab-06b8031aad53/medium.jpg"
    ],
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.7513927,
    "laundry": "unknown",
    "lon": -122.4222808,
@@ -6154,7 +6306,7 @@
     "https://img.zumpercdn.com/938946612/1280x960?w=756&h=396&fit=crop&crop=edges&q=50"
    ],
    "income_restricted": false,
-   "last_seen": "2026-12-22T08:06-08:00",
+   "last_seen": "2026-12-22T09:06-08:00",
    "lat": 37.765741230311,
    "laundry": "unknown",
    "location_unknown": false,
@@ -6176,5 +6328,5 @@
    "url": "https://links.zumper.com/z/vp2s6xcj0uce04?uid=d21398b1-5389-4ee7-91de-0f31201d7ba9&txnid=1b3b4f1c-45c9-41af-ab9e-2a397ea6272c&mid=32d562d0-ec92-425c-853a-fe84cd2fe720&bsft_aaid=aa62ecf7-2655-4bf0-bcce-26e6dd5fb92e&bsft_pp=4&bsft_bk=block2&bsft_ek=2026-12-19T20%3A14%3A25Z&T=email&C=no-fee-listing-recommendations-v3&gallery&utm_content=similar_image&lctg=d21398b1-5389-4ee7-91de-0f31201d7ba9&utm_source=v3-email-template&bsft_mime_type=html&bsft_tv=433&bsft_lx=56"
   }
  ],
- "updated": "2026-12-22T08:06-08:00"
+ "updated": "2026-12-22T09:06-08:00"
 }
