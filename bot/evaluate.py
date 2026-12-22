@@ -20,7 +20,8 @@ def _has(pattern, text):
 # ---------- features ----------
 
 IN_UNIT = r"(w/?d|washer\s*(/|&|and)\s*dryer|laundry)\s*(is\s*)?(in[\s-]*unit|inside the unit|in the unit|in apartment|in[\s-]*suite)|in[\s-]*unit\s*(w/?d|washer|laundry)|private (laundry|washer)|washer\s*/\s*dryer:\s*in unit"
-SHARED_LAUNDRY = r"laundry (in|on)[\s-]*(the )?(bldg|building|site|premises)|(shared|communal|common[\s-]*area|on[\s-]*site)[\s,-]*(on[\s-]*site )?laundry|coin[\s-]*(op\.?|operated)?[\s-]*laundry|laundromat|w/d hookups|no laundry"
+ONSITE = r"(laundry|w/?d|washers?\s*(/|&|and)\s*dryers?)\s*(is |are )?(located )?(in|on)[\s-]*(the )?(bldg|building|site|premises|garage|basement)|(shared|communal|community|common[\s-]*area|on[\s-]*site)[\s,-]*(on[\s-]*site |coin[\s-]*(op\.?|operated)? ?)?(laundry|washer)|coin[\s-]*(op\.?|operated)?[\s-]*laundry|laundry (room|facilit)"
+NO_LAUNDRY = r"laundromat|w/d hookups|washer/dryer hookups|no laundry"
 
 
 def laundry(listing):
@@ -28,11 +29,29 @@ def laundry(listing):
         return listing["facts"]["laundry"]  # stated in a field on the manager's site
     attrs = " | ".join(listing.get("attrs", []))
     text = listing.get("title", "") + "\n" + listing.get("body", "")
+    text = re.sub(r"\b(no|not) in[\s-]*unit (laundry|w/?d|washer)", " ", text, flags=re.I)
     if "w/d in unit" in attrs or _has(IN_UNIT, text):
         return "yes"
-    if _has(r"laundry in bldg|laundry on site|w/d hookups|no laundry", attrs) or _has(SHARED_LAUNDRY, text):
+    if _has(NO_LAUNDRY, attrs):
         return "no"
-    return "unknown"
+    if _has(r"laundry in bldg|laundry on site", attrs) or _has(ONSITE, re.sub(r"no laundry\b[^.\n]*", " ", text, flags=re.I)):
+        return "onsite"
+    return "no" if _has(NO_LAUNDRY, text) else "unknown"
+
+
+_SF_UNIT = r"(?:sq\.?\s*-?\s*f(?:ee|oo)?t\b|sqft\b|sf\b|square\s*-?\s*f(?:ee|oo)t|ft\s?2\b|ft²)"
+
+
+def square_feet(text):
+    """The unit's size from an ad's text, or None. Skips lots, yards and the like."""
+    text = text or ""
+    for m in re.finditer(r"(?<![\d,.$])(\d{1,2},\d{3}|\d{3,4})\s*\+?\s*" + _SF_UNIT + r"(?=(.{0,40}))", text, re.I | re.S):
+        n = int(m.group(1).replace(",", ""))
+        if 300 <= n <= 6000 and not _has(r"^[\s.,]*(of )?(private |shared |outdoor |back ?|front ?)?(lot|yard|garden|deck|patio|garage|roof|building|gym|storage|commercial|retail)\b", m.group(2)):
+            return n
+    m = re.search(r"square\s*(?:feet|footage)\s*:?\s*(\d{1,2},\d{3}|\d{3,4})\b", text, re.I)
+    n = int(m.group(1).replace(",", "")) if m else 0
+    return n if 300 <= n <= 6000 else None
 
 
 def cats(listing):
@@ -62,7 +81,7 @@ SUBLET = (
     r"|short[\s-]*term (rental|stay|sublet|housing|only)"
     r"|(month[\s-]*to[\s-]*month|short[\s-]*term) only"
     r"|temporary (housing|rental)|corporate (housing|rental)"
-    r"|(?<!laundry )(?<!storage )(?<!bike )(?<!package )room (for rent|available)|private (bed)?room (to rent|in (a|an|my|our|the)? ?(\w+ )?(shared|house|home|apartment|flat|condo))|roommate (wanted|needed)|looking for (a )?roommate"
+    r"|(?<!laundry )(?<!storage )(?<!bike )(?<!package )room (for rent|available)|private (bed)?room (to rent|in (a|an|my|our|the)? ?(\w+ )?(shared|house|home|apartment|flat|condo))|roommate (wanted|needed|replacement)|looking for (a )?roommate"
     r"|\bshared (apartment|house|flat)\b|\b\d\s*[-\u2013]\s*\d+\s*mo(nth)?s?\b"
 )
 
@@ -96,6 +115,7 @@ def features(listing):
     text = listing.get("title", "") + "\n" + listing.get("body", "")
     return {
         "laundry": laundry(listing),
+        "sqft": square_feet(" | ".join(listing.get("attrs", []))) or square_feet(text),
         "cats": cats(listing),
         "parking": parking(listing),
         "dishwasher": _has(r"dish\s*washer|\bdw\b", text),
@@ -260,6 +280,8 @@ def recheck(listing, cfg):
     old = listing.get("scam_reasons") or []
     listing["scam_reasons"] = reasons + [r for r in old if r.startswith("same text") and r not in reasons]
     listing["scam_score"] = max(score, listing.get("scam_score", 0))
+    if listing.get("sqft") is None:
+        listing["sqft"] = square_feet(listing.get("title", "") + "\n" + listing.get("body", ""))
     switch_off(listing, cfg)
     return decide(listing, cfg)
 
@@ -286,6 +308,7 @@ def decide(listing, cfg):
         return exclude("too few bedrooms")
     if listing.get("baths") is not None and listing["baths"] < s["min_bathrooms"]:
         return exclude("too few bathrooms")
+    nh.settle(listing, cfg["neighborhoods"])
     if not listing.get("neighborhood") and not listing.get("location_unknown"):
         return exclude("outside neighborhoods")
     if listing.get("location_unknown"):
@@ -297,7 +320,9 @@ def decide(listing, cfg):
         return exclude("furnished")
     if s.get("exclude_sublets") and f["sublet"]:
         return exclude("sublet / short-term / room")
-    if s.get("require_in_unit_laundry") and f["laundry"] == "no":
+    if s.get("require_laundry") and f["laundry"] == "no":
+        return exclude("no laundry")
+    if not s.get("allow_onsite_laundry") and f["laundry"] == "onsite":
         return exclude("no in-unit laundry")
     if s.get("require_cats_ok") and f["cats"] == "no":
         return exclude("no cats")
@@ -306,7 +331,7 @@ def decide(listing, cfg):
         listing["status"] = "suspicious"
     elif f["laundry"] == "unknown" or f["cats"] == "unknown" or listing.get("location_unknown") or listing.get("baths") is None:
         listing["status"] = "confirm"
-    elif price <= s["ideal_price"]:
+    elif price <= s["ideal_price"] and f["laundry"] == "yes" and f["cats"] == "yes":
         listing["status"] = "top"
     else:
         listing["status"] = "match"
@@ -333,7 +358,10 @@ def rank(listing, cfg):
     r += 8 if listing.get("quiet") else 0
     r -= 10 if listing.get("noisy") else 0
     r -= 12 if listing.get("laundry") == "unknown" else 0
+    r -= 8 if listing.get("laundry") == "onsite" else 0
     r -= 12 if listing.get("cats") == "unknown" else 0
+    r -= 30 if listing.get("cats") == "no" else 0
+    r -= 8 if listing.get("beds") == 1 else 0
     r -= 12 if listing.get("location_unknown") else 0
     r -= 3 * listing.get("scam_score", 0)
     if (listing.get("beds") or 0) >= 3:

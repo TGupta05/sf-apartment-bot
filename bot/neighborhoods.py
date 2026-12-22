@@ -10,13 +10,14 @@ import re
 ALIASES = {
     "duboce triangle": ["duboce triangle"],
     "lower haight": ["lower haight", "duboce park"],
+    "hayes valley": ["hayes valley"],
     "cole valley": ["cole valley", "ashbury hts", "ashbury heights", "parnassus"],
     "castro": ["castro", "upper market", "corona heights", "eureka valley", "dolores heights"],
     "noe valley": ["noe valley"],
     "nopa": ["nopa", "alamo square", "north panhandle", "panhandle"],
     "haight ashbury": ["haight ashbury", "haight-ashbury", "upper haight", "buena vista"],
     "japantown": ["japantown", "japan town", "j-town"],
-    "mission": ["mission district", "mission dolores", "inner mission", "the mission", "mission"],
+    "mission": ["mission district", "mission dolores", "inner mission", "liberty hill", "the mission", "mission"],
     "potrero hill": ["potrero hill", "potrero", "portrero"],
 }
 
@@ -24,22 +25,30 @@ ALIASES = {
 # used when the poster's neighborhood text is vague.
 BOXES = {
     "duboce triangle": (37.7640, 37.7692, -122.4355, -122.4285),
-    "japantown": (37.7820, 37.7890, -122.4360, -122.4240),
-    "nopa": (37.7710, 37.7810, -122.4470, -122.4320),
+    "japantown": (37.7842, 37.7890, -122.4350, -122.4262),  # Geary to Pine; south is Western Addition
+    "nopa": (37.7710, 37.7810, -122.4470, -122.4365),
     "lower haight": (37.7680, 37.7750, -122.4360, -122.4240),
+    "hayes valley": (37.7720, 37.7780, -122.4296, -122.4215),  # Webster to Franklin, up to Fulton
     "haight ashbury": (37.7640, 37.7730, -122.4540, -122.4360),
     "cole valley": (37.7580, 37.7680, -122.4560, -122.4460),
-    "castro": (37.7550, 37.7700, -122.4430, -122.4280),
+    "castro": (37.7550, 37.7700, -122.4430, -122.4265),
     "noe valley": (37.7420, 37.7570, -122.4420, -122.4200),
     "mission": (37.7480, 37.7700, -122.4265, -122.4050),
     "potrero hill": (37.7490, 37.7680, -122.4050, -122.3880),
 }
 
+# NoPa beside the Panhandle, west to Stanyan; and Alamo Square, north to McAllister.
+MORE_BOXES = [("nopa", (37.7710, 37.7772, -122.4545, -122.4470)),
+              ("nopa", (37.7710, 37.7786, -122.4365, -122.4320))]
+
+# Labels next door to a wanted neighborhood: worth opening to check the map pin.
+ADJACENT = ["inner sunset", "ucsf"]
+
 # Craigslist area names that are clearly NOT wanted; skipped without opening.
 KNOWN_OTHER = [
     "pacific heights", "downtown", "civic", "van ness", "richmond", "seacliff",
     "nob hill", "marina", "cow hollow", "sunset", "parkside", "ingleside",
-    "portola", "soma", "south beach", "hayes valley", "bernal", "russian hill",
+    "portola", "soma", "south beach", "bernal", "russian hill",
     "laurel hts", "presidio", "bayview", "excelsior", "outer mission",
     "north beach", "telegraph hill", "twin peaks", "diamond hts", "tenderloin",
     "glen park", "inner sunset", "ucsf", "financial district", "chinatown",
@@ -83,11 +92,12 @@ BLOCKED_WORDS = {
 BLOCKED_AREAS = {
     "soma": [(37.7940, -122.3945), (37.7752, -122.4192), (37.7699, -122.4178), (37.7699, -122.4050),
              (37.7765, -122.3945), (37.7795, -122.3880), (37.7880, -122.3870)],
-    "civic center": [(37.7752, -122.4192), (37.7752, -122.4235), (37.7825, -122.4245), (37.7832, -122.4165),
+    "civic center": [(37.7752, -122.4192), (37.7752, -122.4214), (37.7782, -122.4216), (37.7790, -122.4240), (37.7825, -122.4245), (37.7832, -122.4165),
                      (37.7800, -122.4130)],
-    "tenderloin": [(37.7800, -122.4130), (37.7832, -122.4165), (37.7830, -122.4212), (37.7875, -122.4220),
+    "tenderloin": [(37.7800, -122.4130), (37.7832, -122.4165), (37.7828, -122.4222), (37.7875, -122.4230),
                    (37.7890, -122.4110), (37.7848, -122.4070)],
-    "western addition": [(37.7740, -122.4390), (37.7740, -122.4245), (37.7862, -122.4268), (37.7845, -122.4405)],
+    "western addition": [(37.7740, -122.4390), (37.7740, -122.4245), (37.7825, -122.4245), (37.7825, -122.4230),
+                         (37.7862, -122.4236), (37.7862, -122.4268), (37.7845, -122.4405)],
 }
 
 
@@ -142,4 +152,17 @@ def from_coords(lat, lon, wanted):
         box = BOXES.get(name)
         if box and box[0] <= lat <= box[1] and box[2] <= lon <= box[3]:
             return name
+    for name, box in MORE_BOXES:
+        if name in wanted and box[0] <= lat <= box[1] and box[2] <= lon <= box[3]:
+            return name
+    if "western addition" in wanted and _inside(lat, lon, BLOCKED_AREAS["western addition"]):
+        return "western addition"  # last: its outline overlaps its neighbors
     return None
+
+
+def settle(listing, wanted):
+    """Western Addition is often advertised as NoPa or Japantown (and the reverse),
+    so when it is searched, the map position decides which one a listing is."""
+    here = from_coords(listing.get("lat"), listing.get("lon"), wanted)
+    if here and "western addition" in (here, listing.get("neighborhood")):
+        listing["neighborhood"] = here

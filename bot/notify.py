@@ -16,8 +16,9 @@ def headline(l):
 
 def tags(l):
     t = []
-    t.append("in-unit W/D" if l.get("laundry") == "yes" else "W/D? confirm" if l.get("laundry") == "unknown" else "")
+    t.append("in-unit W/D" if l.get("laundry") == "yes" else "on-site laundry" if l.get("laundry") == "onsite" else "W/D? confirm" if l.get("laundry") == "unknown" else "")
     t.append("cats OK" if l.get("cats") == "yes" else "cats? confirm" if l.get("cats") == "unknown" else "")
+    t.append(f"{l['sqft']:,} sq ft" if l.get("sqft") else "")
     t.append("parking" if l.get("parking") == "yes" else "")
     t.append("dishwasher" if l.get("dishwasher") else "")
     t.append("sunny" if l.get("sunny") else "")

@@ -28,7 +28,7 @@ LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
 MIN_GAP = 40        # minutes; GitHub is asked to start 3x an hour because it skips some
 MAX_ALERTS = 5      # phone alerts per run; the rest are summed up in one
-RULES_VERSION = 5   # raise after changing the filters in the code (config.yaml changes are noticed)
+RULES_VERSION = 6   # raise after changing the filters in the code (config.yaml changes are noticed)
 
 
 class Seen(dict):
@@ -113,22 +113,30 @@ def main(argv=None):
         [cfg["search"], cfg["neighborhoods"], cfg.get("exclude_neighborhoods"), cfg["scam_filter"]], sort_keys=True).encode()).hexdigest()[:10]
     session = requests.Session()
     cfg["market"] = typical_rents(listings.values())
-    if state.get("rules") != rules:
+    rules_changed = state.get("rules") != rules
+    if rules_changed:
+        for old in [l for l in listings.values() if l.get("from_email")]:
+            l = email_alerts.reread(old, cfg["neighborhoods"], lambda a: managers.geocode(session, a))
+            if l["id"] != old["id"]:
+                state["seen"][l["id"]] = state["seen"].pop(old["id"], {"at": old["first_seen"]})
+                state.get("photos", {}).pop(old["id"], None)
+                del listings[old["id"]]
+            listings[l["id"]] = l
         for l in list(listings.values()):
             find_on_map(l, session)
             if recheck(l, cfg)["status"] == "excluded":
                 print(f"  drop  {l['price']} {l.get('neighborhood')}: {l['exclude_reason']} | {l['title'][:60]}")
                 del listings[l["id"]]
-        state["seen"] = {k: v for k, v in state["seen"].items() if k in listings}
+        state["seen"] = {k: v for k, v in state["seen"].items() if k in listings or v.get("skip") == "rented"}
         state["fingerprints"] = {k: v for k, v in state["fingerprints"].items() if v.get("id") in listings}
         state["rules"] = rules
     # ---- drop listings that were taken down ----
-    gone = live.find_gone(listings.values(), now)
+    gone = live.find_gone(listings.values(), now, state.get("craigslist_ok"), state.get("managers_ok"))
     for i, why in gone.items():
         l = listings.pop(i)
         print(f"  gone  {l['price']} {l.get('neighborhood')}: {why} | {l['title'][:60]}")
-        if why.startswith("no longer on"):
-            state["seen"].pop(i, None)  # add it again if the manager relists it
+        if why.startswith(("no longer", "not in")):
+            state["seen"].pop(i, None)  # add it again if it comes back
     if gone:
         # A copy skipped as a duplicate of a removed ad may still be up: look at it again.
         copies = ("already found on", "repost of", "same photos")
@@ -146,6 +154,7 @@ def main(argv=None):
     from_managers = pool.submit(managers.collect, cfg, seen)  # alongside Craigslist
     try:
         new += craigslist.collect(cfg, seen)
+        state["craigslist_ok"] = now.isoformat(timespec="minutes")
     except craigslist.Blocked as e:
         print(f"WARNING: {e}")
         notify.ntfy_text(topic, "Apartment bot: Craigslist blocked this run",
@@ -154,11 +163,12 @@ def main(argv=None):
         print(f"WARNING: Craigslist failed: {e}")
     try:
         new += from_managers.result()
+        state.setdefault("managers_ok", {}).update({n: now.isoformat(timespec="minutes") for n in managers.READ_OK})
     except Exception as e:
         print(f"WARNING: property managers failed: {e}")
     try:
         if not args.dry_run:  # reading marks alert emails as read
-            from_emails = email_alerts.collect(gmail_user, gmail_pw)
+            from_emails = email_alerts.collect(gmail_user, gmail_pw, days=7 if rules_changed else 3)
     except Exception as e:
         print(f"WARNING: email alerts failed: {e}")
 
@@ -209,9 +219,11 @@ def main(argv=None):
         l["body"] = (l.get("body") or "")[:1500]
         l.pop("attrs", None)
         l.pop("facts", None)
+        if l.get("facts_only"):
+            l["body"], l["images"] = "", []
         listings[l["id"]] = l
         print(f"  {l['status']:<10} {l['price']} {l.get('neighborhood')} rank={l['rank']} scam={l['scam_score']} | {l['title'][:60]}")
-        if l["status"] == "top":
+        if l["status"] == "top" and (l.get("beds") or 9) >= cfg["search"].get("alert_min_bedrooms", 1):
             alerts.append(l)
 
     print(f"new listings: {len(new)} -> {counts}")
@@ -249,7 +261,7 @@ def main(argv=None):
     today = now.date().isoformat()
     if now.hour >= sch["digest_hour"] and state.get("last_digest") != today and not args.dry_run:
         since = (now - timedelta(hours=24)).isoformat()
-        recent = sorted((l for l in listings.values() if l["first_seen"] >= since), key=lambda x: -x["rank"])
+        recent = sorted((l for l in listings.values() if l["first_seen"] >= since and l.get("cats") != "no"), key=lambda x: -x["rank"])
         groups = [
             ("Best matches", [l for l in recent if l["status"] in ("top", "match")]),
             ("Worth a look: confirm laundry, cats or location", [l for l in recent if l["status"] == "confirm"]),

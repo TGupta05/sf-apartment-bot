@@ -2,17 +2,19 @@
 # the next hourly run picks it up.
 
 search:
-  min_bedrooms: 2
-  min_bathrooms: 1.5
+  min_bedrooms: 1
+  min_bathrooms: 1
   min_price: 4500          # anything below is ignored
   max_price: 10000         # hard limit: anything above is ignored
   ideal_price: 7000        # instant phone alerts only at or below this
+  alert_min_bedrooms: 2    # no phone alerts for places smaller than this
   sweet_spot: [6000, 7000] # ranked highest; cheaper is fine too
 
-  # Required, but a listing that doesn't say either way is still shown,
-  # ranked lower and tagged "confirm".
-  require_in_unit_laundry: true
-  require_cats_ok: true
+  # A listing that doesn't say either way is still shown, ranked lower and
+  # tagged "confirm". Phone alerts are only for in-unit laundry and cats OK.
+  require_laundry: true          # drop places that say they have none
+  allow_onsite_laundry: true     # false = in-unit only
+  require_cats_ok: false         # true = drop "no cats"; false = keep and label them
 
   # Always excluded.
   exclude_furnished: true
@@ -24,6 +26,8 @@ search:
 neighborhoods:           # first match wins where areas overlap
   - duboce triangle
   - lower haight
+  - hayes valley
+  - western addition
   - cole valley
   - castro
   - noe valley
@@ -40,7 +44,6 @@ exclude_neighborhoods:
   - soma
   - civic center
   - tenderloin
-  - western addition
 
 schedule:
   timezone: America/Los_Angeles
@@ -54,10 +57,12 @@ scam_filter:
 
 # Property managers' own websites. Delete a line to stop checking that company.
 property_managers:
+  - {name: MLSListings, type: mlslistings}
   - {name: RentSFNow, type: rentsfnow}
   - {name: J.Wavro, type: jwavro}
   - {name: Rentals in SF, type: rentalsinsf}
   - {name: Rentals Inc, type: rentalsinc}
+  - {name: Brown & Patki, type: brownpatki, may_be_empty: true}
   - {name: Chandler Properties, type: appfolio, account: chandlerproperties}
   - {name: Gordon Property Mgmt, type: appfolio, account: gordon}
   - {name: Gaetani Real Estate, type: appfolio, account: gaetanirealestate}
@@ -66,5 +71,29 @@ property_managers:
   - {name: Hayes Management, type: appfolio, account: hayesmanagement}
   - {name: HRH Real Estate, type: appfolio, account: hrhre}
   - {name: Bay Property Group, type: appfolio, account: baypropertygroup}
+  - {name: "Hampshire", type: appfolio, account: hampshire, may_be_empty: true}
+  - {name: "Progressive", type: appfolio, account: progressivesf, may_be_empty: true}
+  - {name: "The Housing Guild", type: appfolio, account: thehousingguild, may_be_empty: true}
+  - {name: "GG Properties", type: appfolio, account: ggproperties, may_be_empty: true}
+  - {name: "EM Invest", type: appfolio, account: eminvest, may_be_empty: true}
+  - {name: "AMSI", type: appfolio, account: amsires, may_be_empty: true}
+  - {name: "APG", type: appfolio, account: apg, may_be_empty: true}
+  - {name: "Azari PM", type: appfolio, account: azaripm, may_be_empty: true}
+  - {name: "2B Living", type: appfolio, account: twobliving, may_be_empty: true}
+  - {name: "Skyline PMG", type: appfolio, account: skylinepmg, may_be_empty: true}
+  - {name: "277", type: appfolio, account: twosevenseven, may_be_empty: true}
+  - {name: "West Coast PM", type: appfolio, account: wcpm, may_be_empty: true}
+  - {name: "Ralston Mgmt", type: appfolio, account: ralstonmgmt, may_be_empty: true}
+  - {name: "Luminor", type: appfolio, account: luminor, may_be_empty: true}
+  - {name: "Amore Real Estate", type: appfolio, account: amore, may_be_empty: true}
+  - {name: "IM Properties", type: appfolio, account: improperties, may_be_empty: true}
+  - {name: "Real Management Co", type: appfolio, account: rmc, may_be_empty: true}
+  - {name: "Jackson Group", type: appfolio, account: jacksongroup, may_be_empty: true}
+  - {name: "Bancal", type: appfolio, account: bancalsf, may_be_empty: true}
+  - {name: "Cybus", type: appfolio, account: cybus, may_be_empty: true}
+  - {name: "Skybox", type: buildium, account: skybox, may_be_empty: true}
+  - {name: "The SF Property Mgmt", type: buildium, account: thesfpropertymanagement, may_be_empty: true}
+  - {name: "Steele Properties", type: buildium, account: steeleproperties, may_be_empty: true}
+  - {name: "GWTRE Properties", type: buildium, account: gwtreproperties, may_be_empty: true}
   - {name: Mavericks, type: buildium, account: mavericks, may_be_empty: true}
   - {name: KeyOpp, type: buildium, account: keyopp, may_be_empty: true}

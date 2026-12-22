@@ -18,6 +18,7 @@ import email
 import hashlib
 import imaplib
 import re
+from datetime import datetime, timedelta, timezone
 from email.header import decode_header, make_header
 from urllib.parse import urlsplit, urlunsplit
 
@@ -34,6 +35,7 @@ SITES = {
     "apartments.com": "Apartments.com",
 }
 
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()  # IMAP wants English names
 PRICE = re.compile(r"\$\s?(\d{1,2},?\d{3})(?!\d)")
 BEDS = re.compile(r"(\d+)\s*(?:bd|bds|bed|beds|br|bedrooms?)\b", re.I)
 BATHS = re.compile(r"(\d+(?:\.\d)?)\s*(?:ba|bath|baths|bathrooms?)\b", re.I)
@@ -60,6 +62,11 @@ def _place(text):
     m = re.search(r"\d\s*(?:ba|baths?|bathrooms?)\b(?:\s*\|\s*[\d,]+\s*sq\.?\s*ft)?\s*(.+?)"
                   r"(?:,?\s*San Francisco\b(?!,? San Francisco)|\s*Total Monthly Price|\s*View Listing|$)", t, re.I)
     name = m.group(1).strip(" ,|") if m else ""
+    # Zillow puts "| -- sqft | Pets" before the address; some buildings lead with a name.
+    street = re.search(r"(?<![\w#-])\d{1,5}[A-Z]?\s+[A-Z0-9].*", name)
+    if street and not re.match(r"\d", name):
+        name = street.group(0)
+    name = re.sub(r"^[\s|]*(?:(?:--|[\d,]+)\s*sq\.?\s*ft)?[\s|]*(?:pets\b)?[\s|]*", "", name, flags=re.I)
     if name and len(name) <= 60:
         return name
     return re.sub(r",?\s*(San Francisco.*|View Listing.*)$", "", addr.group(0)).strip() if addr else ""
@@ -94,14 +101,22 @@ def make_listing(text, href, site, image=None):
 def place_listing(item, wanted, geocode):
     """Set the neighborhood, or location_unknown when the email doesn't say."""
     item["location_unknown"] = False
+    if item["address"]:  # first: 2037 Castro St is in Noe Valley, not the Castro
+        item["lat"], item["lon"] = geocode(item["address"])
+        if item["lat"] is not None:
+            item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
+            return item
     item["neighborhood"] = nh.from_text(item["title"], wanted)
     if item["neighborhood"] or nh.is_known_other(item["title"] + " " + item["body"]):
         return item
-    if item["address"]:
-        item["lat"], item["lon"] = geocode(item["address"])
-        item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
     item["location_unknown"] = item["lat"] is None
     return item
+
+
+def reread(old, wanted, geocode):
+    """A saved listing read again from its email text, after a change to the parser."""
+    new = place_listing(make_listing(old["body"], old["url"], old["source"]), wanted, geocode)
+    return {**old, **{k: new[k] for k in ("id", "title", "price", "beds", "baths", "address", "lat", "lon", "neighborhood", "location_unknown")}}
 
 
 def _subject(msg):
@@ -147,7 +162,9 @@ def parse_email_html(html, site):
     return list(found.values())
 
 
-def collect(user, app_password, log=print):
+def collect(user, app_password, log=print, days=3):
+    """Listings from the last few days of alerts. Emails already read are read again
+    (known listings are skipped later), so a failed run loses nothing."""
     if not (user and app_password):
         log("email alerts: skipped (no Gmail set up)")
         return []
@@ -156,7 +173,8 @@ def collect(user, app_password, log=print):
     try:
         box.login(user, app_password)
         box.select("INBOX")
-        typ, data = box.search(None, "UNSEEN")
+        since = datetime.now(timezone.utc) - timedelta(days=days)
+        typ, data = box.search(None, "SINCE", f"{since.day:02d}-{MONTHS[since.month - 1]}-{since.year}")
         ids = data[0].split() if typ == "OK" else []
         for num in ids:
             typ, msg_data = box.fetch(num, "(RFC822)")  # marks it read

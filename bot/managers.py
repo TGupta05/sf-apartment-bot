@@ -116,6 +116,7 @@ def locate(session, item, cfg, area_text=""):
 # ---------- AppFolio (many SF managers) ----------
 
 def appfolio(session, cfg, seen, name, account):
+    """Reads only the /listings page: robots.txt puts the listings' own pages off limits."""
     base = f"https://{account}.appfolio.com"
     page = _get(session, f"{base}/listings")
     soup = BeautifulSoup(page, "html.parser")
@@ -138,6 +139,9 @@ def appfolio(session, cfg, seen, name, account):
         if uid in seen:
             continue
         beds, baths = _beds_baths(_text(c.select_one(".js-listing-blurb-bed-bath")))
+        if beds is None:
+            seen[uid] = {"skip": "not a home"}  # shops and offices state no bedrooms
+            continue
         lat, lon = coords.get(a["href"], (None, None))
         img = c.select_one(".js-listing-image")
         info = "\n".join(p.get_text(" ", strip=True) for p in c.select("p"))
@@ -148,12 +152,8 @@ def appfolio(session, cfg, seen, name, account):
                      images=[img["data-original"]] if img is not None and img.get("data-original") else [])
         if not _wanted(item, cfg) or not locate(session, item, cfg):
             continue
-        time.sleep(PAUSE)
-        d = BeautifulSoup(_get(session, item["url"]), "html.parser")
-        desc = _text(d.select_one(".listing-detail__description"))
-        item["body"] = (desc or "") + "\n" + info
-        item["facts"] = {"cats": _cat_policy(_text(d.select_one("main")) or info)}
-        item["facts"] = {k: v for k, v in item["facts"].items() if v}
+        item["body"] = info
+        item["facts"] = {k: v for k, v in {"cats": _cat_policy(info)}.items() if v}
         out.append(item)
     return len(cards), out
 
@@ -215,7 +215,7 @@ def jwavro(session, cfg, seen, name, _account=None):
         field = lambda k: (re.search(rf"\n{k}\n([^\n]+)", text) or [None, ""])[1]
         lau, pets = field("Laundry").lower(), field("Pets").lower()
         item["facts"] = {
-            "laundry": "yes" if "unit" in lau else "no" if re.search(r"building|none|shared|coin", lau) else None,
+            "laundry": "yes" if "unit" in lau else "onsite" if re.search(r"building|shared|coin|site", lau) else "no" if "none" in lau else None,
             "cats": "no" if re.search(r"not allowed|^no\b|^none", pets) else "yes" if re.search(r"cat|allowed|ok|yes", pets) else None,
         }
         item["facts"] = {k: v for k, v in item["facts"].items() if v}
@@ -261,7 +261,7 @@ def rentalsinsf(session, cfg, seen, name, _account=None):
         m = re.search(r"(one|two|three|four)\w* bath", item["body"], re.I)
         item["baths"] = float(WORDS[m.group(1).lower()]) if m else _beds_baths(item["body"])[1]
         item["facts"] = {"cats": _cat_policy(item["body"]),
-                         "laundry": "yes" if "laundry-in-unit" in classes else "no" if "laundry-in-building" in classes else None}
+                         "laundry": "yes" if "laundry-in-unit" in classes else "onsite" if "laundry-in-building" in classes else None}
         item["facts"] = {k: v for k, v in item["facts"].items() if v}
         out.append(item)
     return len(cards), out
@@ -303,8 +303,8 @@ def rentalsinc(session, cfg, seen, name, _account=None):
 
 # ---------- RentSFNow ----------
 
-RSN_DAYS = 75   # look at units whose page changed this recently
-RSN_CAP = 50    # pages opened per run; a backlog carries over to the next run
+RSN_DAYS = 150  # look at units whose page changed this recently
+RSN_CAP = 80    # pages opened per run; a backlog carries over to the next run
 
 
 def rentsfnow(session, cfg, seen, name, _account=None):
@@ -341,9 +341,11 @@ def rentsfnow(session, cfg, seen, name, _account=None):
         beds, baths = _beds_baths(head)
         item = _item(name, uid, url, title=title, price=_price(text), beds=beds, baths=baths,
                      address=f"{title}, San Francisco, CA", images=[img["content"]] if img else [])
-        if ("No Longer Available" in text or not _in_sf(city) or not _wanted(item, cfg)
-                or not locate(session, item, cfg, area)):
-            seen[marker] = {"skip": "rented or doesn't fit"}
+        if "No Longer Available" in text:
+            seen[marker] = {"skip": "rented"}  # kept when the settings change
+            continue
+        if not _in_sf(city) or not _wanted(item, cfg) or not locate(session, item, cfg, area):
+            seen[marker] = {"skip": "doesn't fit"}
             continue
         i = text.find("\nAmenities\n")
         item["body"] = desc + (text[i:] if i >= 0 else "")
@@ -352,8 +354,108 @@ def rentsfnow(session, cfg, seen, name, _account=None):
     return len(units), out
 
 
-KINDS = {"appfolio": appfolio, "buildium": buildium, "jwavro": jwavro,
+# ---------- Brown & Patki ----------
+
+BP_CARD = re.compile(r"RENT\s+(\d[^$]*?)\s+Rent \(\$/mo\.\):\s*([\d,]+)\s+Bed\s+(\d+)\s+Bath\s+([\d.]+)")
+
+
+def brownpatki(session, cfg, seen, name, _account=None):
+    base = "https://www.brownpatki.com"
+    soup = BeautifulSoup(_get(session, f"{base}/available-rentals"), "html.parser")
+    slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    links = {a["href"].rstrip("/").rsplit("/", 1)[-1]: a["href"] for a in soup.select('a[href*="/properties/"]')}
+    for junk in soup(["script", "style"]):
+        junk.decompose()
+    cards = BP_CARD.findall(re.sub(r"\s+", " ", soup.get_text(" ")))
+    out = []
+    for place, rent, beds, baths in cards:
+        key = next((k for k in links if slug(place).startswith(k)), None)
+        if not key or not _in_sf(place) or f"bp:{key}" in seen:
+            continue
+        item = _item(name, f"bp:{key}", links[key], title=re.sub(r",? San Francisco.*", "", place), address=place,
+                     price=int(rent.replace(",", "")), beds=int(beds), baths=float(baths))
+        if not _wanted(item, cfg) or not locate(session, item, cfg):
+            continue
+        time.sleep(PAUSE)
+        d = BeautifulSoup(_get(session, item["url"]), "html.parser")
+        img = d.select_one('meta[property="og:image"]')
+        item["images"] = [img["content"]] if img else []
+        for junk in d(["script", "style", "nav", "footer", "header"]):
+            junk.decompose()
+        text = d.get_text("\n", strip=True)
+        item["body"] = text[max(text.find("Property Description"), 0):]
+        item["facts"] = {k: v for k, v in {"cats": _cat_policy(text)}.items() if v}
+        out.append(item)
+    return len(cards), out
+
+
+# ---------- MLSListings (rentals listed by brokers) ----------
+
+def mlslistings(session, cfg, seen, name, _account=None):
+    """Newest first; stops at the first page with nothing new. Only facts and a link
+    are kept, not the brokers' photos or descriptions, as the dashboard is public."""
+    base = "https://www.mlslistings.com"
+    url, total, out = f"{base}/search/result/city/San%20Francisco/rent", 0, []
+    for page in range(2, 10):
+        soup = BeautifulSoup(_get(session, url), "html.parser")
+        fresh = 0
+        for c in soup.select(".listing-card"):
+            a = c.select_one(".listing-address a[href]")
+            if not a:
+                continue
+            total += 1
+            uid = "mls:" + (c.get("data-target") or a["href"])
+            if uid in seen:
+                continue
+            fresh += 1
+            text = _text(c)
+            if "for Rent" not in text or "Active" not in _text(c.select_one(".status-marker")):
+                seen[uid] = {"skip": "not a home, or already taken"}
+                continue
+            def fact(label):
+                m = re.search(r"([\d,.]+(?:/\d)?)\s+" + label + r"\b", text)
+                return m.group(1).replace(",", "") if m else None
+            full, _, half = (fact("Ba") or "").partition("/")
+            size = int(float(fact("Sq Ft") or 0))
+            beds = int(fact("Bd")) if fact("Bd") else None
+            address = re.sub(r"\s+", " ", _text(a))
+            item = _item(name, uid, base + a["href"], title=address.split(", San Francisco")[0], address=address,
+                         price=_price(_text(c.select_one(".listing-price"))), beds=beds,
+                         baths=float(full) + 0.5 * int(half or 0) if full else None,
+                         # Some brokers enter the whole building's size.
+                         attrs=[f"{size} sqft"] if 300 <= size <= 1200 + 600 * (beds or 1) else [], facts_only=True)
+            if not _wanted(item, cfg):
+                seen[uid] = {"skip": "doesn't fit"}
+                continue
+            time.sleep(PAUSE)
+            md = _get(session, item["url"] + "?view=md")
+            geo = re.search(r"^lat: (37\.\d+)\s+lng: (-122\.\d+)", md, re.M)
+            if geo:
+                item["lat"], item["lon"] = float(geo.group(1)), float(geo.group(2))
+            if not locate(session, item, cfg):
+                seen[uid] = {"skip": "outside neighborhoods"}
+                continue
+            d = BeautifulSoup(md.split("</head>")[-1], "html.parser")
+            for junk in d(["pre", "script", "style"]):
+                junk.decompose()
+            item["body"] = d.get_text("\n", strip=True)
+            cats = _cat_policy(item["body"])
+            if cats:
+                item["facts"]["cats"] = cats
+            out.append(item)
+        more = soup.select_one(f'a[href*="/{page}?view=list"]')
+        if not fresh or not more:
+            break
+        url = urljoin(base, more["href"])
+        time.sleep(PAUSE)
+    return total, out
+
+
+KINDS = {"mlslistings": mlslistings, "brownpatki": brownpatki, "appfolio": appfolio, "buildium": buildium, "jwavro": jwavro,
          "rentalsinsf": rentalsinsf, "rentalsinc": rentalsinc, "rentsfnow": rentsfnow}
+
+
+READ_OK = set()  # managers whose site was read without trouble this run
 
 
 def collect(cfg, seen, log=print):
@@ -365,6 +467,8 @@ def collect(cfg, seen, log=print):
             total, items = KINDS[m["type"]](session, cfg, seen, m["name"], m.get("account"))
         except Exception as e:
             return [f"WARNING: {m['name']} failed: {str(e)[:200]}"], []
+        if total or m.get("may_be_empty"):
+            READ_OK.add(m["name"])
         notes = [f"{m['name']}: {total} listed, {len(items)} new in your area"]
         if not total and not m.get("may_be_empty"):
             notes.append(f"WARNING: {m['name']}: no listings found; the site's layout may have changed")

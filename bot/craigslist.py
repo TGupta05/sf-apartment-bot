@@ -7,6 +7,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from . import neighborhoods as nh
+from .managers import geocode
 
 UA = "sf-apartment-finder/1.0 (personal, low-volume)"
 SEARCH = "https://sfbay.craigslist.org/search/sfc/apa"
@@ -30,15 +31,34 @@ def _price(text):
     return int(m.group(1).replace(",", "")) if m else None
 
 
+FULL = 250   # one results page stops at about 300 ads
+
+
 def search(session, cfg):
+    """Every matching ad: a price range with too many results is split in two."""
     s = cfg["search"]
+    found, todo = {}, [(s.get("min_price", 0), s["max_price"])]
+    while todo:
+        lo, hi = todo.pop()
+        page = search_range(session, s, lo, hi)
+        if len(page) >= FULL and hi - lo > 50:
+            mid = (lo + hi) // 2
+            todo += [(lo, mid), (mid + 1, hi)]
+        else:
+            found.update((i["id"], i) for i in page)
+        time.sleep(PAUSE)
+    return list(found.values())
+
+
+def search_range(session, s, lo, hi):
     params = {
         "min_bedrooms": s["min_bedrooms"],
-        "min_bathrooms": int(s["min_bathrooms"]),  # half baths are checked later
-        "min_price": s.get("min_price", 0),
-        "max_price": s["max_price"],
+        "min_price": lo,
+        "max_price": hi,
         "sort": "date",
     }
+    if s["min_bathrooms"] >= 2:  # otherwise ads that don't state baths would be lost
+        params["min_bathrooms"] = int(s["min_bathrooms"])
     html = _get(session, SEARCH, params=params)
     soup = BeautifulSoup(html, "html.parser")
     out = []
@@ -67,6 +87,8 @@ def worth_opening(item, wanted):
         item["neighborhood"] = hit
         return True
     # Vague area text: open it and use the map pin.
+    if any(a in item["area_text"].lower() for a in nh.ADJACENT):
+        return True
     return not nh.is_known_other(item["area_text"])
 
 
@@ -132,6 +154,14 @@ def fetch_details(session, item, wanted):
         "posted": posted,
         "price": _price(soup.select_one(".price").get_text() if soup.select_one(".price") else "") or item.get("price"),
     })
+    if lat is not None and lat == round(lat, 3) and lon == round(lon, 3):
+        # A rounded pin is only approximate: go by the street address when there is one.
+        street = re.sub(r"\s+near\b.*", "", item["address"], flags=re.I)
+        spot = geocode(session, f"{street}, San Francisco, CA") if re.match(r"\d+\s+\w", street) else (None, None)
+        if spot[0] is not None:
+            lat, lon = item["lat"], item["lon"] = spot
+        elif nh.is_known_other(item["title"]) and not nh.from_text(item["title"], wanted):
+            lat = lon = None
     if not item.get("neighborhood"):
         item["neighborhood"] = (
             nh.from_text(item["address"], wanted)
@@ -147,6 +177,8 @@ def collect(cfg, already_seen, log=print):
     session.headers["User-Agent"] = UA
     results = search(session, cfg)
     log(f"craigslist: {len(results)} results in search")
+    if not results:
+        raise RuntimeError("the search came back empty; its layout may have changed")
     out = []
     for item in results:
         if item["id"] in already_seen:

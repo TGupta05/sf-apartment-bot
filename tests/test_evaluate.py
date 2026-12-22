@@ -41,7 +41,8 @@ def test_unknown_laundry_needs_confirm():
 def test_exclusions():
     assert run(title="Fully furnished 2BR", body="w/d in unit, cats ok " * 10)["exclude_reason"] == "furnished"
     assert run(title="2BR sublet Jan-Mar", body="w/d in unit, cats ok " * 10)["exclude_reason"].startswith("sublet")
-    assert run(title="2BR", body="laundry in building. no pets. " * 10)["status"] == "excluded"
+    assert run(title="2BR", body="No laundry. Cats ok. " * 10)["exclude_reason"] == "no laundry"
+    assert run(title="Studio", body="w/d in unit, cats ok " * 10, beds=0)["exclude_reason"] == "too few bedrooms"
     assert run(title="2BR", price=10200, body="x " * 50)["exclude_reason"] == "over $10,000"
 
 
@@ -64,8 +65,9 @@ def test_site_facts_and_trust():
     l = run(title="2BR", body="Nestled oasis, stunning vibrant retreat, seamless haven awaits. Washer / Dryer: in Unit. " * 2,
             trusted=True, image_count=None, facts={"cats": "yes"})
     assert l["status"] == "top" and l["laundry"] == "yes"
-    assert run(title="2BR", body="Amenities: Onsite Coin Operated Laundry. ", trusted=True, facts={"cats": "yes"})["exclude_reason"] == "no in-unit laundry"
-    assert run(title="2BR", body="W/D in unit. Cats not allowed, Dogs allowed. " * 5)["exclude_reason"] == "no cats"
+    assert run(title="2BR", body="Amenities: Onsite Coin Operated Laundry. ", trusted=True, facts={"cats": "yes"})["laundry"] == "onsite"
+    l = run(title="2BR", body="W/D in unit. Cats not allowed, Dogs allowed. " * 5)
+    assert l["cats"] == "no" and l["status"] == "match"  # kept and labeled, never an alert
 
 
 def test_same_unit_across_sites():
@@ -118,7 +120,8 @@ def test_price_and_bath_limits():
     ok = "In-unit W/D. Cats OK. " * 10
     assert run(title="2BR", body=ok, price=4495)["exclude_reason"] == "under $4,500"
     assert run(title="2BR", body=ok, price=4500)["status"] == "top"
-    assert run(title="2BR", body=ok, baths=1)["exclude_reason"] == "too few bathrooms"
+    assert run(title="2BR", body=ok, baths=1)["status"] == "top"
+    assert run(title="2BR", body=ok, baths=0.5)["exclude_reason"] == "too few bathrooms"
     assert run(title="2BR", body=ok, baths=1.5)["status"] == "top"
     assert run(title="2BR", body=ok, baths=None)["status"] == "confirm"
 
@@ -156,14 +159,15 @@ def test_blocked_areas():
     assert why(neighborhood="mission", lat=37.7785, lon=-122.4056) == "in soma"            # 6th & Howard
     assert why(neighborhood="nopa", lat=37.7795, lon=-122.4185) == "in civic center"       # City Hall
     assert why(neighborhood="japantown", lat=37.7840, lon=-122.4140) == "in tenderloin"    # Eddy & Leavenworth
-    assert why(neighborhood="japantown", lat=37.7815, lon=-122.4290) == "in western addition"
+    l = run(title="2BR", body=ok, neighborhood="japantown", lat=37.7815, lon=-122.4290)
+    assert l["neighborhood"] == "western addition" and l["status"] != "excluded"  # shown, under its real name
     for name, lat, lon in (("nopa", 37.7765, -122.4380), ("japantown", 37.7852, -122.4300), ("lower haight", 37.7722, -122.4310),
                            ("mission", 37.7650, -122.4190), ("potrero hill", 37.7620, -122.3980), ("duboce triangle", 37.7665, -122.4320)):
         assert why(neighborhood=name, lat=lat, lon=lon, area_text="western addition") is None, name
     # Without a map position, the poster's own words decide.
     assert why(lat=None, lon=None, area_text="SOMA / south beach") == "in soma"
     assert why(lat=None, lon=None, title="Tenderloin 2BR loft") == "in tenderloin"
-    assert why(lat=None, lon=None, area_text="western addition") == "in western addition"
+    assert run(title="2BR", body=ok, neighborhood="western addition", lat=37.7764, lon=-122.4346)["neighborhood"] == "nopa"
     assert why(title="Mission flat, 10 min to SoMa", body=ok + "Close to Civic Center BART.") is None
 
 
@@ -195,8 +199,110 @@ def test_old_listings_age_out(monkeypatch):
     monkeypatch.setattr(live, "_check_site", lambda items: {})
     out = live.find_gone([
         {"id": "old-email", "source": "Zumper", "url": "https://z/1", "from_email": True, "first_seen": ago(days=15)},
-        {"id": "new-email", "source": "Zumper", "url": "https://z/2", "from_email": True, "first_seen": ago(days=2)},
+        {"id": "new-email", "source": "Zumper", "url": "https://z/2", "from_email": True, "first_seen": ago(days=20), "last_seen": ago(days=2)},
         {"id": "unlisted", "source": "J.Wavro", "url": "https://j/1", "first_seen": ago(days=3), "last_seen": ago(hours=30)},
         {"id": "listed", "source": "J.Wavro", "url": "https://j/2", "first_seen": ago(days=3), "last_seen": ago(hours=10)},
-    ], now)
-    assert set(out) == {"old-email", "unlisted"}
+        {"id": "pulled", "source": "Craigslist", "url": "https://c/1", "first_seen": ago(days=3), "last_seen": ago(hours=5)},
+        {"id": "in-search", "source": "Craigslist", "url": "https://c/2", "first_seen": ago(days=3), "last_seen": ago(hours=1)},
+    ], now, ago(hours=1))
+    assert set(out) == {"old-email", "unlisted", "pulled"}
+    # When the search itself has been failing, a stale date proves nothing.
+    old = {"id": "x", "source": "Craigslist", "url": "https://c/1", "first_seen": ago(days=3), "last_seen": ago(hours=9)}
+    assert live.find_gone([old], now, ago(hours=9)) == {}
+
+
+def test_laundry_kinds():
+    from bot.evaluate import laundry
+    for text, want in (("In-unit washer/dryer", "yes"), ("Laundry on-site", "onsite"), ("Shared laundry room", "onsite"), ("Coin-op laundry", "onsite"),
+                       ("Washer and dryer in the building", "onsite"), ("No in-unit laundry, but laundry in building", "onsite"),
+                       ("No laundry on site", "no"), ("W/D hookups", "no"), ("Hardwood floors", "unknown")):
+        assert laundry({"title": "", "body": text}) == want, text
+    assert laundry({"attrs": ["laundry in bldg"]}) == "onsite" and laundry({"attrs": ["no laundry on site"]}) == "no"
+    l = run(title="2BR", body="Laundry on-site. Cats OK. " * 10)
+    assert l["status"] == "match" and l["laundry"] == "onsite"
+
+
+def test_square_feet():
+    from bot.evaluate import square_feet
+    for text, want in (("1455ft 2", 1455), ("1,250sf Top-Floor", 1250), ("approx 2,200 square feet, two levels", 2200), ("Square Feet: 1,292", 1292),
+                       ("2,500 sq ft lot with an 850 sq ft flat", 850), ("rent $2,500", None), ("94110 sf", None), ("San Francisco (SF)", None)):
+        assert square_feet(text) == want, text
+
+
+def test_zillow_cards():
+    from bot.email_alerts import make_listing, place_listing
+    l = make_listing("● For rent New $6,495/mo 3 bd | 2 ba | -- sqft | Pets 2037 Castro St #22B, San Francisco, CA", "https://x/1", "Zillow")
+    assert (l["title"], l["address"]) == ("2037 Castro St #22B", "2037 Castro St #22B, San Francisco, CA")
+    place_listing(l, CFG["neighborhoods"], lambda a: (37.7480, -122.4330))
+    assert l["neighborhood"] == "noe valley"
+    assert make_listing("$5,000/mo 2 bd | 1 ba | 900 sqft 88 Noe St APT 4, San Francisco, CA", "https://x/2", "Zillow")["title"] == "88 Noe St APT 4"
+
+
+def test_busy_craigslist_searches_are_split(monkeypatch):
+    from bot import craigslist
+    monkeypatch.setattr(craigslist, "PAUSE", 0)
+    ads = list(range(4500, 10001, 10))
+    monkeypatch.setattr(craigslist, "search_range", lambda s, c, lo, hi: [{"id": p} for p in ads if lo <= p <= hi][:300])
+    assert {i["id"] for i in craigslist.search(None, CFG)} == set(ads)
+
+
+def test_no_hole_between_castro_and_mission():
+    from bot import neighborhoods as nh
+    assert all(nh.from_coords(37.7600, -122.4430 + i * 0.0005, CFG["neighborhoods"]) for i in range(75))
+
+
+def test_saved_email_listing_is_read_again():
+    from bot.email_alerts import make_listing, reread
+    text = "\u25cf For rent New $6,495/mo 3 bd | 2 ba | -- sqft | Pets 2037 Castro St #22B, San Francisco, CA"
+    old = {"id": "zillow:old", "title": "-- sqft | Pets 2037 Castro St #22B", "address": "", "neighborhood": "castro", "price": 6495,
+           "body": text, "url": "https://x/1", "source": "Zillow", "from_email": True, "first_seen": "2026-12-19T20:06-08:00"}
+    new = reread(old, CFG["neighborhoods"], lambda a: (37.7480, -122.4330))
+    assert new["id"] == make_listing(text, "https://x/other", "Zillow")["id"]  # so the next email matches it
+    assert (new["title"], new["neighborhood"], new["first_seen"]) == ("2037 Castro St #22B", "noe valley", old["first_seen"])
+
+
+def test_japantown_and_nopa_stop_at_western_addition():
+    from bot import neighborhoods as nh
+    where = lambda lat, lon: nh.from_coords(lat, lon, CFG["neighborhoods"])
+    assert where(37.7855, -122.4300) == "japantown" and where(37.7764, -122.4346) == "nopa" and where(37.7776, -122.4414) == "nopa"
+    for lat, lon in ((37.78317, -122.432681), (37.785616, -122.424743), (37.78348, -122.421355), (37.779364, -122.433529)):
+        assert where(lat, lon) in ("western addition", None)  # 1475 Fillmore, 1333 Gough, 851 Van Ness, 1395 Golden Gate
+
+
+def test_hayes_valley_and_its_blocked_neighbors():
+    from bot import neighborhoods as nh
+    unwanted = CFG["exclude_neighborhoods"]
+    area = lambda lat, lon, label="hayes valley": nh.blocked({"lat": lat, "lon": lon, "area_text": label}, CFG["neighborhoods"], unwanted)
+    for lat, lon in ((37.7767, -122.4243), (37.7765, -122.4229), (37.7745, -122.4262)):  # Hayes & Octavia, Hayes & Gough, Page & Laguna
+        assert area(lat, lon) is None and nh.from_coords(lat, lon, CFG["neighborhoods"]) in ("hayes valley", "lower haight")
+    # Labeled Hayes Valley, but really somewhere else.
+    assert area(37.7793, -122.4193) == "civic center"   # City Hall
+    assert nh.from_coords(37.7815, -122.4290, CFG["neighborhoods"]) == "western addition"   # Turk & Webster
+    assert area(37.7730, -122.4170) == "soma"
+
+
+def test_broker_listing_is_dropped_once_pending():
+    from bot.live import page_gone
+    page = "<title>429 Arkansas St, San Francisco, CA - 3 Beds | 2 Baths (%s) - SF1 | RESFAR</title>"
+    assert not page_gone(200, "MLSListings", page % "Active")
+    assert page_gone(200, "MLSListings", page % "PendingDoNotShow") and page_gone(200, "MLSListings", page % "Closed")
+
+
+def test_managers_that_only_allow_their_listings_page(monkeypatch):
+    from datetime import datetime, timedelta
+    from bot import live, managers
+    card = """<div class="js-listing-item"><a href="/listings/detail/%s"></a><span class="js-listing-address">1 Noe St, San Francisco, CA</span>
+      <h2 class="js-listing-title">Flat</h2><div class="js-listing-blurb-rent">$6,000</div><span class="js-listing-blurb-bed-bath">%s</span>
+      <p>Square Feet: 900</p><p>Laundry in unit. Pet Policy: Cats allowed</p></div>"""
+    opened = []
+    monkeypatch.setattr(managers, "_get", lambda s, url, **kw: opened.append(url) or card % ("a", "2 bd / 1 ba") + card % ("shop", ""))
+    monkeypatch.setattr(managers, "geocode", lambda s, a: (37.7665, -122.4320))
+    total, items = managers.appfolio(None, CFG, {}, "X", "x")
+    assert opened == ["https://x.appfolio.com/listings"] and total == 2 and len(items) == 1
+    l = evaluate(items[0], CFG, {})
+    assert (l["status"], l["sqft"], l["cats"], l["neighborhood"]) == ("top", 900, "yes", "duboce triangle")
+
+    now = datetime.fromisoformat("2026-12-21T12:00-08:00")
+    old = {"id": "a", "source": "X", "url": "https://x.appfolio.com/listings/detail/a", "first_seen": "2026-12-20T12:00-08:00", "last_seen": "2026-12-21T09:00-08:00"}
+    assert live.find_gone([old], now, None, {"X": "2026-12-21T11:00-08:00"}) == {"a": "no longer on the manager's site"}
+    assert live.find_gone([old], now, None, {"X": "2026-12-21T09:00-08:00"}) == {}  # their site has been failing since

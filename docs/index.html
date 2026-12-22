@@ -51,6 +51,11 @@
   .actions button { flex: 1; font: inherit; font-size: 13px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 6px; cursor: pointer; }
   .actions button:hover { background: var(--chip); }
   .actions button.on { background: var(--good-bg); color: var(--good); border-color: transparent; }
+  #hoods { position: relative; font-size: 14px; }
+  #hoods summary { cursor: pointer; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+  #hoods .menu { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: 220px; max-height: 60vh; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  #hoodList label { display: block; padding: 5px 0; color: var(--ink); }
+  #hoodList label:first-child { margin-top: 6px; }
   details { font-size: 13px; color: var(--muted); }
   details p { white-space: pre-line; margin: 6px 0 0; color: var(--ink); max-height: 220px; overflow: auto; }
   .empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 60px 0; }
@@ -61,11 +66,18 @@
   <h1>SF apartment finder</h1>
   <div class="sub" id="sub">Loading…</div>
   <nav id="tabs"></nav>
-  <div class="filters">
-    <label>Neighborhood <select id="hood"><option value="">All</option></select></label>
-    <label>Max $ <input id="max" type="number" step="250" placeholder="Any"></label>
+  <div class="filters" id="filters">
+    <details id="hoods"><summary>Neighborhoods: <span id="hoodCount">All</span></summary><div class="menu"><div><button id="hoodAll" type="button">All</button> <button id="hoodNone" type="button">None</button></div><div id="hoodList"></div></div></details>
+    <label>Beds <select id="beds"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option value="4+">4+</option></select></label>
+    <label>Baths <select id="baths"><option value="">Any</option><option>1</option><option>1.5</option><option value="2+">2+</option></select></label>
+    <label>Laundry <select id="laundry"><option value="">In-unit or on-site</option><option value="yes">In-unit only</option></select></label>
+    <label>Max $ <input id="max" type="number" step="250" min="0" placeholder="Any"></label>
+    <label>Min sq ft <input id="sqft" type="number" step="50" min="0" placeholder="Any"></label>
+    <label><input id="nosize" type="checkbox" checked> Keep ads with no size listed</label>
+    <label>Site <select id="site"><option value="">All</option></select></label>
+    <label><input id="cats" type="checkbox" checked> Hide "no cats"</label>
     <label><input id="parking" type="checkbox"> Has parking</label>
-    <label>Sort <select id="sort"><option value="rank">Best match</option><option value="new">Newest</option><option value="price">Price</option></select></label>
+    <label>Sort <select id="sort"><option value="new">Newest</option><option value="rank">Best match</option><option value="price">Price</option></select></label>
   </div>
 </header>
 <main id="list"></main>
@@ -81,7 +93,7 @@ const store = {
   get: k => JSON.parse(localStorage.getItem("apt:" + k) || "{}"),
   set: (k, v) => localStorage.setItem("apt:" + k, JSON.stringify(v)),
 };
-let data = { listings: [] }, tab = "best";
+let data = { listings: [] }, tab = "best", hoodsOff = store.get("hoodsOff");  // unticked neighborhoods, remembered in this browser
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -99,8 +111,9 @@ function ago(iso) {
 
 function chips(l) {
   const c = [];
-  c.push(l.laundry === "yes" ? ["In-unit W/D", "good"] : ["W/D? confirm", "warn"]);
-  c.push(l.cats === "yes" ? ["Cats OK", "good"] : ["Cats? confirm", "warn"]);
+  c.push(l.laundry === "yes" ? ["In-unit W/D", "good"] : l.laundry === "onsite" ? ["On-site laundry", ""] : ["Laundry? confirm", "warn"]);
+  c.push(l.cats === "yes" ? ["Cats OK", "good"] : l.cats === "no" ? ["No cats", "bad"] : ["Cats? confirm", "warn"]);
+  c.push([l.sqft ? `${l.sqft.toLocaleString()} sq ft` : "Sq ft not listed", ""]);
   if (l.location_unknown) c.push(["Location? confirm", "warn"]);
   if (l.baths == null) c.push(["Baths? confirm", "warn"]);
   if (l.parking === "yes") c.push(["Parking", "good"]);
@@ -134,26 +147,40 @@ function card(l) {
         el("button", { onclick: toggleHidden }, hidden[l.id] ? "Unhide" : "Hide"))));
 }
 
+const val = id => document.getElementById(id).value;
+const checked = id => document.getElementById(id).checked;
+
+function passes(l) {
+  const beds = val("beds"), baths = val("baths"), sqft = +val("sqft");
+  return !hoodsOff[l.neighborhood]
+    && (!beds || (beds === "4+" ? l.beds >= 4 : l.beds === +beds))
+    && (!baths || (baths === "2+" ? l.baths >= 2 : l.baths === +baths))
+    && (!val("laundry") || l.laundry === "yes")
+    && (l.price || 0) <= (+val("max") || Infinity)
+    && (!sqft || (l.sqft ? l.sqft >= sqft : checked("nosize")))
+    && (!val("site") || l.source === val("site"))
+    && !(checked("cats") && l.cats === "no")
+    && (!checked("parking") || l.parking === "yes");
+}
+
+const SORTS = {
+  price: (a, b) => a.price - b.price,
+  new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || b.rank - a.rank,
+  rank: (a, b) => b.rank - a.rank,
+};
+
 function render() {
   const hidden = store.get("hidden");
-  const hood = document.getElementById("hood").value;
-  const max = +document.getElementById("max").value || Infinity;
-  const parking = document.getElementById("parking").checked;
-  const sort = document.getElementById("sort").value;
-  const inTab = (t, l) => {
-    if (t === "hidden") return hidden[l.id];
-    if (hidden[l.id]) return false;
-    return TABS.find(x => x[0] === t)[2](l);
-  };
+  const inTab = (t, l) => t === "hidden" ? hidden[l.id] : !hidden[l.id] && TABS.find(x => x[0] === t)[2](l);
+  const shown = data.listings.filter(passes);
   const nav = document.getElementById("tabs"); nav.replaceChildren();
   for (const [k, label] of TABS) {
-    const n = data.listings.filter(l => inTab(k, l)).length;
+    const n = shown.filter(l => inTab(k, l)).length;
     nav.append(el("button", { "aria-pressed": String(k === tab), onclick: () => { tab = k; render(); } }, label, el("span", { class: "n" }, n)));
   }
-  let rows = data.listings.filter(l => inTab(tab, l) && (!hood || l.neighborhood === hood) && (l.price || 0) <= max && (!parking || l.parking === "yes"));
-  rows.sort(sort === "price" ? (a, b) => a.price - b.price : sort === "new" ? (a, b) => (b.first_seen > a.first_seen ? 1 : -1) : (a, b) => b.rank - a.rank);
+  const rows = shown.filter(l => inTab(tab, l)).sort(SORTS[val("sort")]);
   const list = document.getElementById("list");
-  list.replaceChildren(...(rows.length ? rows.map(card) : [el("div", { class: "empty" }, "Nothing here yet.")]));
+  list.replaceChildren(...(rows.length ? rows.map(card) : [el("div", { class: "empty" }, "Nothing matches these filters.")]));
 }
 
 function showHeader() {
@@ -162,14 +189,34 @@ function showHeader() {
     `${c.min_bedrooms || 2}+ bd · ${c.min_bathrooms || 1}+ ba · $${(c.min_price || 0).toLocaleString()} to $${(c.max_price || 10000).toLocaleString()} · alerts at $${(c.ideal_price || 7000).toLocaleString()} or less · updated ${data.updated ? ago(data.updated) : "never"}`;
 }
 
+const hoodBoxes = () => [...document.querySelectorAll("#hoodList input")];
+
+function pickHoods() {
+  const boxes = hoodBoxes(), on = boxes.filter(b => b.checked);
+  hoodsOff = Object.fromEntries(boxes.filter(b => !b.checked).map(b => [b.value, 1]));
+  store.set("hoodsOff", hoodsOff);
+  document.getElementById("hoodCount").textContent =
+    on.length === boxes.length ? "All" : on.length === 1 ? titleCase(on[0].value) : `${on.length} of ${boxes.length}`;
+}
+
 async function load() {
   try {
     const d = await (await fetch("listings.json", { cache: "no-store" })).json();
     const first = !data.updated, changed = d.updated !== data.updated;
     data = d;
     if (first) {
-      const hoodSel = document.getElementById("hood");
-      for (const h of (d.config || {}).neighborhoods || []) hoodSel.append(el("option", { value: h }, titleCase(h)));
+      for (const h of (d.config || {}).neighborhoods || []) {
+        const box = el("input", { type: "checkbox", value: h });
+        box.checked = !hoodsOff[h];
+        document.getElementById("hoodList").append(el("label", {}, box, " " + titleCase(h)));
+      }
+      pickHoods();
+    }
+    if (changed) {
+      const site = document.getElementById("site"), old = site.value;
+      const names = [...new Set(d.listings.map(l => l.source))].sort();
+      site.replaceChildren(el("option", { value: "" }, "All"), ...names.map(n => el("option", { value: n }, n)));
+      site.value = names.includes(old) ? old : "";
     }
     if (changed) render();
     showHeader();
@@ -179,7 +226,10 @@ async function load() {
   }
 }
 
-for (const id of ["hood", "max", "parking", "sort"]) document.getElementById(id).oninput = render;
+document.getElementById("filters").oninput = e => { if (e.target.closest("#hoodList")) pickHoods(); render(); };
+for (const [id, on] of [["hoodAll", true], ["hoodNone", false]])
+  document.getElementById(id).onclick = () => { for (const b of hoodBoxes()) b.checked = on; pickHoods(); render(); };
+document.addEventListener("click", e => { if (!e.target.closest("#hoods")) document.getElementById("hoods").open = false; });
 load();
 setInterval(() => { if (!document.hidden) load(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
