@@ -1,7 +1,7 @@
 """Read a listing's features, apply the requirements, rank it, and score scam risk.
 
 Every listing ends up with a status:
-  top         meets every requirement, priced at or under ideal_price -> instant alert
+  top         meets every requirement, priced at or under ideal_price
   match       meets every requirement
   confirm     wanted, but laundry, cats, baths or location isn't stated -> check before applying
   suspicious  scam / AI-generated signals -> dashboard "Suspicious" tab only
@@ -66,14 +66,41 @@ def cats(listing):
     return "unknown"
 
 
-def parking(listing):
-    attrs = " | ".join(listing.get("attrs", []))
-    text = listing.get("title", "") + "\n" + listing.get("body", "")
+NO_PARKING = (
+    r"\bno (garage |on[\s-]*site |off[\s-]*street |dedicated |assigned |reserved |deeded )?parking( (is )?(included|available|provided|spot|space))?"
+    r"|(garage |on[\s-]*site )?parking (is |are )?not (included|available|provided|offered)"
+    r"|(?<!off-)(?<!off )street parking( only)?|parking:?\s*\n?\s*(no|none|street)\b"
+)
+PARKING = (
+    r"(garage|deeded|assigned|private|secured|gated|covered|off[\s-]*street|on[\s-]*site|tandem|independent|reserved?) parking"
+    r"|parking (is )?(space|spot|included|available|garage)|1[\s-]*car garage|\bgarage\b|\bcarport\b"
+)
+
+
+def parking_in(attrs, text):
+    """"yes", "no" (none, or street only) or "unknown" when the ad doesn't say."""
     if _has(r"attached garage|detached garage|carport|off-street parking|valet parking", attrs):
         return "yes"
-    if _has(r"(garage|deeded|assigned|private|secured|off[\s-]*street|tandem|independent) parking|parking (space|spot|included|available)|1[\s-]*car garage|\bgarage\b", text) and not _has(r"no parking|parking not (included|available)", text):
+    # Take out the "no" phrases first, so "no garage parking available" isn't read as a yes.
+    rest = re.sub(NO_PARKING + r"|(motorcycle|bike|bicycle|scooter) parking|parking[^.\n]{0,20}nearby", " ", text, flags=re.I)
+    none = _has(r"no parking|street parking", attrs)
+    # A bare "Garage" among the amenities doesn't outweigh the ad's own "no parking" field.
+    if _has(PARKING.replace(r"|\bgarage\b", "") if none else PARKING, rest) or _has(r"\bparking\b", rest.split("\n")[0]):
         return "yes"
-    return "no"
+    if none or _has(NO_PARKING, text):
+        return "no"
+    return "unknown"
+
+
+def parking(listing):
+    return parking_in(" | ".join(listing.get("attrs", [])), listing.get("title", "") + "\n" + listing.get("body", ""))
+
+
+def restate_parking(listing):
+    """For listings saved when "not mentioned" was still recorded as "no"."""
+    said = parking(listing)
+    if said != "unknown" or listing.get("parking") != "yes":  # a yes may have come from a field that isn't saved
+        listing["parking"] = said
 
 
 SUBLET = (
@@ -81,7 +108,7 @@ SUBLET = (
     r"|short[\s-]*term (rental|stay|sublet|housing|only)"
     r"|(month[\s-]*to[\s-]*month|short[\s-]*term) only"
     r"|temporary (housing|rental)|corporate (housing|rental)"
-    r"|(?<!laundry )(?<!storage )(?<!bike )(?<!package )room (for rent|available)|private (bed)?room (to rent|in (a|an|my|our|the)? ?(\w+ )?(shared|house|home|apartment|flat|condo))|roommate (wanted|needed|replacement)|looking for (a )?roommate"
+    r"|(?<!laundry )(?<!storage )(?<!bike )(?<!package )\broom (for rent|available)|private (bed)?room (to rent|in (a|an|my|our|the)? ?(\w+ )?(shared|house|home|apartment|flat|condo))|roommate (wanted|needed|replacement)|looking for (a )?roommate"
     r"|\bshared (apartment|house|flat)\b|\b\d\s*[-\u2013]\s*\d+\s*mo(nth)?s?\b"
 )
 
@@ -108,7 +135,7 @@ def furnished(listing):
         return False
     if listing.get("from_email") and _has(r"\bfurnished\b", body):
         return True  # listed among the amenities
-    return _has(r"furnished", title) or _has(r"(fully|beautifully|completely|newly|tastefully) furnished|comes furnished|furnished (apartment|unit|flat|home|rental)", body)
+    return _has(r"furnished", title) or _has(r"(fully|beautifully|completely|newly|tastefully) furnished|comes furnished|furnished (apartment|unit|flat|home|rental)\b(?! available)", body)
 
 
 def features(listing):
@@ -309,13 +336,13 @@ def decide(listing, cfg):
     if listing.get("baths") is not None and listing["baths"] < s["min_bathrooms"]:
         return exclude("too few bathrooms")
     nh.settle(listing, cfg["neighborhoods"])
+    area = nh.blocked(listing, cfg["neighborhoods"], cfg.get("exclude_neighborhoods") or [])
+    if area:
+        return exclude(f"in {area}")
     if not listing.get("neighborhood") and not listing.get("location_unknown"):
         return exclude("outside neighborhoods")
     if listing.get("location_unknown"):
         return exclude("location not stated")  # can't rule out a blocked area
-    area = nh.blocked(listing, cfg["neighborhoods"], cfg.get("exclude_neighborhoods") or [])
-    if area:
-        return exclude(f"in {area}")
     if s.get("exclude_furnished") and f["furnished"]:
         return exclude("furnished")
     if s.get("exclude_sublets") and f["sublet"]:
@@ -341,7 +368,7 @@ def decide(listing, cfg):
 
 
 def rank(listing, cfg):
-    """Higher is better. Used to order the dashboard and the digest."""
+    """Higher is better. Breaks ties on the dashboard."""
     s = cfg["search"]
     lo, hi = s["sweet_spot"]
     p = listing["price"]
@@ -391,7 +418,13 @@ def same_unit(listing, known):
     key, unit = unit_key(listing)
     title = words(listing)
     for other in known:
-        if other.get("source") == listing.get("source") or other.get("price") != listing.get("price"):
+        if other.get("source") == listing.get("source"):
+            continue
+        if other.get("price") != listing.get("price"):
+            # A price cut often shows on one site first: same address, headline and nearly the same rent.
+            close = abs((other.get("price") or 0) - (listing.get("price") or 0)) <= 0.05 * (listing.get("price") or 0)
+            if close and key and unit_key(other)[0] == key and len(title) >= 25 and words(other)[:25] == title[:25]:
+                return other
             continue
         # Same headline, e.g. "Sunny flat with yard" / "Sunny flat with yard ~ J.Wavro"
         a, b = sorted((title, words(other)), key=len)

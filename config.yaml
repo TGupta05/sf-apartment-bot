@@ -6,12 +6,11 @@ search:
   min_bathrooms: 1
   min_price: 4500          # anything below is ignored
   max_price: 10000         # hard limit: anything above is ignored
-  ideal_price: 7000        # instant phone alerts only at or below this
-  alert_min_bedrooms: 2    # no phone alerts for places smaller than this
+  ideal_price: 7000        # ranked higher at or below this
   sweet_spot: [6000, 7000] # ranked highest; cheaper is fine too
 
   # A listing that doesn't say either way is still shown, ranked lower and
-  # tagged "confirm". Phone alerts are only for in-unit laundry and cats OK.
+  # tagged "confirm".
   require_laundry: true          # drop places that say they have none
   allow_onsite_laundry: true     # false = in-unit only
   require_cats_ok: false         # true = drop "no cats"; false = keep and label them
@@ -49,7 +48,6 @@ schedule:
   timezone: America/Los_Angeles
   first_hour: 7        # 7am
   last_hour: 21        # 9pm (the run that starts in the 9pm hour is the last)
-  digest_hour: 18      # daily email digest goes out with the first run at/after 6pm
 
 scam_filter:
   enabled: false       # true brings the scam checks back

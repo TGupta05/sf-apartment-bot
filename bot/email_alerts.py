@@ -57,7 +57,7 @@ def _clean_url(url):
 
 def _place(text):
     """Street address or building name on a listing card."""
-    t = re.sub(r"\s+", " ", text)
+    t = re.sub(r"\$\s?[\d,]+(/mo)?", "|", re.sub(r"\s+", " ", text))  # "$6,295 251 San Jose Avenue"
     addr = ADDRESS.search(re.sub(r"\d+\s*(sq\.? ?ft|sqft)", "|", t, flags=re.I))
     m = re.search(r"\d\s*(?:ba|baths?|bathrooms?)\b(?:\s*\|\s*[\d,]+\s*sq\.?\s*ft)?\s*(.+?)"
                   r"(?:,?\s*San Francisco\b(?!,? San Francisco)|\s*Total Monthly Price|\s*View Listing|$)", t, re.I)
@@ -88,7 +88,7 @@ def make_listing(text, href, site, image=None):
         "price": min(prices) if prices else None,
         "beds": int(beds.group(1)) if beds else None,
         "baths": float(baths.group(1)) if baths else None,
-        "address": f"{place}, San Francisco, CA" if re.match(r"\d+\w?\s+\w", place) else "",
+        "address": f"{place}, San Francisco, CA" if re.match(r"\d+(\w|-\d+)?\s+\w", place) else "",
         "lat": None, "lon": None, "neighborhood": None,
         "body": text,
         "attrs": [],
@@ -98,11 +98,16 @@ def make_listing(text, href, site, image=None):
     }
 
 
-def place_listing(item, wanted, geocode):
+def place_listing(item, wanted, geocode, find_building=None):
     """Set the neighborhood, or location_unknown when the email doesn't say."""
     item["location_unknown"] = False
     if item["address"]:  # first: 2037 Castro St is in Noe Valley, not the Castro
         item["lat"], item["lon"] = geocode(item["address"])
+        if item["lat"] is not None:
+            item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
+            return item
+    elif find_building and not PRICE.search(item["title"]):
+        item["lat"], item["lon"] = find_building(item["title"])
         if item["lat"] is not None:
             item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
             return item
@@ -113,9 +118,9 @@ def place_listing(item, wanted, geocode):
     return item
 
 
-def reread(old, wanted, geocode):
+def reread(old, wanted, geocode, find_building=None):
     """A saved listing read again from its email text, after a change to the parser."""
-    new = place_listing(make_listing(old["body"], old["url"], old["source"]), wanted, geocode)
+    new = place_listing(make_listing(old["body"], old["url"], old["source"]), wanted, geocode, find_building)
     return {**old, **{k: new[k] for k in ("id", "title", "price", "beds", "baths", "address", "lat", "lon", "neighborhood", "location_unknown")}}
 
 

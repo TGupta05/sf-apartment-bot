@@ -20,12 +20,18 @@ from . import neighborhoods as nh
 UA = "sf-apartment-finder/1.0 (personal, low-volume)"
 PAUSE = 1.0
 GEOCODER = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
+SF_ADDRESSES = "https://data.sf.gov/resource/3mea-di5p.json"
+PLACES = "https://nominatim.openstreetmap.org/search"
+STREET_KIND = r"\b(st|street|ave|avenue|blvd|boulevard|way|ter|terrace|pl|place|ct|court|dr|drive|rd|road|ln|lane|hwy|plz|plaza|aly|alley)\b\.?"
 
 
 def _get(session, url, **kw):
     r = session.get(url, timeout=30, **kw)
     r.raise_for_status()
     return r.text
+
+
+PRICES = {}  # listing id -> the rent on the manager's list right now, known listings included
 
 
 def _num(text):
@@ -90,15 +96,52 @@ def _wanted(item, cfg):
 
 
 def geocode(session, address):
-    """(lat, lon) from the US Census geocoder (free, no key), or (None, None)."""
+    """(lat, lon) of a street address or a corner ("Haight near Cole"), or (None, None).
+    Asks the US Census, then San Francisco's own address list. Free, no keys."""
+    street = re.sub(r"\s*(#|\bunit\b|\bapt\b)[^,]*", "", address, flags=re.I)
+    place, comma, rest = street.partition(",")
+    place = re.sub(r"^(\d+)\s*-\s*\d+\b", r"\1", place.strip())  # "9-11 Castro St"
+    parts = re.split(r"\s+(?:near|at|and)\s+|\s*[&@]\s*", place, maxsplit=1, flags=re.I)
+    numbered = re.match(r"\d+[A-Za-z]?\s+\w", parts[0])
+    if len(parts) == 2:
+        place = parts[0] if numbered else " & ".join(p if re.search(STREET_KIND, p, re.I) else p + " St" for p in parts)
     try:
-        street = re.sub(r"\s*(#|\bunit\b|\bapt\b)[^,]*", "", address, flags=re.I)
         r = session.get(GEOCODER, timeout=20, params={
-            "address": street, "benchmark": "Public_AR_Current", "format": "json"})
+            "address": place + comma + rest, "benchmark": "Public_AR_Current", "format": "json"})
         c = r.json()["result"]["addressMatches"][0]["coordinates"]
         return c["y"], c["x"]
     except Exception:
+        pass
+    m = re.match(r"(\d+)[A-Za-z]?\s+(.+)", place)
+    if not m or "san francisco" not in address.lower():
         return None, None
+    name = re.sub(r"\s+" + STREET_KIND + r".*", "", m.group(2), flags=re.I).upper()
+    try:
+        rows = session.get(SF_ADDRESSES, timeout=20, params={"address_number": m.group(1), "street_name": name, "$limit": 50}).json()
+        if len({r.get("street_type") for r in rows}) == 1:  # "100 Clement" St or Ave would be a guess
+            return round(float(rows[0]["latitude"]), 6), round(float(rows[0]["longitude"]), 6)
+    except Exception:
+        pass
+    return None, None
+
+
+# Buildings the map search doesn't know by name.
+BUILDINGS = {"avalon hayes valley": "325 Octavia St"}
+
+
+def find_building(session, name):
+    """(lat, lon) of a named apartment building ("Potrero 1010"), or (None, None)."""
+    if name.lower().strip() in BUILDINGS:
+        return geocode(session, BUILDINGS[name.lower().strip()] + ", San Francisco, CA")
+    try:
+        time.sleep(1)  # OpenStreetMap asks for one lookup a second at most
+        for r in session.get(PLACES, timeout=20, headers={"User-Agent": UA}, params={
+                "q": f"{name}, San Francisco", "format": "json", "limit": 3, "viewbox": "-122.52,37.84,-122.35,37.70", "bounded": 1}).json():
+            if r.get("type") in ("residential", "apartments"):
+                return round(float(r["lat"]), 6), round(float(r["lon"]), 6)
+    except Exception:
+        pass
+    return None, None
 
 
 def locate(session, item, cfg, area_text=""):
@@ -136,6 +179,7 @@ def appfolio(session, cfg, seen, name, account):
         if not a or not _in_sf(addr):
             continue
         uid = f"af:{account}:{a['href'].rsplit('/', 1)[-1]}"
+        PRICES[uid] = _price(_text(c.select_one(".js-listing-blurb-rent")))
         if uid in seen:
             continue
         beds, baths = _beds_baths(_text(c.select_one(".js-listing-blurb-bed-bath")))
@@ -167,6 +211,7 @@ def buildium(session, cfg, seen, name, account):
     out = []
     for c in cards:
         uid = f"bd:{account}:{c['href'].rsplit('/', 1)[-1]}"
+        PRICES[uid] = int(_num(c.get("data-rent")) or 0) or None
         if uid in seen or not _in_sf(c.get("data-location")):
             continue
         item = _item(name, uid, urljoin(base, c["href"]),
@@ -187,6 +232,12 @@ def buildium(session, cfg, seen, name, account):
 
 # ---------- J.Wavro ----------
 
+def embedded_map(page):
+    """(lat, lon) from a Google map shown on the page, or (None, None)."""
+    geo = re.search(r"maps/embed[^\"']*?q=(37\.\d+),(-122\.\d+)", page)
+    return (round(float(geo.group(1)), 6), round(float(geo.group(2)), 6)) if geo else (None, None)
+
+
 def jwavro(session, cfg, seen, name, _account=None):
     base = "https://www.jwavro.com"
     soup = BeautifulSoup(_get(session, f"{base}/rental_list.php", params={"hood": "San Francisco"}), "html.parser")
@@ -194,6 +245,7 @@ def jwavro(session, cfg, seen, name, _account=None):
     out = []
     for c in cards:
         uid = "jw:" + c["href"].strip("/").split("/")[1]
+        PRICES[uid] = int(_num(c.get("data-price")) or 0) or None
         if uid in seen:
             continue
         _, baths = _beds_baths(c.get_text(" ", strip=True))
@@ -206,6 +258,7 @@ def jwavro(session, cfg, seen, name, _account=None):
             continue
         time.sleep(PAUSE)
         page = _get(session, item["url"])
+        item["lat"], item["lon"] = embedded_map(page)
         d = BeautifulSoup(page, "html.parser")
         for junk in d(["script", "style", "nav", "footer"]):
             junk.decompose()
@@ -243,6 +296,7 @@ def rentalsinsf(session, cfg, seen, name, _account=None):
                      price=_price(_text(c.select_one(".page-price"))),
                      beds=WORDS.get(b.group(1)) if b else None,
                      images=[i["data-src"] for i in c.select("img[data-src]")[:1]])
+        PRICES[uid] = item["price"]
         if uid in seen or not _wanted(item, cfg):
             continue
         time.sleep(PAUSE)
@@ -370,6 +424,7 @@ def brownpatki(session, cfg, seen, name, _account=None):
     out = []
     for place, rent, beds, baths in cards:
         key = next((k for k in links if slug(place).startswith(k)), None)
+        PRICES[f"bp:{key}"] = int(rent.replace(",", ""))
         if not key or not _in_sf(place) or f"bp:{key}" in seen:
             continue
         item = _item(name, f"bp:{key}", links[key], title=re.sub(r",? San Francisco.*", "", place), address=place,

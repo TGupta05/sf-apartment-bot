@@ -2,13 +2,12 @@
 
     python -m bot.main            # normal run (skips outside 7am-9pm)
     python -m bot.main --force    # run now regardless of the hour
-    python -m bot.main --dry-run  # collect and evaluate, but send nothing
+    python -m bot.main --dry-run  # leave the alert emails unread
 """
 import argparse
 import hashlib
 import json
 import os
-import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
@@ -19,16 +18,15 @@ from zoneinfo import ZoneInfo
 import requests
 import yaml
 
-from . import craigslist, email_alerts, live, managers, notify, photos
-from .evaluate import decide, evaluate, recheck, same_unit
+from . import craigslist, email_alerts, live, managers, photos
+from .evaluate import decide, evaluate, recheck, restate_parking, same_unit
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "state.json"
 LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
 MIN_GAP = 40        # minutes; GitHub is asked to start 3x an hour because it skips some
-MAX_ALERTS = 5      # phone alerts per run; the rest are summed up in one
-RULES_VERSION = 6   # raise after changing the filters in the code (config.yaml changes are noticed)
+RULES_VERSION = 7   # raise after changing the filters in the code (config.yaml changes are noticed)
 
 
 class Seen(dict):
@@ -68,7 +66,7 @@ def typical_rents(listings):
 
 def find_on_map(l, session):
     """Look up an address that came without a map position, for the final area check."""
-    if l.get("lat") is None and re.match(r"\s*\d", l.get("address") or ""):
+    if l.get("lat") is None and l.get("address"):
         address = l["address"] if "san francisco" in l["address"].lower() else l["address"] + ", San Francisco, CA"
         l["lat"], l["lon"] = managers.geocode(session, address)
         return l["lat"] is not None
@@ -96,13 +94,8 @@ def main(argv=None):
 
     env = os.environ.get
     gmail_user, gmail_pw = env("GMAIL_USER"), env("GMAIL_APP_PASSWORD")
-    email_to = env("DIGEST_TO") or gmail_user
-    topic = env("NTFY_TOPIC")
-    dashboard_url = env("DASHBOARD_URL", "")
-    if args.dry_run:
-        topic = None
 
-    state = load_json(STATE, {"seen": {}, "fingerprints": {}, "last_digest": None})
+    state = load_json(STATE, {"seen": {}, "fingerprints": {}})
     listings = {l["id"]: l for l in load_json(LISTINGS, {"listings": []})["listings"]}
     last = state.get("last_run")
     if last and not args.force and now - datetime.fromisoformat(last) < timedelta(minutes=MIN_GAP):
@@ -116,7 +109,7 @@ def main(argv=None):
     rules_changed = state.get("rules") != rules
     if rules_changed:
         for old in [l for l in listings.values() if l.get("from_email")]:
-            l = email_alerts.reread(old, cfg["neighborhoods"], lambda a: managers.geocode(session, a))
+            l = email_alerts.reread(old, cfg["neighborhoods"], lambda a: managers.geocode(session, a), lambda n: managers.find_building(session, n))
             if l["id"] != old["id"]:
                 state["seen"][l["id"]] = state["seen"].pop(old["id"], {"at": old["first_seen"]})
                 state.get("photos", {}).pop(old["id"], None)
@@ -130,8 +123,15 @@ def main(argv=None):
         state["seen"] = {k: v for k, v in state["seen"].items() if k in listings or v.get("skip") == "rented"}
         state["fingerprints"] = {k: v for k, v in state["fingerprints"].items() if v.get("id") in listings}
         state["rules"] = rules
+    if not state.get("parking_restated"):
+        for l in listings.values():
+            restate_parking(l)
+        state["parking_restated"] = True
     # ---- drop listings that were taken down ----
-    gone = live.find_gone(listings.values(), now, state.get("craigslist_ok"), state.get("managers_ok"))
+    gone = live.find_gone(listings.values(), now, state.get("craigslist_ok"), state.get("managers_ok"), cfg["neighborhoods"])
+    for i, l in listings.items():  # prices and details may have changed
+        if i not in gone and recheck(l, cfg)["status"] == "excluded":
+            gone[i] = f"no longer fits: {l['exclude_reason']}"
     for i, why in gone.items():
         l = listings.pop(i)
         print(f"  gone  {l['price']} {l.get('neighborhood')}: {why} | {l['title'][:60]}")
@@ -150,6 +150,7 @@ def main(argv=None):
     # ---- collect ----
     new = []
     from_emails = []
+    problems = []  # shown on the dashboard
     pool = ThreadPoolExecutor(max_workers=1)
     from_managers = pool.submit(managers.collect, cfg, seen)  # alongside Craigslist
     try:
@@ -157,32 +158,45 @@ def main(argv=None):
         state["craigslist_ok"] = now.isoformat(timespec="minutes")
     except craigslist.Blocked as e:
         print(f"WARNING: {e}")
-        notify.ntfy_text(topic, "Apartment bot: Craigslist blocked this run",
-                         "Craigslist refused the request from the cloud runner. If this repeats, see README > Troubleshooting.")
+        problems.append("Craigslist")
     except Exception as e:
         print(f"WARNING: Craigslist failed: {e}")
+        problems.append("Craigslist")
     try:
         new += from_managers.result()
         state.setdefault("managers_ok", {}).update({n: now.isoformat(timespec="minutes") for n in managers.READ_OK})
     except Exception as e:
         print(f"WARNING: property managers failed: {e}")
+        problems.append("the landlord sites")
     try:
         if not args.dry_run:  # reading marks alert emails as read
             from_emails = email_alerts.collect(gmail_user, gmail_pw, days=7 if rules_changed else 3)
     except Exception as e:
         print(f"WARNING: email alerts failed: {e}")
+        problems.append("the Zillow and Zumper emails")
 
-    for l in {l["id"]: l for l in reversed(from_emails)}.values():
+    prices = {i: p for i, p in managers.PRICES.items() if p}
+    for l in {l["id"]: l for l in from_emails}.values():  # the newest email wins
+        if l["id"] in listings and l["price"]:
+            prices[l["id"]] = l["price"]
         if l["id"] not in seen:
-            new.append(email_alerts.place_listing(l, cfg["neighborhoods"], lambda a: managers.geocode(session, a)))
+            new.append(email_alerts.place_listing(l, cfg["neighborhoods"], lambda a: managers.geocode(session, a), lambda n: managers.find_building(session, n)))
+
+    for i, price in prices.items():
+        l = listings.get(i)
+        if l and price != l["price"]:
+            print(f"  price {l['price']} -> {price} | {l['title'][:60]}")
+            l["price"] = price
+            if recheck(l, cfg)["status"] == "excluded":
+                del listings[i]
+                seen.pop(i, None)
 
     for v in seen.values():
         if isinstance(v, dict):
             v.setdefault("at", now.isoformat(timespec="minutes"))
-    first_run = state.get("last_run") is None
 
     # ---- evaluate ----
-    counts, alerts = {}, []
+    counts = {}
     stamp = now.isoformat(timespec="minutes")
     known_photos = state.setdefault("photos", {})
     photo_session = photos.new_session()
@@ -223,28 +237,8 @@ def main(argv=None):
             l["body"], l["images"] = "", []
         listings[l["id"]] = l
         print(f"  {l['status']:<10} {l['price']} {l.get('neighborhood')} rank={l['rank']} scam={l['scam_score']} | {l['title'][:60]}")
-        if l["status"] == "top" and (l.get("beds") or 9) >= cfg["search"].get("alert_min_bedrooms", 1):
-            alerts.append(l)
 
     print(f"new listings: {len(new)} -> {counts}")
-
-    # ---- phone alerts ----
-    if first_run and alerts:
-        # Don't send one alert per existing listing on day one.
-        notify.ntfy_text(topic, f"Apartment bot is running: {len(alerts)} top matches already listed",
-                         f"Open the dashboard to see them. From now on you'll get one alert per new top match. {dashboard_url}")
-        alerts = []
-    alerts.sort(key=lambda x: -x["rank"])
-    if len(alerts) > MAX_ALERTS:
-        notify.ntfy_text(topic, f"{len(alerts) - MAX_ALERTS} more top matches",
-                         f"Alerts are limited to {MAX_ALERTS} per run. See the rest on the dashboard. {dashboard_url}")
-        alerts = alerts[:MAX_ALERTS]
-    for l in alerts:
-        try:
-            if notify.ntfy(topic, l):
-                l["alerted"] = stamp
-        except Exception as e:
-            print(f"WARNING: ntfy failed: {e}")
 
     # ---- forget old ----
     cutoff = (now - timedelta(days=KEEP_DAYS)).isoformat()
@@ -257,30 +251,11 @@ def main(argv=None):
     state["photos"] = {k: v for k, v in known_photos.items() if k in listings}
     state["fingerprints"] = {k: v for k, v in fps.items() if v.get("at", stamp) >= cutoff}
 
-    # ---- daily digest ----
-    today = now.date().isoformat()
-    if now.hour >= sch["digest_hour"] and state.get("last_digest") != today and not args.dry_run:
-        since = (now - timedelta(hours=24)).isoformat()
-        recent = sorted((l for l in listings.values() if l["first_seen"] >= since and l.get("cats") != "no"), key=lambda x: -x["rank"])
-        groups = [
-            ("Best matches", [l for l in recent if l["status"] in ("top", "match")]),
-            ("Worth a look: confirm laundry, cats or location", [l for l in recent if l["status"] == "confirm"]),
-        ]
-        n = sum(len(g[1]) for g in groups)
-        hidden = sum(1 for l in recent if l["status"] == "suspicious")
-        if n:
-            subject = f"{n} new SF apartment{'s' if n != 1 else ''} today" + (f" ({hidden} hidden as suspicious)" if hidden else "")
-            try:
-                if notify.send_email(gmail_user, gmail_pw, email_to, subject, notify.digest_html(groups, dashboard_url)):
-                    print(f"digest sent: {subject}")
-            except Exception as e:
-                print(f"WARNING: digest email failed: {e}")
-        state["last_digest"] = today
-
     state["last_run"] = stamp
     save_json(STATE, state)
     save_json(LISTINGS, {
         "updated": stamp,
+        "problems": problems,
         "config": {k: cfg["search"][k] for k in ("min_price", "max_price", "ideal_price", "min_bedrooms", "min_bathrooms")} | {"neighborhoods": cfg["neighborhoods"]},
         "listings": sorted(listings.values(), key=lambda x: -x.get("rank", 0)),
     })

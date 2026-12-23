@@ -67,7 +67,7 @@ def test_site_facts_and_trust():
     assert l["status"] == "top" and l["laundry"] == "yes"
     assert run(title="2BR", body="Amenities: Onsite Coin Operated Laundry. ", trusted=True, facts={"cats": "yes"})["laundry"] == "onsite"
     l = run(title="2BR", body="W/D in unit. Cats not allowed, Dogs allowed. " * 5)
-    assert l["cats"] == "no" and l["status"] == "match"  # kept and labeled, never an alert
+    assert l["cats"] == "no" and l["status"] == "match"  # kept and labeled
 
 
 def test_same_unit_across_sites():
@@ -196,7 +196,7 @@ def test_old_listings_age_out(monkeypatch):
     from bot import live
     now = datetime.now(timezone.utc)
     ago = lambda **k: (now - timedelta(**k)).isoformat()
-    monkeypatch.setattr(live, "_check_site", lambda items: {})
+    monkeypatch.setattr(live, "_check_site", lambda items, wanted: {})
     out = live.find_gone([
         {"id": "old-email", "source": "Zumper", "url": "https://z/1", "from_email": True, "first_seen": ago(days=15)},
         {"id": "new-email", "source": "Zumper", "url": "https://z/2", "from_email": True, "first_seen": ago(days=20), "last_seen": ago(days=2)},
@@ -306,3 +306,93 @@ def test_managers_that_only_allow_their_listings_page(monkeypatch):
     old = {"id": "a", "source": "X", "url": "https://x.appfolio.com/listings/detail/a", "first_seen": "2026-12-20T12:00-08:00", "last_seen": "2026-12-21T09:00-08:00"}
     assert live.find_gone([old], now, None, {"X": "2026-12-21T11:00-08:00"}) == {"a": "no longer on the manager's site"}
     assert live.find_gone([old], now, None, {"X": "2026-12-21T09:00-08:00"}) == {}  # their site has been failing since
+
+
+def test_parking_yes_no_or_not_stated():
+    from bot.evaluate import parking, restate_parking
+    for text, want in (("Garage parking available for $250", "yes"), ("*** No garage parking available; Street parking only. ***", "no"),
+                       ("GARAGE PARKING NOT AVAILABLE, STREET PARKING ONLY", "no"), ("No parking included", "no"), ("Parking\nStreet\nPets", "no"), ("Parking\nNo\nPets", "no"),
+                       ("Motorcycle Parking", "unknown"), ("Sunny flat", "unknown"), ("On-Site Parking", "yes"), ("Covered Gated Parking Available", "yes"),
+                       ("Off-street parking", "yes"), ("No parking included, but a garage spot can be rented", "yes"), ("Leased parking available nearby", "unknown")):
+        assert parking({"title": "", "body": text}) == want, text
+    assert parking({"title": "78 Buchanan/Parking/W+D"}) == "yes"
+    assert parking({"attrs": ["no parking"]}) == "no" and parking({"attrs": ["attached garage"]}) == "yes"
+    for old, text, want in (("no", "Sunny flat", "unknown"), ("yes", "Sunny flat", "yes"), ("yes", "No garage parking available", "no")):
+        l = {"title": "", "body": text, "parking": old}
+        restate_parking(l)
+        assert l["parking"] == want
+
+
+def test_known_ads_are_refreshed(monkeypatch):
+    from bot import craigslist
+    monkeypatch.setattr(craigslist, "geocode", lambda s, a: (37.7532, -122.4242) if "Fair Oaks" in a else (None, None))
+    page = """<span class="price">$5,495</span><span class="housing">/ 2br - 900ft</span><div id="map" data-latitude="37.7509" data-longitude="-122.4153"></div>
+      <div class="mapaddress">216 Fair Oaks Street</div><p class="attrgroup"><span>2BR / 2Ba</span><span>w/d in unit</span><span>cats are OK - purrr</span><span>attached garage</span><span>900ft2</span></p>
+      <section id="postingbody">Lovely flat</section>"""
+    l = {"id": "cl:1", "source": "Craigslist", "title": "2 BR cottage", "price": 5695, "laundry": "unknown", "cats": "unknown", "neighborhood": "noe valley", "body": "old", "lat": 37.7509, "lon": -122.4153}
+    craigslist.refresh(None, l, page, ["noe valley"])
+    assert (l["price"], l["laundry"], l["cats"], l["parking"], l["baths"], l["sqft"]) == (5495, "yes", "yes", "yes", 2.0, 900)
+    assert (l["lat"], l["approx"]) == (37.7532, False)  # the zip-code pin was replaced by the address
+    craigslist.refresh(None, l, "<p>blocked</p>", ["noe valley"])
+    assert l["price"] == 5495  # an odd page changes nothing
+    rough = {"title": "Loft", "address": "", "lat": 37.7621, "lon": -122.3971}
+    craigslist.place_pin(None, rough, ["potrero hill"])
+    assert rough["approx"] and rough["lat"] == 37.7621
+
+
+def test_landlord_page_prices():
+    from bot.live import page_price
+    assert page_price("RentSFNow", "<nav>$1,000 /month</nav><b>Apply Now</b><i>$5,995</i><i>/month</i>") == 5995
+    assert page_price("MLSListings", "8 Octavia St #706 listed at $7,000. (RESFAR)") == 7000
+    assert page_price("RentSFNow", "nothing") is None
+
+
+def test_exact_pin_beats_a_wrong_label():
+    from bot.neighborhoods import settle
+    W = ["mission", "noe valley", "potrero hill"]
+    far = {"neighborhood": "potrero hill", "lat": 37.7527, "lon": -122.4216}
+    settle(far, W); assert far["neighborhood"] == "mission"
+    out = {"neighborhood": "mission", "lat": 37.7250, "lon": -122.3950}
+    settle(out, W); assert out["neighborhood"] is None
+    rough = {"neighborhood": "potrero hill", "lat": 37.7527, "lon": -122.4216, "approx": True}
+    settle(rough, W); assert rough["neighborhood"] == "potrero hill"
+
+
+def test_email_place_names():
+    from bot.email_alerts import make_listing, place_listing
+    l = make_listing("$6,295 251 San Jose Avenue, San Francisco View Listing", "https://z/1", "Zumper")
+    assert (l["title"], l["price"]) == ("251 San Jose Avenue", 6295)
+    assert make_listing("$6,250 2 Beds | 1 Bath 9-11 Castro St, San Francisco View Listing", "https://z/1", "Zumper")["address"].startswith("9-11 Castro St")
+    b = make_listing("$5,946 2 Beds | 2 Baths Potrero 1010, San Francisco View Listing", "https://z/2", "Zumper")
+    place_listing(b, ["potrero hill"], lambda a: (None, None), lambda n: (37.7672, -122.3967))
+    assert b["title"] == "Potrero 1010" and b["neighborhood"] == "potrero hill" and b["lat"]
+
+
+def test_wrongly_dropped_ads():
+    from bot.evaluate import furnished, is_sublet
+    from bot.neighborhoods import blocked, from_coords
+    for text, want in (("Furnished Apartments", False), ("Furnished Units Available", False), ("Beautiful furnished apartment near the park", True), ("fully furnished", True)):
+        assert furnished({"title": "", "body": text}) == want, text
+    assert not is_sublet("Beautiful 2 Bedroom For Rent") and is_sublet("Room for rent in Noe")
+    here = {"lat": 37.7725, "lon": -122.4147, "area_text": "Duboce Triangle / Mission", "title": "3BR"}
+    assert blocked(here, ["mission"], ["soma"]) == "soma" and blocked({**here, "approx": True}, ["mission"], ["soma"]) is None
+    assert from_coords(37.78317, -122.422562, ["western addition"]) == "western addition"  # 950 Franklin
+
+
+def test_address_from_the_ad_text(monkeypatch):
+    from bot import craigslist
+    monkeypatch.setattr(craigslist, "geocode", lambda s, a: (37.777, -122.4193) if a.startswith("150 Van Ness Ave") else (None, None))
+    l = {"title": "AMAZING 2 BEDROOM", "body": "977 Sq.Ft\nAddress:\n150 Van Ness Ave San Francisco, CA 94102", "address": "", "lat": 37.7813, "lon": -122.4167}
+    craigslist.place_pin(None, l, ["hayes valley"])
+    assert l["lat"] == 37.777 and not l["approx"]
+
+
+def test_same_unit_after_a_price_cut():
+    from bot.evaluate import same_unit
+    from bot.managers import embedded_map
+    a = {"source": "Progressive", "price": 6145, "beds": 2, "address": "1301 Fulton Street, #201", "title": "Spacious and Light Filled NOPA 2br/1Ba Condo with Laundry"}
+    b = {"source": "Craigslist", "price": 6395, "beds": 2, "address": "1301 Fulton St. near Divisadero", "title": "Spacious and Light Filled NOPA 2br/1Ba Condo - PROGRESSIVE"}
+    assert same_unit(b, [a]) is a
+    assert same_unit({**b, "title": "Garden level two bedroom with a yard"}, [a]) is None
+    assert same_unit({**b, "price": 7500}, [a]) is None
+    assert embedded_map('src="https://www.google.com/maps/embed/v1/place?key=x&amp;q=37.7664119,-122.41561819999998"') == (37.766412, -122.415618)

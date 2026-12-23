@@ -27,9 +27,9 @@ BOXES = {
     "duboce triangle": (37.7640, 37.7692, -122.4355, -122.4285),
     "japantown": (37.7842, 37.7890, -122.4350, -122.4262),  # Geary to Pine; south is Western Addition
     "nopa": (37.7710, 37.7810, -122.4470, -122.4365),
-    "lower haight": (37.7680, 37.7750, -122.4360, -122.4240),
+    "lower haight": (37.7680, 37.7750, -122.4372, -122.4240),  # Divisadero to Octavia
     "hayes valley": (37.7720, 37.7780, -122.4296, -122.4215),  # Webster to Franklin, up to Fulton
-    "haight ashbury": (37.7640, 37.7730, -122.4540, -122.4360),
+    "haight ashbury": (37.7640, 37.7730, -122.4540, -122.4372),
     "cole valley": (37.7580, 37.7680, -122.4560, -122.4460),
     "castro": (37.7550, 37.7700, -122.4430, -122.4265),
     "noe valley": (37.7420, 37.7570, -122.4420, -122.4200),
@@ -42,7 +42,7 @@ MORE_BOXES = [("nopa", (37.7710, 37.7772, -122.4545, -122.4470)),
               ("nopa", (37.7710, 37.7786, -122.4365, -122.4320))]
 
 # Labels next door to a wanted neighborhood: worth opening to check the map pin.
-ADJACENT = ["inner sunset", "ucsf"]
+ADJACENT = ["inner sunset", "ucsf", "pacific heights", "bernal"]
 
 # Craigslist area names that are clearly NOT wanted; skipped without opening.
 KNOWN_OTHER = [
@@ -96,8 +96,8 @@ BLOCKED_AREAS = {
                      (37.7800, -122.4130)],
     "tenderloin": [(37.7800, -122.4130), (37.7832, -122.4165), (37.7828, -122.4222), (37.7875, -122.4230),
                    (37.7890, -122.4110), (37.7848, -122.4070)],
-    "western addition": [(37.7740, -122.4390), (37.7740, -122.4245), (37.7825, -122.4245), (37.7825, -122.4230),
-                         (37.7862, -122.4236), (37.7862, -122.4268), (37.7845, -122.4405)],
+    "western addition": [(37.7740, -122.4390), (37.7740, -122.4245), (37.7825, -122.4245), (37.7825, -122.4223),
+                         (37.7862, -122.4229), (37.7862, -122.4268), (37.7845, -122.4405)],
 }
 
 
@@ -114,6 +114,8 @@ def blocked(listing, wanted, unwanted):
     neighborhood and title the poster typed. A mention in the description
     ("10 minutes to SoMa") doesn't count."""
     lat, lon = listing.get("lat"), listing.get("lon")
+    if listing.get("approx"):
+        lat = lon = None  # the middle of a zip code says nothing about the area
     in_wanted = from_coords(lat, lon, wanted)
     if lat is not None and lon is not None:
         for name in unwanted:
@@ -132,16 +134,21 @@ def blocked(listing, wanted, unwanted):
     return None
 
 
+def km_from(lat, lon, name):
+    """Distance from a map position to the edge of a neighborhood's box."""
+    s, n, w, e = BOXES[name]
+    dy = max(s - lat, 0, lat - n) * 111
+    dx = max(w - lon, 0, lon - e) * 88
+    return (dx * dx + dy * dy) ** 0.5
+
+
 def pin_problem(lat, lon, name):
     """Why the map pin contradicts the claimed neighborhood, or None."""
     if lat is None or lon is None or name not in BOXES:
         return None
     if not (37.70 <= lat <= 37.84 and -122.52 <= lon <= -122.35):
         return "map pin is outside San Francisco"
-    s, n, w, e = BOXES[name]
-    dy = max(s - lat, 0, lat - n) * 111
-    dx = max(w - lon, 0, lon - e) * 88
-    km = (dx * dx + dy * dy) ** 0.5
+    km = km_from(lat, lon, name)
     return f"map pin is {km:.1f} km from {name.title()}" if km > 1.5 else None
 
 
@@ -161,8 +168,16 @@ def from_coords(lat, lon, wanted):
 
 
 def settle(listing, wanted):
-    """Western Addition is often advertised as NoPa or Japantown (and the reverse),
-    so when it is searched, the map position decides which one a listing is."""
-    here = from_coords(listing.get("lat"), listing.get("lon"), wanted)
-    if here and "western addition" in (here, listing.get("neighborhood")):
+    """Posters pick the neighborhood themselves, so an exact map position well away
+    from it wins. Western Addition is often advertised as NoPa or Japantown (and the
+    reverse), so there the position always decides."""
+    lat, lon, name = listing.get("lat"), listing.get("lon"), listing.get("neighborhood")
+    here = None if listing.get("approx") else from_coords(lat, lon, wanted)
+    if here and "western addition" in (here, name):
         listing["neighborhood"] = here
+    elif lat is not None and name in BOXES and not listing.get("approx"):
+        km = km_from(lat, lon, name)
+        if here and km > 0.8:
+            listing["neighborhood"] = here
+        elif not here and km > 1.5:
+            listing["neighborhood"] = None

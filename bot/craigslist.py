@@ -7,6 +7,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from . import neighborhoods as nh
+from .evaluate import features
 from .managers import geocode
 
 UA = "sf-apartment-finder/1.0 (personal, low-volume)"
@@ -31,6 +32,7 @@ def _price(text):
     return int(m.group(1).replace(",", "")) if m else None
 
 
+STREET_ADDRESS = re.compile(r"\b(\d{1,5} (?:\w+ ){1,3}(?:St|Street|Ave|Avenue|Blvd|Way|Ter|Terrace|Pl|Place|Ct|Court|Dr|Rd|Ln))\b[^\n]{0,25}\s+San Francisco", re.I)
 FULL = 250   # one results page stops at about 300 ads
 
 
@@ -92,8 +94,8 @@ def worth_opening(item, wanted):
     return not nh.is_known_other(item["area_text"])
 
 
-def fetch_details(session, item, wanted):
-    html = _get(session, item["url"])
+def parse_page(html):
+    """Everything the bot uses from an ad's own page."""
     soup = BeautifulSoup(html, "html.parser")
 
     body_el = soup.select_one("#postingbody")
@@ -141,7 +143,7 @@ def fetch_details(session, item, wanted):
         posted = t.get("datetime")
 
     addr = soup.select_one(".mapaddress")
-    item.update({
+    return {
         "body": body,
         "attrs": attrs,
         "beds": beds,
@@ -152,22 +154,57 @@ def fetch_details(session, item, wanted):
         "images": images[:4],
         "image_count": len(images),
         "posted": posted,
-        "price": _price(soup.select_one(".price").get_text() if soup.select_one(".price") else "") or item.get("price"),
-    })
-    if lat is not None and lat == round(lat, 3) and lon == round(lon, 3):
-        # A rounded pin is only approximate: go by the street address when there is one.
-        street = re.sub(r"\s+near\b.*", "", item["address"], flags=re.I)
-        spot = geocode(session, f"{street}, San Francisco, CA") if re.match(r"\d+\s+\w", street) else (None, None)
-        if spot[0] is not None:
-            lat, lon = item["lat"], item["lon"] = spot
-        elif nh.is_known_other(item["title"]) and not nh.from_text(item["title"], wanted):
-            lat = lon = None
+        "price": _price(soup.select_one(".price").get_text() if soup.select_one(".price") else ""),
+    }
+
+
+def place_pin(session, item, wanted):
+    """Craigslist's exact pins have 6 decimals; shorter ones are the middle of a zip
+    code, so the street address or corner is looked up instead when there is one."""
+    lat, lon = item.get("lat"), item.get("lon")
+    item["approx"] = lat is None or (lat == round(lat, 4) and lon == round(lon, 4))
+    if not item["approx"]:
+        return
+    # Some ads give the address only in the text ("Address: 150 Van Ness Ave San Francisco").
+    text = STREET_ADDRESS.search(item["title"] + "\n" + (item.get("body") or ""))
+    spot = None, None
+    for address in (item.get("address"), text and text.group(1)):
+        if address and spot[0] is None:
+            spot = geocode(session, f"{address}, San Francisco, CA")
+    if spot[0] is not None:
+        item["lat"], item["lon"] = spot
+        item["approx"] = False
+    elif nh.is_known_other(item["title"]) and not nh.from_text(item["title"], wanted):
+        item["lat"] = item["lon"] = None
+
+
+def fetch_details(session, item, wanted):
+    page = parse_page(_get(session, item["url"]))
+    page["price"] = page["price"] or item.get("price")
+    item.update(page)
+    place_pin(session, item, wanted)
     if not item.get("neighborhood"):
         item["neighborhood"] = (
             nh.from_text(item["address"], wanted)
-            or nh.from_coords(lat, lon, wanted)
+            or (nh.from_coords(item["lat"], item["lon"], wanted) if not (item["approx"] and nh.is_known_other(item["area_text"])) else None)
         )
     return item
+
+
+def refresh(session, l, html, wanted):
+    """Bring a listing found earlier up to date with its ad: owners change prices and details."""
+    page = parse_page(html)
+    if not page["body"] or not page["price"]:
+        return
+    moved = "approx" not in l or page["address"] != l.get("address")
+    if not moved:
+        page.pop("lat"), page.pop("lon")
+    l.update(page)
+    if moved:
+        place_pin(session, l, wanted)
+    l.update(features(l))
+    l["body"] = l["body"][:1500]
+    l.pop("attrs")
 
 
 def collect(cfg, already_seen, log=print):

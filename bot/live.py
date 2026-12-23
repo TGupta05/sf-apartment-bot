@@ -1,6 +1,6 @@
-"""Find listings on the dashboard that are no longer up.
+"""Find listings on the dashboard that are no longer up, and refresh the rest.
 
-Each listing's own page is opened once per run; errors, timeouts and blocks leave
+Each listing's own page is opened once per run, which also picks up new prices; errors, timeouts and blocks leave
 it on the dashboard. Craigslist also pulls some ads (flagged ones, for example)
 from its search while their pages still open, so an ad that stays missing from
 working searches is dropped too.
@@ -15,14 +15,15 @@ from urllib.parse import urlsplit
 import requests
 from bs4 import BeautifulSoup
 
+from . import craigslist, managers
 from .evaluate import square_feet
 
 UA = "sf-apartment-finder/1.0 (personal, low-volume)"
 PAUSE = 1.0
 EMAIL_DAYS = 4      # alert emails: dropped this long after last being read; each is
                     # read for 3 days, so about a week after it was sent
-CL_MISSING_HOURS = 2  # Craigslist and AppFolio: dropped after missing from search this long
-UNLISTED_HOURS = 24  # managers: dropped after missing from their site this long
+CL_MISSING_HOURS = 2  # Craigslist and managers: dropped after missing from a working search or site this long
+UNLISTED_HOURS = 24  # managers whose site can't be read: dropped after this long
 
 GONE = re.compile(
     r"this posting has been (deleted by its author|flagged for removal)|this posting has expired"
@@ -57,7 +58,24 @@ def page_size(html):
     return square_feet(" | ".join(p.get_text(" ") for p in parts))
 
 
-def _check_site(items):
+def page_price(source, html):
+    """The rent on a RentSFNow, MLSListings or Rentals Inc page, or None."""
+    if source == "Rentals Inc":
+        m = re.search(r'"price":"?(\d+)', html)
+    elif source == "MLSListings":
+        m = re.search(r"listed at \$([\d,]+)", html)
+    elif source == "RentSFNow":
+        soup = BeautifulSoup(html, "html.parser")
+        for junk in soup(["script", "style", "nav", "footer", "header"]):
+            junk.decompose()
+        m = re.search(r"\$\s*(\d[\d,]+)\s*/month", soup.get_text(" ", strip=True))
+    else:
+        return None
+    price = int(m.group(1).replace(",", "")) if m else 0
+    return price if price >= 500 else None
+
+
+def _check_site(items, wanted):
     gone = {}
     session = requests.Session()
     session.headers["User-Agent"] = UA
@@ -68,15 +86,23 @@ def _check_site(items):
                 break  # asked to slow down: leave this site until the next run
             if page_gone(r.status_code, l["source"], r.text):
                 gone[l["id"]] = "taken down"
-            elif l.get("sqft") is None and r.status_code == 200:
-                l["sqft"] = page_size(r.text)
+            elif ".managebuilding.com" in l["url"] and l["url"].rsplit("/", 1)[-1] not in r.url:
+                gone[l["id"]] = "taken down"  # sent on to the list of rentals
+            elif r.status_code == 200:
+                if l["source"] == "Craigslist":
+                    craigslist.refresh(session, l, r.text, wanted)
+                l["price"] = page_price(l["source"], r.text) or l["price"]
+                if l["source"] == "J.Wavro" and l.get("lat") is None:
+                    l["lat"], l["lon"] = managers.embedded_map(r.text)
+                if l.get("sqft") is None:
+                    l["sqft"] = page_size(r.text)
         except requests.RequestException:
             pass
         time.sleep(PAUSE)
     return gone
 
 
-def find_gone(listings, now, craigslist_ok=None, managers_ok=None):
+def find_gone(listings, now, craigslist_ok=None, managers_ok=None, wanted=()):
     """{listing id: reason} for everything that should leave the dashboard.
     craigslist_ok is when the Craigslist search last worked; managers_ok, the same
     for each manager's site by name."""
@@ -94,15 +120,16 @@ def find_gone(listings, now, craigslist_ok=None, managers_ok=None):
         if l["source"] not in ("Craigslist", "RentSFNow", "MLSListings") and now - last > timedelta(hours=UNLISTED_HOURS):
             gone[l["id"]] = "no longer on the manager's site"
             continue
+        ok = (managers_ok or {}).get(l["source"])
+        if l["source"] not in ("RentSFNow", "MLSListings") and ok and datetime.fromisoformat(ok) - last >= timedelta(hours=CL_MISSING_HOURS):
+            gone[l["id"]] = "no longer on the manager's site"
+            continue
         host = urlsplit(l["url"]).netloc
         if host.endswith(".appfolio.com"):  # may only be read through its listings page
-            ok = (managers_ok or {}).get(l["source"])
-            if ok and datetime.fromisoformat(ok) - last >= timedelta(hours=CL_MISSING_HOURS):
-                gone[l["id"]] = "no longer on the manager's site"
             continue
         sites.setdefault(host, []).append(l)
     # Different sites in parallel; each one still gets a single request at a time.
     with ThreadPoolExecutor(max_workers=6) as pool:
-        for found in pool.map(_check_site, sites.values()):
+        for found in pool.map(lambda items: _check_site(items, wanted), sites.values()):
             gone.update(found)
     return gone
