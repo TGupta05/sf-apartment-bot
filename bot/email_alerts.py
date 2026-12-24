@@ -18,6 +18,7 @@ import email
 import hashlib
 import imaplib
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from email.header import decode_header, make_header
 from urllib.parse import urlsplit, urlunsplit
@@ -167,14 +168,26 @@ def parse_email_html(html, site):
     return list(found.values())
 
 
-def collect(user, app_password, log=print, days=3):
+def collect(user, app_password, log=print, days=3, tries=3, wait=10):
     """Listings from the last few days of alerts. Emails already read are read again
     (known listings are skipped later), so a failed run loses nothing."""
     if not (user and app_password):
         log("email alerts: skipped (no Gmail set up)")
         return []
+    for n in range(1, tries + 1):
+        try:
+            return _read_inbox(user, app_password, log, days)
+        except (OSError, imaplib.IMAP4.abort) as e:  # dropped or silent connection; a refused login isn't retried
+            if n == tries:
+                raise
+            log(f"email alerts: Gmail connection failed ({e}), trying again")
+            time.sleep(wait)
+
+
+def _read_inbox(user, app_password, log, days):
     out = []
-    box = imaplib.IMAP4_SSL("imap.gmail.com")
+    # Without a timeout, a connection that goes silent holds up the whole run for 15 minutes.
+    box = imaplib.IMAP4_SSL("imap.gmail.com", timeout=30)
     try:
         box.login(user, app_password)
         box.select("INBOX")

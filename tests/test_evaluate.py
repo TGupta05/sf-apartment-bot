@@ -396,3 +396,27 @@ def test_same_unit_after_a_price_cut():
     assert same_unit({**b, "title": "Garden level two bedroom with a yard"}, [a]) is None
     assert same_unit({**b, "price": 7500}, [a]) is None
     assert embedded_map('src="https://www.google.com/maps/embed/v1/place?key=x&amp;q=37.7664119,-122.41561819999998"') == (37.766412, -122.415618)
+
+
+def test_gmail_connection_is_retried(monkeypatch):
+    import imaplib
+    import pytest
+    from bot import email_alerts
+    calls = []
+
+    def flaky(*a):
+        calls.append(1)
+        if len(calls) < 3:
+            raise TimeoutError("timed out")
+        return ["ok"]
+    monkeypatch.setattr(email_alerts, "_read_inbox", flaky)
+    assert email_alerts.collect("u", "p", log=lambda *_: None, wait=0) == ["ok"]
+
+    def refused(*a):
+        calls.append(1)
+        raise imaplib.IMAP4.error("bad login")
+    calls.clear()
+    monkeypatch.setattr(email_alerts, "_read_inbox", refused)
+    with pytest.raises(imaplib.IMAP4.error):
+        email_alerts.collect("u", "p", log=lambda *_: None, wait=0)
+    assert len(calls) == 1
