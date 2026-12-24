@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import sys
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -243,6 +244,8 @@ def main(argv=None):
     # ---- forget old ----
     cutoff = (now - timedelta(days=KEEP_DAYS)).isoformat()
     for k in seen.touched:
+        if not dict.__contains__(seen, k):
+            continue  # removed during this run, after a price change
         dict.__getitem__(seen, k)["at"] = stamp
         if k in listings:
             listings[k]["last_seen"] = stamp
@@ -263,4 +266,10 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:
+        # Shown on the run's summary page, so the cause can be seen without opening the log.
+        at = [f for f in traceback.extract_tb(e.__traceback__) if "/bot/" in f.filename][-1]
+        print(f"::error::{type(e).__name__} in {Path(at.filename).name} line {at.lineno}")
+        raise

@@ -420,3 +420,25 @@ def test_gmail_connection_is_retried(monkeypatch):
     with pytest.raises(imaplib.IMAP4.error):
         email_alerts.collect("u", "p", log=lambda *_: None, wait=0)
     assert len(calls) == 1
+
+
+def test_price_change_out_of_range_does_not_stop_the_run(tmp_path, monkeypatch):
+    import json
+    from bot import main as m
+    stamp = m.datetime.now(m.ZoneInfo("America/Los_Angeles")).isoformat(timespec="minutes")
+    old = {"id": "zumper:1", "source": "Zumper", "url": "https://example.com", "title": "1100 Gough St", "price": 4500,
+           "beds": 2, "baths": 1.0, "address": "", "lat": None, "lon": None, "neighborhood": "western addition",
+           "body": "", "images": [], "from_email": True, "first_seen": stamp, "laundry": "unknown", "cats": "unknown",
+           "parking": "unknown", "furnished": False, "sublet": False, "scam_score": 0, "scam_reasons": [], "sqft": None}
+    monkeypatch.setattr(m, "STATE", tmp_path / "state.json")
+    monkeypatch.setattr(m, "LISTINGS", tmp_path / "listings.json")
+    m.save_json(m.LISTINGS, {"listings": [old]})
+    m.save_json(m.STATE, {"seen": {"zumper:1": {"at": stamp}}, "fingerprints": {}})
+    monkeypatch.setattr(m.email_alerts, "reread", lambda l, *a: l)
+    monkeypatch.setattr(m.craigslist, "collect", lambda *a: [])
+    monkeypatch.setattr(m.managers, "collect", lambda *a: [])
+    monkeypatch.setattr(m.live, "find_gone", lambda *a: {})
+    monkeypatch.setattr(m.photos, "Image", None)
+    monkeypatch.setattr(m.email_alerts, "collect", lambda *a, **k: [{**old, "price": 4400}])
+    assert m.main(["--force"]) == 0
+    assert json.loads(m.LISTINGS.read_text())["listings"] == []
