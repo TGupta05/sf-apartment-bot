@@ -96,7 +96,7 @@ def test_email_cards_are_checked_not_trusted():
     assert email("SPECIALS $6,180 to $6,445 2 Beds | 2 Baths Avalon at Mission Bay View Listing")["exclude_reason"] == "outside neighborhoods"
     assert email("$5,580 2 Beds | 2 Baths Castro Villa, San Francisco Dishwasher Furnished + View Listing")["exclude_reason"] == "furnished"
     l = email("$5,611 Total Monthly Price 2 Beds | 2 Baths Astella, San Francisco View Listing")
-    assert l["title"] == "Astella" and l["exclude_reason"] == "location not stated"
+    assert l["title"] == "Astella" and l["status"] == "confirm" and l["location_unknown"]  # shown, not dropped
     assert l["id"] == email("$5,700 2 Beds | 2 Baths Astella, San Francisco View Listing")["id"]
 
 
@@ -312,7 +312,7 @@ def test_managers_that_only_allow_their_listings_page(monkeypatch):
 def test_parking_yes_no_or_not_stated():
     from bot.evaluate import parking, restate
     for text, want in (("Garage parking available for $250", "yes"), ("*** No garage parking available; Street parking only. ***", "street"),
-                       ("GARAGE PARKING NOT AVAILABLE, STREET PARKING ONLY", "street"), ("No parking included", "no"), ("Parking\nStreet\nPets", "street"), ("Parking\nNo\nPets", "no"),
+                       ("GARAGE PARKING NOT AVAILABLE, STREET PARKING ONLY", "street"), ("No parking included", "unknown"), ("Parking\nStreet\nPets", "street"), ("Parking\nNo\nPets", "no"),
                        ("Motorcycle Parking", "unknown"), ("Sunny flat", "unknown"), ("On-Site Parking", "yes"), ("Covered Gated Parking Available", "yes"),
                        ("Off-street parking", "yes"), ("No parking included, but a garage spot can be rented", "yes"), ("Leased parking available nearby", "unknown")):
         assert parking({"title": "", "body": text}) == want, text
@@ -493,7 +493,8 @@ def test_edges_and_contradictions():
     from bot import neighborhoods as nh
     from bot.evaluate import laundry
     w = CFG["neighborhoods"]
-    assert nh.from_coords(37.7895155, -122.4313517, w) == "japantown"  # half a block outside the box
+    assert nh.from_coords(37.7895155, -122.4313517, w) == "lower pac heights"  # just north of Japantown
+    assert nh.from_coords(37.7895155, -122.4313517, ["japantown"]) == "japantown"  # half a block outside the box
     assert nh.from_coords(37.769428, -122.403979, w) == "potrero hill"  # 1 Henry Adams
     assert nh.from_coords(37.790625, -122.427784, w) is None  # Lafayette Park
     assert nh.from_coords(37.7785, -122.4205, w) is None  # Civic Center, next to Hayes Valley
@@ -565,3 +566,89 @@ def test_one_building_written_differently():
     h = {"source": "Zillow", "title": "1010 16th St #S-402", "address": "1010 16th St #S-402", "laundry": "unknown", "cats": "unknown", "parking": "unknown"}
     share_by_building([h])
     assert h["likely"]["laundry"] == ["yes", "building", False]
+
+
+def test_neighborhoods_added_later():
+    from bot import neighborhoods as nh
+    w = CFG["neighborhoods"]
+    for label, name in (("inner sunset / UCSF", "inner sunset"), ("bernal heights", "bernal heights"), ("lower pac hts", "lower pac heights"),
+                        ("laurel hts / presidio", "laurel heights"), ("twin peaks / diamond hts", "diamond heights"), ("pacific heights", None), ("sunset / parkside", None)):
+        assert nh.from_text(label, w) == name, label
+    for lat, lon, name in ((37.7638, -122.4665, "inner sunset"), (37.7390, -122.4150, "bernal heights"), (37.7860, -122.4400, "lower pac heights"),
+                           (37.7850, -122.4530, "laurel heights"), (37.7440, -122.4430, "diamond heights"), (37.7510, -122.4330, "noe valley"),
+                           (37.7930, -122.4350, None), (37.7600, -122.4950, None)):  # Pacific Heights and the Outer Sunset stay out
+        assert nh.from_coords(lat, lon, w) == name, name
+
+
+def test_email_photos_skip_spacers_and_other_listings():
+    from bot.email_alerts import parse_email_html
+    card = lambda pic, price, place: f"""<table><tr><td>{pic}</td></tr><tr><td><img src="https://zillowstatic.com/s3/email-statics/images/dot.gif">
+        <a href="https://click.mail.zillow.com/{price}">${price}/mo 2 bd | 1 ba {place}, San Francisco, CA</a></td></tr></table>"""
+    a, b, c = parse_email_html("<html><body><div>" + card('<img src="https://photos.zillowstatic.com/fp/one.jpg">', "5,100", "12 Noe St") + card("", "5,200", "14 Noe St")
+                               + card('<div style="background-image: url(https://photos.zillowstatic.com/fp/three.jpg)"></div>', "5,200", "16 Noe St") + "</div></body></html>", "Zillow")
+    assert (a["images"], b["images"], c["images"]) == (["https://photos.zillowstatic.com/fp/one.jpg"], [], ["https://photos.zillowstatic.com/fp/three.jpg"])
+
+
+def test_ambiguous_wording_is_never_turned_down():
+    from bot.evaluate import cats, features, laundry, parking
+    ad = lambda t, *attrs: {"title": "2BR", "body": t, "attrs": list(attrs)}
+    for text, want in (("On-site laundry just a few blocks away from Dolores Park", "onsite"), ("laundry on premises, 2 blocks away from BART", "onsite"), ("Laundry: Shared", "onsite"),
+                       ("No in-unit laundry, but coin-op downstairs", "onsite"), ("There is no laundry in the unit but there is one in the basement", "unknown"), ("No laundry in unit", "unknown"),
+                       ("does not have laundry in unit; laundry in building", "onsite"), ("Stacked W&D", "yes"), ("W+D in unit", "yes"), ("Laundry available. Laundromat nearby", "unknown"),
+                       ("Laundromat on the corner", "no"), ("Coin laundry one block away", "no"), ("Laundry nearby", "no"), ("No laundry", "no")):
+        assert laundry(ad(text)) == want, text
+    assert laundry(ad("Washer and dryer", "no laundry on site")) == "unknown" and laundry(ad("Sunny", "no laundry on site")) == "no"
+    for text, want in (("No pets over 50 lbs", "unknown"), ("no pets fee", "unknown"), ("Sorry, no pets.", "no"), ("No pets, no smoking", "no")):
+        assert cats(ad(text)) == want, text
+    for text, want in (("Parking not included but available for $350/mo", "unknown"), ("No parking included", "unknown"), ("1 car parking", "yes"), ("Parking: 1 space", "yes"),
+                       ("Parking can be rented for $250", "yes"), ("No parking", "no"), ("Street parking only", "street"), ("No parking available", "no")):
+        assert parking(ad(text)) == want, text
+    assert parking(ad("No parking included", "no parking")) == "no"
+    for text in ("No Airbnb or subletting", "This is not a short-term rental", "Tenant may sublet with approval", "Deposit is 1-2 months rent", "Corporate housing welcome", "Subletting requires landlord approval"):
+        assert not features(ad(text))["sublet"], text
+    for text in ("Sublet until May", "3-6 month lease", "Short-term rental, fully equipped", "Room for rent"):
+        assert features(ad(text))["sublet"], text
+    assert not features(ad("Photos are of a similar furnished apartment."))["furnished"] and features(ad("Fully furnished with linens."))["furnished"]
+
+
+def test_other_units_in_the_building_are_not_duplicates():
+    from bot.evaluate import different_unit, same_unit
+    a = {"source": "Craigslist", "price": 6590, "beds": 2, "title": "400 Duboce #219", "address": "400 Duboce Ave", "body": ""}
+    assert different_unit(a, {**a, "title": "400 Duboce #412"}) and different_unit(a, {**a, "beds": 1}) and not different_unit(a, {**a, "title": "Sunny flat"})
+    assert not different_unit(a, None) and same_unit({**a, "source": "Zumper", "title": "400 Duboce Ave", "sqft": 900}, [{**a, "sqft": 700}]) is None
+
+
+def test_building_cards_without_beds():
+    from bot.email_alerts import make_listing
+    from bot.managers import find_building  # noqa: F401
+    read = lambda t: make_listing(t, "http://x", "Zumper")
+    l = read("$3,995 to $6,195 642 Alvarado, San Francisco View Listing Call")
+    assert (l["title"], l["address"], l["price_to"]) == ("642 Alvarado", "642 Alvarado, San Francisco, CA", 6195)
+    assert read("3D TOURS $4,247 to $4,950 Total Monthly Price One Henry Adams, San Francisco View Listing")["title"] == "One Henry Adams"
+    assert read("$5,790 2 Beds 2 Baths View Listing")["address"] == ""
+
+
+def test_bedrooms_from_the_title():
+    from bot.craigslist import beds_in_title as b
+    assert b("Updated Spacious 1BR/1BA") == 1 and b("Sunny 2 bedroom flat") == 2 and b("Large Studio, 1 bath") == 0 and b("$6600 / 1br - 1600ft") == 1
+
+
+def test_location_is_checked_again_before_an_ad_is_turned_down(monkeypatch):
+    from bot import craigslist as c
+    w = CFG["neighborhoods"]
+    monkeypatch.setattr(c, "geocode", lambda s, a: (37.788454, -122.440397) if a == "2038 Divisadero St., San Francisco, CA" else (None, None))
+    ad = lambda **k: {"title": "Flat", "area_text": "pacific heights", "address": "", "approx": False, "lat": 37.79076, "lon": -122.426709, "neighborhood": None, **k}
+    def look(**k):
+        l = ad(**k)
+        c.look_again(None, l, w)
+        return l["neighborhood"], bool(l.get("location_unknown"))
+    assert look(address="2038 Divisadero St. near California") == ("lower pac heights", False)  # pin left over from another ad
+    assert look(address="2425 Buchanan St") == (None, False)
+    assert look(approx=True, lat=None, lon=None) == (None, True) and look(approx=True, lat=38.07, lon=-122.15) == (None, False)
+    assert look(approx=True, lat=None, lon=None, area_text="russian hill") == (None, False)
+
+
+def test_buildings_that_rent_both_kinds():
+    from bot.evaluate import furnished
+    f = lambda t, *a: furnished({"title": t, "body": "", "attrs": list(a)})
+    assert f("Furnished or Unfinished", "furnished") == "maybe" and f("Furnished Units Available", "furnished") == "maybe" and f("Furnished 2BR", "furnished") is True

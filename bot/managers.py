@@ -81,6 +81,12 @@ def _item(source, uid, url, **kw):
     return base
 
 
+def _whole(text):
+    """A bedroom count, or None when the site leaves it out (0 is a studio)."""
+    n = _num(text)
+    return None if n is None else int(n)
+
+
 def _wanted(item, cfg):
     """Cheap check before opening a listing's own page."""
     s = cfg["search"]
@@ -126,7 +132,7 @@ def geocode(session, address):
 
 
 # Buildings the map search doesn't know by name.
-BUILDINGS = {"avalon hayes valley": "325 Octavia St"}
+BUILDINGS = {"fifteen fifty": "1550 Mission St", "one henry adams": "1 Henry Adams St", "potrero 1010": "1010 16th St", "the fitzgerald": "2095 Bryant St", "alta potrero": "1301 16th St", "avalon hayes valley": "325 Octavia St"}
 
 
 def find_building(session, name):
@@ -148,9 +154,9 @@ def locate(session, item, cfg, area_text=""):
     """Set the neighborhood from the site's own label, else the map position."""
     wanted = cfg["neighborhoods"]
     item["neighborhood"] = nh.from_text(area_text, wanted)
-    if item["neighborhood"] or (area_text and nh.is_known_other(area_text)):
+    if item["neighborhood"]:
         return item["neighborhood"]
-    if item["lat"] is None and item["address"]:
+    if item["lat"] is None and item["address"] and not (area_text and nh.is_known_other(area_text)):
         item["lat"], item["lon"] = geocode(session, item["address"])
     item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
     return item["neighborhood"]
@@ -216,7 +222,7 @@ def buildium(session, cfg, seen, name, account):
             continue
         item = _item(name, uid, urljoin(base, c["href"]),
                      price=int(_num(c.get("data-rent")) or 0) or None,
-                     beds=int(_num(c.get("data-bedrooms")) or 0), baths=_num(c.get("data-bathrooms")),
+                     beds=_whole(c.get("data-bedrooms")), baths=_num(c.get("data-bathrooms")),
                      title=_text(c.select_one(".featured-listing__title")),
                      address=" ".join([_text(c.select_one(".featured-listing__title")) + ",",
                                        _text(c.select_one(".featured-listing__address"))]))
@@ -224,6 +230,7 @@ def buildium(session, cfg, seen, name, account):
             continue
         time.sleep(PAUSE)
         d = BeautifulSoup(_get(session, item["url"]), "html.parser")
+        item["images"] = [urljoin(base, i["src"]) for i in d.select("img.unit-detail__gallery-thumbnail--large[src]")[:1]]
         item["body"] = _text(d.select_one("main") or d.body)
         item["facts"] = {k: v for k, v in {"cats": _cat_policy(item["body"])}.items() if v}
         out.append(item)
@@ -252,13 +259,17 @@ def jwavro(session, cfg, seen, name, _account=None):
         item = _item(name, uid, urljoin(base, c["href"]),
                      title=_text(c.select_one(".rental-card-description")),
                      price=int(_num(c.get("data-price")) or 0) or None,
-                     beds=int(_num(c.get("data-bedrooms")) or 0), baths=baths,
+                     beds=_whole(c.get("data-bedrooms")), baths=baths,
                      images=[i["src"] for i in c.select("img")[:1] if i.get("src")])
-        if not _wanted(item, cfg) or not locate(session, item, cfg, c.get("data-neighborhood", "")):
+        area = c.get("data-neighborhood", "")
+        if not _wanted(item, cfg) or not (locate(session, item, cfg, area) or any(a in area.lower() for a in nh.ADJACENT)):
             continue
         time.sleep(PAUSE)
         page = _get(session, item["url"])
         item["lat"], item["lon"] = embedded_map(page)
+        if not item["neighborhood"] and not locate(session, item, cfg, area):
+            seen[uid] = {"skip": "outside neighborhoods"}
+            continue
         d = BeautifulSoup(page, "html.parser")
         for junk in d(["script", "style", "nav", "footer"]):
             junk.decompose()

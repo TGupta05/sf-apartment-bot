@@ -29,12 +29,17 @@ neighborhoods:           # first match wins where areas overlap
   - western addition
   - cole valley
   - castro
+  - diamond heights
   - noe valley
   - nopa
   - haight ashbury
   - japantown
   - mission
   - potrero hill
+  - inner sunset
+  - bernal heights
+  - lower pac heights
+  - laurel heights
 
 # Final check on every listing, whatever the ad claims. "western addition" is
 # often used for NoPa, Japantown and Lower Haight, so those are kept when the

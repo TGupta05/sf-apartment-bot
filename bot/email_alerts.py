@@ -64,6 +64,12 @@ def _place(text):
     m = re.search(r"\d\s*(?:ba|baths?|bathrooms?)\b(?:\s*\|\s*[\d,]+\s*sq\.?\s*ft)?\s*(.+?)"
                   r"(?:,?\s*San Francisco\b(?!,? San Francisco)|\s*Total Monthly Price|\s*View Listing|$)", t, re.I)
     name = m.group(1).strip(" ,|") if m else ""
+    if not name or re.match(r"view listing", name, re.I):
+        # Building cards leave out beds and baths: "$3,995 to $6,195 642 Alvarado, San Francisco View Listing"
+        m = re.search(r"\|\s*(?:Total Monthly Price)?[\s|]*([^|$]{3,60}?),?\s*(?:San Francisco\b|View Listing)", t, re.I)
+        name = m.group(1).strip(" ,|") if m else ""
+        if re.match(r"(\d+(\.\d)?|studio)\s*(beds?|bd|br|baths?|ba|sq)?\b.{0,3}\d*\s*(beds?|baths?|bd|br|ba|sq)", name, re.I):
+            name = ""
     # Zillow puts "| -- sqft | Pets" before the address; some buildings lead with a name.
     street = re.search(r"(?<![\w#-])\d{1,5}[A-Z]?\s+[A-Z0-9].*", name)
     if street and not re.match(r"\d", name):
@@ -84,6 +90,7 @@ def make_listing(text, href, site, image=None):
     beds, baths, place = BEDS.search(text), BATHS.search(text), _place(text)
     # Links are often one-off tracking links, so the place identifies a listing.
     key = f"{place.lower()}|{beds.group(1) if beds else ''}" if place else _clean_url(href)
+    place = place.rstrip(" *")
     item = {
         "id": f"{site.lower()}:" + hashlib.sha1(key.encode()).hexdigest()[:12],
         "source": site,
@@ -151,6 +158,38 @@ def _html_of(msg):
     return ""
 
 
+NOT_A_PHOTO = re.compile(r"dot\.gif|spacer|pixel|blank|/icons?/|logo|badge|email-statics|\.gif\b|\.svg\b", re.I)
+
+
+def real_photo(url):
+    return bool(re.match(r"https?://", url or "")) and not NOT_A_PHOTO.search(url)
+
+
+def _photos_in(block):
+    for el in block.find_all(True):
+        style = re.search(r"url\(\s*['\"]?(https?://[^'\")\s]+)", el.get("style") or "")
+        small = any(re.fullmatch(r"\d{1,2}(px)?", str(el.get(k) or "")) for k in ("width", "height"))
+        for url in (el.get("src") if el.name == "img" and not small else None, el.get("background"), style and style.group(1)):
+            if real_photo(url):
+                yield url
+
+
+def _photo(block):
+    """The photo on a listing's card. Zillow puts it in a separate part of the card, beside
+    blank spacer images, so the search widens until it would reach another listing."""
+    if block is None:
+        return None
+    prices = PRICE.findall(block.get_text(" ", strip=True))
+    for _ in range(8):
+        if block is None or block.name in ("body", "[document]") or PRICE.findall(block.get_text(" ", strip=True)) != prices:
+            return None
+        photos = list(dict.fromkeys(_photos_in(block)))
+        if photos:
+            return photos[0]
+        block = block.parent
+    return None
+
+
 def parse_email_html(html, site):
     """Return listing dicts found in one alert email."""
     soup = BeautifulSoup(html, "html.parser")
@@ -171,10 +210,9 @@ def parse_email_html(html, site):
                 break
         if not text or not PRICE.search(text) or len(text) > 600:
             continue  # not a card, or we climbed into the whole email
-        img = block.find("img") if block else None
-        src = img.get("src", "") if img is not None else ""
-        item = make_listing(text, href, site, src if src.startswith("http") else None)
-        found.setdefault(item["id"], item)
+        item = make_listing(text, href, site, _photo(block))
+        kept = found.setdefault(item["id"], item)
+        kept["images"] = kept["images"] or item["images"]
     return list(found.values())
 
 

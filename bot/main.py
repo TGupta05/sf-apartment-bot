@@ -20,14 +20,14 @@ import requests
 import yaml
 
 from . import craigslist, email_alerts, live, managers, photos
-from .evaluate import decide, evaluate, recheck, restate, same_unit, share, share_by_building
+from .evaluate import decide, different_unit, evaluate, recheck, restate, same_unit, share, share_by_building
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "state.json"
 LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
 MIN_GAP = 40        # minutes; GitHub is asked to start 3x an hour because it skips some
-RULES_VERSION = 8   # raise after changing the filters in the code (config.yaml changes are noticed)
+RULES_VERSION = 9   # raise after changing the filters in the code (config.yaml changes are noticed)
 
 
 class Seen(dict):
@@ -155,6 +155,9 @@ def main(argv=None):
     elif not last or datetime.fromisoformat(last).date() != now.date():
         # Once a day, look again at places turned down for something the owner may have changed.
         state["seen"] = {k: v for k, v in state["seen"].items() if k in listings or not second_look(k, v)}
+    for l in listings.values():  # blank spacer images saved from emails by an earlier version
+        if l.get("from_email"):
+            l["images"] = [u for u in l.get("images") or [] if email_alerts.real_photo(u)]
     # ---- drop listings that were taken down ----
     gone = live.find_gone(listings.values(), now, state.get("craigslist_ok"), state.get("managers_ok"), cfg["neighborhoods"])
     for i, l in listings.items():  # prices and details may have changed
@@ -208,6 +211,8 @@ def main(argv=None):
     for l in newest_emails(from_emails, cfg["search"]["min_price"]):
         if l["id"] in listings and l["price"]:
             prices[l["id"]] = l["price"]
+            if l["images"]:
+                listings[l["id"]]["images"] = l["images"]
             listings[l["id"]].pop("price_to", None)
             if l.get("price_to"):
                 listings[l["id"]]["price_to"] = l["price_to"]
@@ -240,17 +245,19 @@ def main(argv=None):
                 remember_photos(l, known_photos, photo_session)
     new.sort(key=lambda l: not l.get("trusted"))  # managers first: theirs are the originals
     for l in new:
-        evaluate(l, cfg, fps)
+        others = {k: v for k, v in fps.items() if not different_unit(l, listings.get(v.get("id")))}
+        evaluate(l, cfg, others)
         # A vague "western addition" label gets a second look once the address is on the map.
         if (l["status"] != "excluded" or l["exclude_reason"].startswith("in ")) and find_on_map(l, session):
             l.pop("exclude_reason", None)
             decide(l, cfg)
         if photos.Image and l["status"] != "excluded":
             remember_photos(l, known_photos, photo_session)
-            match = photos.compare(l, known_photos[l["id"]]["hashes"], known_photos)
+            match = photos.compare(l, known_photos[l["id"]]["hashes"],
+                                   {k: v for k, v in known_photos.items() if not different_unit(l, listings.get(k))})
             if match and match[0] == "copied":
                 l["copied_photos"] = match[1:]
-                evaluate(l, cfg, fps)
+                evaluate(l, cfg, others)
             elif match:
                 l["status"], l["exclude_reason"] = "excluded", f"same photos and price as a listing from {match[1]}"
         twin = l["status"] != "excluded" and same_unit(l, listings.values())

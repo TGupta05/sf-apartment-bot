@@ -19,6 +19,12 @@ ALIASES = {
     "japantown": ["japantown", "japan town", "j-town"],
     "mission": ["mission district", "mission dolores", "inner mission", "liberty hill", "the mission", "mission"],
     "potrero hill": ["potrero hill", "potrero", "portrero"],
+    # Craigslist files UCSF, Presidio Heights and Twin Peaks under the same labels as these.
+    "inner sunset": ["inner sunset"],
+    "bernal heights": ["bernal"],
+    "lower pac heights": ["lower pac heights", "lower pac hts", "lower pacific heights", "lower pacific hts", "lower pac"],
+    "laurel heights": ["laurel hts", "laurel heights", "laurel village"],
+    "diamond heights": ["diamond hts", "diamond heights"],
 }
 
 # Rough (south, north, west, east) boxes. Approximate on purpose: they are only
@@ -35,6 +41,11 @@ BOXES = {
     "noe valley": (37.7420, 37.7570, -122.4420, -122.4200),
     "mission": (37.7480, 37.7700, -122.4265, -122.4050),
     "potrero hill": (37.7490, 37.7680, -122.4050, -122.3880),
+    "inner sunset": (37.7540, 37.7660, -122.4775, -122.4560),  # 19th Avenue to Mount Sutro, Lincoln to Noriega
+    "bernal heights": (37.7325, 37.7482, -122.4245, -122.4050),  # south of Cesar Chavez
+    "lower pac heights": (37.7835, 37.7897, -122.4470, -122.4262),  # Geary to California, Presidio Avenue to Laguna
+    "laurel heights": (37.7815, 37.7890, -122.4592, -122.4465),  # Geary to California, Arguello to Presidio Avenue
+    "diamond heights": (37.7370, 37.7480, -122.4480, -122.4395),
 }
 
 # NoPa beside the Panhandle, west to Stanyan; and Alamo Square, north to McAllister.
@@ -45,7 +56,7 @@ MORE_BOXES = [("nopa", (37.7710, 37.7772, -122.4545, -122.4470)),
 NEARBY_KM = 0.1  # the boxes are rough, so a place within about a block of one still counts
 
 # Labels next door to a wanted neighborhood: worth opening to check the map pin.
-ADJACENT = ["inner sunset", "ucsf", "pacific heights", "bernal"]
+ADJACENT = ["sunset", "ucsf", "pacific heights", "bernal", "richmond", "presidio", "twin peaks", "glen park"]
 
 # Craigslist area names that are clearly NOT wanted; skipped without opening.
 KNOWN_OTHER = [
@@ -95,11 +106,11 @@ BLOCKED_WORDS = {
 BLOCKED_AREAS = {
     "soma": [(37.7940, -122.3945), (37.7752, -122.4192), (37.7699, -122.4178), (37.7699, -122.4050),
              (37.7765, -122.3945), (37.7795, -122.3880), (37.7880, -122.3870)],
-    "civic center": [(37.7752, -122.4192), (37.7752, -122.4214), (37.7782, -122.4216), (37.7790, -122.4240), (37.7825, -122.4245), (37.7832, -122.4165),
+    "civic center": [(37.7752, -122.4192), (37.7752, -122.4214), (37.7782, -122.4216), (37.7790, -122.4224), (37.7825, -122.4231), (37.7832, -122.4165),
                      (37.7800, -122.4130)],
     "tenderloin": [(37.7800, -122.4130), (37.7832, -122.4165), (37.7828, -122.4222), (37.7875, -122.4230),
                    (37.7890, -122.4110), (37.7848, -122.4070)],
-    "western addition": [(37.7740, -122.4390), (37.7740, -122.4245), (37.7825, -122.4245), (37.7825, -122.4223),
+    "western addition": [(37.7740, -122.4390), (37.7740, -122.4245), (37.7790, -122.4224), (37.7825, -122.4231), (37.7825, -122.4223),
                          (37.7862, -122.4229), (37.7862, -122.4268), (37.7845, -122.4405)],
 }
 

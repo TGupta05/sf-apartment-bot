@@ -27,6 +27,9 @@ ONSITE = r"(laundry|w/?d|washers?\s*(/|&|and)\s*dryers?)\s*(is |are )?(located )
 ONSITE += r"|(laundry|w/?d|washers?\s*(/|&|and)\s*dryers?)\s*[:\-]\s*(located )?(in|on)[\s-]*(the )?(bldg|building|site|premises|garage|basement)|laundry (area|room)? ?(is )?located in the (garage|basement|building)|(shared|communal|coin[\s-]*op\w*)\s+(w/?d\b|washer|dryer)"
 NO_LAUNDRY = r"no laundry|no (washer|w/d)\b"
 LAUNDRY_ELSEWHERE = r"laundry[^.\n]{0,25}\b(blocks?|away|nearby|near by|across|around the corner|down the street)\b"
+# "On-site laundry just a few blocks from the park" is laundry in the building.
+IN_BUILDING = r"\b(on[\s-]*site|shared|communal|common[\s-]*area|in[\s-]*building)\s+(coin[\s-]*(op\w*)?\s*)?(laundry|washer|w/d)|(laundry|w/d|washers?\s*(/|&|and)\s*dryers?)\s*:?\s*(is |are )?(located )?((in|on)[\s-]*(the )?(bldg|building|site|premises|garage|basement)|shared|common|downstairs)\b|coin[\s-]*op\w*\s*(is |are )?(downstairs|in the (garage|basement|building))"
+NOT_IN_UNIT = r"\b(no|not|without|isn't|doesn't)( have)?( an?y?)? (in[\s-]*unit (laundry|w/?d|washer(\s*(/|&|and)\s*dryer)?)|(laundry|w/?d|washer(\s*(/|&|and)\s*dryer)?) (is )?(in|inside)[\s-]*(the |your )?(unit|apartment))"
 HOOKUPS = r"(w/?d|washer\s*(/|&|and)\s*dryer|laundry)\s*hook[\s-]*ups?"
 
 
@@ -35,21 +38,28 @@ def laundry(listing):
         return listing["facts"]["laundry"]  # stated in a field on the manager's site
     attrs = " | ".join(listing.get("attrs", []))
     text = listing.get("title", "") + "\n" + listing.get("body", "")
-    text = re.sub(r"\b(no|not) in[\s-]*unit (laundry|w/?d|washer)|" + HOOKUPS, " ", text, flags=re.I)  # hookups: worth asking
+    text = re.sub(r"\bw\s?[&+]\s?d\b", "w/d", text.replace("\u2019", "'"), flags=re.I)
+    not_in_unit = _has(NOT_IN_UNIT, text)
+    text = re.sub(NOT_IN_UNIT + "|" + HOOKUPS, " ", text, flags=re.I)  # says nothing about the building: worth asking
     if "w/d in unit" in attrs or _has(IN_UNIT, text):
         return "yes"
+    if _has(IN_BUILDING, re.sub(r"\bno laundry\b[^.\n]*", " ", text, flags=re.I)):
+        return "onsite"
     outside = _has(LAUNDRY_ELSEWHERE + r"|(?<!no )(?<!no more )laundromat", text)  # laundry outside the building is no laundry
     text = re.sub(LAUNDRY_ELSEWHERE, " ", text, flags=re.I)
     if _has(NO_LAUNDRY, attrs):
         # Some posters tick "no laundry on site" and then describe the laundry room.
-        return "onsite" if _has(ONSITE, text) and not _has(NO_LAUNDRY, text) else "no"
+        if _has(NO_LAUNDRY, text):
+            return "no"
+        return "onsite" if _has(ONSITE, text) else "unknown" if _has(LISTED, text) else "no"
     if _has(r"laundry in bldg|laundry on site", attrs) or _has(ONSITE, re.sub(r"no laundry\b[^.\n]*", " ", text, flags=re.I)):
         return "onsite"
     if _has(NO_LAUNDRY, text):
         return "no"
     if _has(LISTED, text):
-        return "yes"
-    return "no" if outside else "unknown"
+        return "unknown" if not_in_unit else "yes"
+    # A laundromat nearby doesn't cancel out some other mention of laundry in the ad.
+    return "no" if outside and not _has(r"\blaundry\b|\bwashers?\b|\bdryers?\b", text) else "unknown"
 
 
 _SF_UNIT = r"(?:sq\.?\s*-?\s*f(?:ee|oo)?t\b|sqft\b|sf\b|square\s*-?\s*f(?:ee|oo)t|ft\s?2\b|ft²)"
@@ -72,7 +82,7 @@ def cats(listing):
         return listing["facts"]["cats"]
     attrs = " | ".join(listing.get("attrs", []))
     text = listing.get("title", "") + "\n" + listing.get("body", "")
-    said_no = _has(r"no (pets|cats|animals)|pets? (are )?not (allowed|permitted|accepted)|cats? (are )?not (allowed|permitted|accepted)|no pet policy|dogs only", text)
+    said_no = _has(r"no (pets|cats|animals)\b(?! (over|above|larger|bigger|fees?|deposit|rent)\b)|pets? (are )?not (allowed|permitted|accepted)|cats? (are )?not (allowed|permitted|accepted)|no pet policy|dogs only", text)
     cat_ok = "cats are ok" in attrs or _has(r"(?<!no )\bcats?:? *(are |is )?(ok|okay|allowed|welcome|friendly|considered|negotiable)|cat[\s-]*friendly|cats? only", text)
     if said_no:
         return "unknown" if cat_ok else "no"  # the ad contradicts itself, or bars other pets: ask
@@ -88,8 +98,11 @@ NO_PARKING = (
 )
 PARKING = (
     r"(garage|deeded|assigned|private|secured|gated|covered|off[\s-]*street|on[\s-]*site|tandem|independent|reserved?) parking"
-    r"|parking (is )?(space|spot|included|available|garage)|1[\s-]*car garage|\bgarage\b|\bcarport\b"
+    r"|parking (is )?(space|spot|included|available|garage)|\b(\d|one|two)[\s-]*car (garage|parking|driveway)|parking:?\s*(1|one|2|two|yes)\b|parking (can be |is |are )?(rented|for rent|for \$)|(free|driveway) parking|\bgarage\b|\bcarport\b"
 )
+
+
+NOT_INCLUDED = r"\bno (\w+ )?parking (is )?included|parking (is |are )?not included"  # may still be for rent: ask
 
 
 def parking_in(attrs, text):
@@ -104,7 +117,7 @@ def parking_in(attrs, text):
         return "yes"
     if _has(r"street parking", attrs) or _has(r"(?<!off-)(?<!off )street parking|parking:?\s*\n?\s*street\b", text):
         return "street"
-    if none or _has(NO_PARKING, text):
+    if none or _has(NO_PARKING, re.sub(NOT_INCLUDED, " ", text, flags=re.I)):
         return "no"
     return "unknown"
 
@@ -171,17 +184,18 @@ SUBLET = (
     r"\bsub[\s-]*(let|lease|letting|leasing)\b"
     r"|short[\s-]*term (rental|stay|sublet|housing|only)"
     r"|(month[\s-]*to[\s-]*month|short[\s-]*term) only"
-    r"|temporary (housing|rental)|corporate (housing|rental)"
+    r"|temporary (housing|rental)|corporate (housing|rental)(?! (is |are )?(ok|okay|welcome|considered))"
     r"|(?<!laundry )(?<!storage )(?<!bike )(?<!package )\broom (for rent|available)|private (bed)?room (to rent|in (a|an|my|our|the)? ?(\w+ )?(shared|house|home|apartment|flat|condo))|roommate (wanted|needed|replacement)|looking for (a )?roommate"
-    r"|\bshared (apartment|house|flat)\b|\b\d\s*[-\u2013]\s*\d\s*mo(nth)?s?\b(?! free)"  # "3-6 months", not "6-12 month lease"
+    r"|\bshared (apartment|house|flat)\b|\b\d\s*[-\u2013]\s*\d\s*mo(nth)?s?\b (lease|term|stay|rental|min|max|only)|\b(lease|term|stay|rent(al|ed)?|available)( is| of| for)?:? \d\s*[-\u2013]\s*\d\s*mo(nth)?s?\b(?! free)"  # "3-6 months", not "6-12 month lease"
 )
 
 
 # House rules like "Subletting is strictly prohibited" don't make it a sublet.
 _SUB = r"(sub[\s-]*(lets?|leases?|letting|leasing)|short[\s-]*term (rentals?|stays?|sublets?|leases?))"
 SUBLET_RULE = (
-    rf"\bno {_SUB}(\s*(or|and|/|,)\s*{_SUB})*"
+    rf"\b(no|not|never|cannot|can't|without)\b[^.\n]{{0,40}}?{_SUB}(\s*(or|and|/|,)\s*{_SUB})*"
     rf"|\b{_SUB}(\s*(or|and|/|,)\s*{_SUB})*\s+(is |are )?(strictly |absolutely )?(not (allowed|permitted|accepted)|prohibited|forbidden)"
+    rf"|\b(may|can) {_SUB}|\b{_SUB}[^.\n]{{0,40}}(approval|consent|permission)"
     rf"|(come across|encounter) (a |any )?{_SUB}(\s*(or|and|/)\s*{_SUB})*"
 )
 
@@ -198,10 +212,14 @@ def furnished(listing):
     if _has(r"unfurnished|furnished or unfurnished|optional(ly)? furnished|can be furnished", title + " " + body):
         return False
     if _has(r"(^| \| )furnished( \||$)", attrs):
+        if _has(r"furnished (units?|apartments?|homes?|options?) (are |also )?available|furnished or unf|furnished (is )?optional|furnished option", title + " " + body):
+            return "maybe"  # the building rents both kinds
         # The box is sometimes ticked by mistake: with no word of it in the ad, show it and ask.
         return True if _has(r"\bfurnish|\bfurniture", title + " " + body) else "maybe"
     if listing.get("from_email") and _has(r"\bfurnished\b", body):
         return True  # listed among the amenities
+    # "Photos are of a similar furnished unit" describes the pictures.
+    body = re.sub(r"[^.\n]*\b(photos?|pictures?|pics?|images?|staged|staging|virtual(ly)?|model|similar)\b[^.\n]*", " ", body, flags=re.I)
     return _has(r"furnished", title) or _has(r"(fully|beautifully|completely|newly|tastefully) furnished|comes furnished|furnished (apartment|unit|flat|home|rental)\b(?! available)", body)
 
 
@@ -408,8 +426,6 @@ def decide(listing, cfg):
         return exclude(f"in {area}")
     if not listing.get("neighborhood") and not listing.get("location_unknown"):
         return exclude("outside neighborhoods")
-    if listing.get("location_unknown"):
-        return exclude("location not stated")  # can't rule out a blocked area
     if s.get("exclude_furnished") and f["furnished"] is True:
         return exclude("furnished")
     if s.get("exclude_sublets") and f["sublet"]:
@@ -497,6 +513,27 @@ def same_address(a, b):
     return bool(a and b) and a[2] == b[2] and a[0] <= b[1] and b[0] <= a[1]
 
 
+def unit_of(l):
+    """The unit number an ad gives in its address, title or opening lines."""
+    unit = where(l)[1]
+    if not unit:
+        m = re.search(r"(?<!\w)#\s?([a-z]?-?\d+[a-z]?|[a-z])\b|\b(?:unit|apt\.?) #?([a-z]?-?\d+[a-z]?)\b", (l.get("title") or "") + "\n" + (l.get("body") or "")[:250], re.I)
+        unit = m and (m.group(1) or m.group(2)).lower().replace("-", "").lstrip("0")
+    return unit or None
+
+
+def different_unit(a, b):
+    """Two ads that can't be the same home, however alike: big buildings reuse photos and text."""
+    if not a or not b:
+        return False
+    if a.get("beds") and b.get("beds") and a["beds"] != b["beds"]:
+        return True
+    if a.get("sqft") and b.get("sqft") and abs(a["sqft"] - b["sqft"]) > 0.05 * a["sqft"]:
+        return True
+    u, v = unit_of(a), unit_of(b)
+    return bool(u and v and u != v)
+
+
 def same_unit(listing, known):
     """A listing from another site that is the same unit at the same price."""
     def words(l):
@@ -505,7 +542,7 @@ def same_unit(listing, known):
     at, unit = where(listing)
     title = words(listing)
     for other in known:
-        if other.get("source") == listing.get("source"):
+        if other.get("source") == listing.get("source") or different_unit(listing, other):
             continue
         if other.get("price") != listing.get("price"):
             # A price cut often shows on one site first: same address, headline and nearly the same rent.

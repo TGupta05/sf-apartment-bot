@@ -179,19 +179,13 @@ function fact(l, f) {
 
 function chips(l) {
   const c = [fact(l, "laundry"), fact(l, "cats")];
-  c.push([l.sqft ? `${l.sqft.toLocaleString()} sq ft` : "Sq ft not listed", ""]);
-  if (l.location_unknown) c.push(["Location? confirm", "warn"]);
-  if (!l.beds) c.push(["Beds not stated", "warn"]);
-  if (l.baths == null) c.push(["Baths not stated", "warn"]);
   c.push(fact(l, "parking"));
-  if (l.furnished === "maybe") c.push(["May be furnished, ask", "warn"]);
-  if (l.dishwasher) c.push(["Dishwasher", "good"]);
-  if (l.sunny) c.push(["Sunny", "good"]);
-  if (l.quiet) c.push(["Quiet / rear", "good"]);
-  if (l.noisy) c.push(["Maybe noisy", "warn"]);
-  c.push([l.source, ""]);
+  if (l.sqft) c.push([`${l.sqft.toLocaleString()} sq ft`, ""]);
   return el("div", { class: "chips" }, c.map(([t, k]) => el("span", { class: "chip " + k }, t)));
 }
+
+// The gray line under the title: where it was found, and anything unusual to ask about.
+const notes = l => [l.source, l.location_unknown && "location not stated", l.furnished === "maybe" && "may be furnished"];
 
 function toggleHidden(l) {
   const s = store.get("hidden");
@@ -205,10 +199,10 @@ const rent = l => "$" + (l.price || 0).toLocaleString() + (l.price_to > l.price 
 const safe = u => /^https?:\/\//i.test(u || "") ? u : "#";
 function card(l) {
   const hidden = store.get("hidden");
-  const beds = l.beds ? `${l.beds} bd` : "? bd", baths = l.baths ? ` · ${l.baths} ba` : "";
+  const beds = l.beds ? `${l.beds} bd` : "? bd", baths = ` · ${l.baths || "?"} ba`;
   const img = l.images && l.images[0]
     ? el("img", { src: safe(l.images[0]), alt: "", loading: "lazy", referrerpolicy: "no-referrer" })
-    : el("div", { class: "noimg" }, "No photo");
+    : el("div", { class: "noimg" }, l.image_count === 0 ? "No photos in the ad" : `Photos on ${l.source}`);
   return el("article", { class: "card" },
     el("a", { href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, img),
     el("div", { class: "body" },
@@ -216,7 +210,7 @@ function card(l) {
         el("span", { class: "price" }, rent(l)),
         el("span", { class: "meta" }, `${beds}${baths} · ${titleCase(l.neighborhood) || l.source}`)),
       el("a", { class: "title", href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, l.title || "(no title)"),
-      el("div", { class: "meta" }, [l.address, "found " + ago(l.first_seen)].filter(Boolean).join(" · ")),
+      el("div", { class: "meta" }, [l.address, ...notes(l), "found " + ago(l.first_seen)].filter(Boolean).join(" · ")),
       chips(l),
       l.body && el("details", {}, el("summary", {}, "Description"), el("p", {}, l.body)),
       el("div", { class: "actions" },
@@ -250,7 +244,7 @@ document.getElementById("showFilters").onclick = e => {
 const oneOf = (id, l) => !ticked[id] || ticked[id].includes(stated(l, id))
   || (stated(l, id) === "unknown" && ticked[id].includes(((l.likely || {})[id] || [])[0]));
 
-// An ad that leaves out its beds or baths is shown: its chip says so.
+// An ad that leaves out its beds or baths is shown, with a "?".
 const CHECKS = {
   beds: ["Beds", l => !val("beds") || !l.beds || l.beds >= +val("beds")],
   baths: ["Baths", l => !val("baths") || l.baths == null || l.baths >= +val("baths")],
@@ -384,9 +378,9 @@ function mini(l) {
     l.images && l.images[0] && el("a", link, el("img", { src: safe(l.images[0]), alt: "", referrerpolicy: "no-referrer" })),
     el("div", { class: "head" },
       el("span", { class: "price" }, rent(l)),
-      el("span", { class: "meta" }, `${l.beds || "?"} bd${l.baths ? ` · ${l.baths} ba` : ""}`)),
+      el("span", { class: "meta" }, `${l.beds || "?"} bd · ${l.baths || "?"} ba`)),
     el("a", { class: "title", ...link }, l.title || "(no title)"),
-    el("div", { class: "meta", style: "white-space: normal" }, [l.address, titleCase(l.neighborhood)].filter(Boolean).join(" · ")),
+    el("div", { class: "meta", style: "white-space: normal" }, [l.address, titleCase(l.neighborhood), ...notes(l)].filter(Boolean).join(" · ")),
     l.approx && el("div", { class: "meta" }, "General area only: the ad gives no address"),
     chips(l),
     el("div", { class: "actions" }, el("button", { onclick: () => toggleHidden(l) }, store.get("hidden")[l.id] ? "Unhide" : "Hide")));

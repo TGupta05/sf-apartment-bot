@@ -51,7 +51,16 @@ def search(session, cfg):
         else:
             found.update((i["id"], i) for i in page)
         time.sleep(PAUSE)
+    # Some posters leave the bedroom box at 0 on a "1BR" or "2 bedroom" ad.
+    for i in search_range(session, {**s, "min_bedrooms": 0, "max_bedrooms": 0}, s.get("min_price", 0), s["max_price"]):
+        if beds_in_title(i.get("title")) >= s["min_bedrooms"]:
+            found.setdefault(i["id"], i)
     return list(found.values())
+
+
+def beds_in_title(title):
+    m = re.search(r"\b([1-6])\s*-?\s*(?:br|bd|bed(?:room)?s?)\b", title or "", re.I)
+    return int(m.group(1)) if m else 0
 
 
 def search_range(session, s, lo, hi):
@@ -61,6 +70,8 @@ def search_range(session, s, lo, hi):
         "max_price": hi,
         "sort": "date",
     }
+    if "max_bedrooms" in s:
+        params["max_bedrooms"] = s["max_bedrooms"]
     if s["min_bathrooms"] >= 2:  # otherwise ads that don't state baths would be lost
         params["min_bathrooms"] = int(s["min_bathrooms"])
     html = _get(session, SEARCH, params=params)
@@ -180,9 +191,29 @@ def place_pin(session, item, wanted):
         item["lat"] = item["lon"] = None
 
 
+def look_again(session, item, wanted):
+    """Before an ad is turned down for its location: some pins are left over from another ad,
+    and a pin in the middle of a zip code doesn't say where the place is."""
+    area = item["area_text"].lower()
+    nearby = any(a in area for a in nh.ADJACENT)
+    if (nh.is_known_other(area) and not nearby) or re.search(r"\b(outer|central) (richmond|sunset)\b|parkside|ocean beach", item["title"], re.I):
+        return
+    street = re.match(r"\d{1,5}\s+\w+[^,]*?(?=\s+near\b|\s*[-,#]|$)", item.get("address") or "")
+    if street and not item["approx"]:
+        lat, lon = geocode(session, f"{street.group(0)}, San Francisco, CA")
+        name = nh.from_coords(lat, lon, wanted)
+        if name and nh.km_from(item["lat"], item["lon"], name) > 0.05:
+            item["lat"], item["lon"], item["neighborhood"] = lat, lon, name
+    elif item["approx"] and not (nh.is_known_other(item["title"]) and not nearby):
+        lat, lon = item["lat"], item["lon"]
+        # Shown as "location not stated" unless the zip code is nowhere near.
+        item["location_unknown"] = lat is None or min(nh.km_from(lat, lon, n) for n in wanted if n in nh.BOXES) <= 0.7
+
+
 def fetch_details(session, item, wanted):
     page = parse_page(_get(session, item["url"]))
     page["price"] = page["price"] or item.get("price")
+    page["beds"] = page["beds"] or beds_in_title(item["title"]) or page["beds"]
     item.update(page)
     place_pin(session, item, wanted)
     if not item.get("neighborhood"):
@@ -190,12 +221,15 @@ def fetch_details(session, item, wanted):
             nh.from_text(item["address"], wanted)
             or (nh.from_coords(item["lat"], item["lon"], wanted) if not (item["approx"] and nh.is_known_other(item["area_text"])) else None)
         )
+    if not item["neighborhood"]:
+        look_again(session, item, wanted)
     return item
 
 
 def refresh(session, l, html, wanted):
     """Bring a listing found earlier up to date with its ad: owners change prices and details."""
     page = parse_page(html)
+    page["beds"] = page["beds"] or beds_in_title(l.get("title")) or page["beds"]
     if not page["body"] or not page["price"]:
         return
     moved = "approx" not in l or page["address"] != l.get("address")
