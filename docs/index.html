@@ -167,8 +167,13 @@ const FACTS = {
   cats: { yes: ["Cats OK", "good"], no: ["No cats", "bad"], unknown: ["Cats not stated", "warn"] },
   parking: { yes: ["Parking", "good"], street: ["Street parking only", ""], no: ["No parking", ""], unknown: ["Parking not stated", "warn"] },
 };
-function fact(l, f) {
+// The ad's own word, or what another ad for the same home says.
+function stated(l, f) {
   const guess = (l.likely || {})[f], said = l[f] || "unknown";
+  return said === "unknown" && guess && guess[2] ? guess[0] : said;
+}
+function fact(l, f) {
+  const guess = (l.likely || {})[f], said = stated(l, f);
   return said === "unknown" && guess && FACTS[f][guess[0]] ? [`Likely: ${FACTS[f][guess[0]][0]}`, "warn"] : FACTS[f][said] || FACTS[f].unknown;
 }
 
@@ -242,8 +247,8 @@ document.getElementById("showFilters").onclick = e => {
   document.getElementById("filterArrow").textContent = open ? "Hide" : "Show";
 };
 // A place that doesn't say counts as "Not stated", and also as what it likely has.
-const oneOf = (id, l) => !ticked[id] || ticked[id].includes(l[id] || "unknown")
-  || ((l[id] || "unknown") === "unknown" && ticked[id].includes(((l.likely || {})[id] || [])[0]));
+const oneOf = (id, l) => !ticked[id] || ticked[id].includes(stated(l, id))
+  || (stated(l, id) === "unknown" && ticked[id].includes(((l.likely || {})[id] || [])[0]));
 
 // An ad that leaves out its beds or baths is shown: its chip says so.
 const CHECKS = {

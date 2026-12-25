@@ -475,12 +475,12 @@ def test_facts_from_the_same_place_or_building():
     b = {"address": "642 Alvarado", "title": "y", "beds": 1, "laundry": "yes", "cats": "yes", "parking": "no"}
     c = dict(b, cats="no")
     share_by_building([a, b, c])
-    assert a["likely"] == {"laundry": ["yes", "building"], "parking": ["no", "building"]} and a["laundry"] == "unknown"  # cats: they disagree
+    assert a["likely"] == {"laundry": ["yes", "building", False], "parking": ["no", "building", False]} and a["laundry"] == "unknown"  # cats: they disagree
     share_by_building([a])
     assert a["likely"] == {}
     share(a, b, "Craigslist")
     share_by_building([a, c])
-    assert a["likely"]["cats"] == ["yes", "Craigslist"]
+    assert a["likely"]["cats"] == ["yes", "Craigslist", False]
 
 
 def test_second_look_leaves_far_away_ads_alone():
@@ -547,3 +547,21 @@ def test_ad_that_replaces_its_email_stays_up(tmp_path, monkeypatch):
     assert [(l["id"], l["first_seen"]) for l in got] == [("cl:1", before)]
     monkeypatch.setattr(live, "_check_site", lambda *a: {})
     assert live.find_gone(got, now, stamp) == {}
+
+
+def test_one_building_written_differently():
+    from bot.evaluate import same_unit, share_by_building, where
+    at = lambda **k: where(k)
+    assert at(address="405-413 Laguna St #2B, San Francisco, CA") == ((405, 413, "laguna"), "2b")
+    assert at(address="1010 16th St #S-402")[1] == "s402" and at(address="158A Clinton Park #158A")[0] == (158, 158, "clinton")
+    assert at(title="Rhode Island Street - 1143-1145")[0] == (1143, 1145, "rhode")
+    assert at(title="Potrero 1010")[0] == (1010, 1010, "16th") and at(title="2 bedroom + office")[0] is None and at(title="3 Large rooms")[0] is None
+    assert [at(address=f"800 {s} St")[0][2] for s in ("Minnesota", "Carolina", "Bryant", "Broderick")] == ["minnesota", "carolina", "bryant", "broderick"]
+    assert at(address="4138-26th St near Noe")[0] == (4138, 4138, "26th") and at(address="4116 - 17th Street")[0] == (4116, 4116, "17th")
+    assert at(title="20 min to BART")[0] is None and at(title="10 minutes to downtown")[0] is None
+    z = {"source": "Zillow", "price": 5495, "beds": 2, "title": "405-413 Laguna St #2B", "address": "405-413 Laguna St #2B, San Francisco, CA"}
+    c = {"source": "Craigslist", "price": 5495, "beds": 2, "title": "EASY COMMUTE", "address": "409 Laguna St near Oak"}
+    assert same_unit(z, [c]) is c and same_unit(z, [{**c, "beds": 1}]) is None and same_unit(z, [{**c, "address": "421 Laguna St"}]) is None
+    h = {"source": "Zillow", "title": "1010 16th St #S-402", "address": "1010 16th St #S-402", "laundry": "unknown", "cats": "unknown", "parking": "unknown"}
+    share_by_building([h])
+    assert h["likely"]["laundry"] == ["yes", "building", False]

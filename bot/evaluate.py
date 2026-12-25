@@ -127,31 +127,44 @@ def restate(listing):
 UNCLEAR = ("laundry", "cats", "parking")
 
 
-def share(listing, other, why):
-    """Note what another ad says about something this one leaves out. It is kept apart
-    from the listing's own facts and shown as "likely"."""
+def share(listing, other, why, same_home=False):
+    """Note what another ad says about something this one leaves out. It is kept apart from
+    the listing's own facts and shown as "likely", or as a fact when it is the same home."""
     for f in UNCLEAR:
         if listing.get(f, "unknown") == "unknown" and other.get(f, "unknown") != "unknown":
-            listing.setdefault("likely", {})[f] = [other[f], why]
+            listing.setdefault("likely", {})[f] = [other[f], why, same_home]
+
+
+# What the larger buildings' own pages and listings say, for emails that say nothing.
+# Checked December 2026. (number, start of the street name) -> facts
+KNOWN_BUILDINGS = {
+    (325, "octavia"): {"laundry": "yes", "cats": "yes", "parking": "yes"},   # Avalon Hayes Valley
+    (1010, "16th"): {"laundry": "yes", "cats": "yes", "parking": "yes"},     # Potrero 1010
+    (1301, "16th"): {"laundry": "yes", "cats": "yes"},                       # Alta Potrero
+    (1699, "market"): {"laundry": "yes", "cats": "yes", "parking": "yes"},   # Ansel / The Rise
+    (2175, "market"): {"laundry": "yes", "cats": "yes", "parking": "yes"},
+    (2100, "market"): {"laundry": "yes"},
+    (2095, "bryant"): {"laundry": "yes", "cats": "yes", "parking": "yes"},   # The Fitzgerald
+    (1, "henry"): {"laundry": "yes", "cats": "yes", "parking": "yes"},       # One Henry Adams
+    (8, "octavia"): {"laundry": "yes"},                                      # condos: pets and parking vary
+}
+NAMED = {"avalon hayes valley": "325 Octavia St", "potrero 1010": "1010 16th St", "the fitzgerald": "2095 Bryant St",
+         "one henry adams": "1 Henry Adams St", "alta potrero": "1301 16th St"}
 
 
 def share_by_building(listings):
     """Places at the same street address usually have the same laundry, pet and parking rules."""
-    groups = {}
-    for l in listings:
-        key = unit_key(l)[0]
-        if key:
-            groups.setdefault(key[:2], []).append(l)
-    for group in groups.values():
-        for l in group:
-            for f in UNCLEAR:
-                likely = l.get("likely", {})
-                if l.get(f, "unknown") != "unknown" or (f in likely and likely[f][1] != "building"):
-                    continue
-                said = {o[f] for o in group if o is not l and o.get(f, "unknown") != "unknown"}
-                likely.pop(f, None)
-                if len(said) == 1:
-                    l.setdefault("likely", {})[f] = [said.pop(), "building"]
+    listings = [(l, where(l)[0]) for l in listings]
+    for l, at in listings:
+        for f in UNCLEAR:
+            likely = l.get("likely", {})
+            if not at or l.get(f, "unknown") != "unknown" or (f in likely and likely[f][1] != "building"):
+                continue
+            likely.pop(f, None)
+            said = {o[f] for o, there in listings if o is not l and o.get(f, "unknown") != "unknown" and same_address(at, there)}
+            said = said or {facts[f] for (n, street), facts in KNOWN_BUILDINGS.items() if f in facts and same_address(at, (n, n, street))}
+            if len(said) == 1:
+                l.setdefault("likely", {})[f] = [said.pop(), "building", False]
 
 
 SUBLET = (
@@ -454,14 +467,34 @@ def rank(listing, cfg):
 
 # ---------- the same unit on two sites ----------
 
-def unit_key(listing):
-    """(street number, street name, beds) from the address or title, plus the unit number."""
-    for text in (listing.get("address"), listing.get("title")):
-        m = re.search(r"\b(\d{2,5})\s+((?:\d+(?:st|nd|rd|th))|[a-z]{3,})", text or "", re.I)
-        if m and not re.match(r"(bed|bath|sq|unit|month|car|min|block|feet|story|bd|br)", m.group(2), re.I):
-            u = re.search(r"(?:#|\bunit\s*|\bapt\.?\s*)\s*#?([a-z]?\d+[a-z]?|[a-z])\b", text, re.I)
-            return (m.group(1), m.group(2).lower(), listing.get("beds")), (u.group(1).lower().lstrip("0") if u else None)
+NOT_A_STREET = r"(bed(room)?s?|bath(room)?s?|bds?|brs?|ba|sq|sqft|square|units?|months?|mos?|cars?|mins?|minutes?|blocks?|feet|foot|story|stories|weeks?|days?|years?|yrs?|large|big|huge|private|full|new|open|levels?|decks?|parking|miles?|hours?|and|for|the)\b"
+
+
+def where(listing):
+    """((lowest number, highest number, street name), unit number) from the address or title.
+    Sites write one building differently: "409 Laguna St", "405-413 Laguna St", "158A Clinton Park"."""
+    title = listing.get("title") or ""
+    for text in (listing.get("address"), NAMED.get(title.lower().strip()), title):
+        text = text or ""
+        m = re.search(r"\b(\d{1,5})[a-z]?(?:\s*[-\u2013]\s*(\d{1,5})[a-z]?)?[\s-]+(\d+(?:st|nd|rd|th)\b|[a-z]{3,})", text, re.I)
+        # "Rhode Island Street - 1143-1145"
+        back = re.match(r"([a-z]{3,})[a-z ]*\s-\s(\d{1,5})(?:\s*-\s*(\d{1,5}))?$", text.strip(), re.I)
+        if back:
+            low, high, street = back.group(2), back.group(3), back.group(1)
+        elif m and not re.match(NOT_A_STREET, m.group(3), re.I) and (len(m.group(1)) > 1 or text is not title):
+            low, high, street = m.groups()
+        else:
+            continue
+        low, high = int(low), int(high or low)
+        if not low <= high <= low + 60:
+            high = low
+        u = re.search(r"(?:#|\bunit\b\s*|\bapt\b\.?\s*)\s*#?([a-z]?-?\d+[a-z]?|[a-z])\b", text, re.I)
+        return (low, high, street.lower()), (u.group(1).lower().replace("-", "").lstrip("0") if u else None)
     return None, None
+
+
+def same_address(a, b):
+    return bool(a and b) and a[2] == b[2] and a[0] <= b[1] and b[0] <= a[1]
 
 
 def same_unit(listing, known):
@@ -469,7 +502,7 @@ def same_unit(listing, known):
     def words(l):
         return re.sub(r"[^a-z0-9]+", " ", (l.get("title") or "").lower()).strip()
 
-    key, unit = unit_key(listing)
+    at, unit = where(listing)
     title = words(listing)
     for other in known:
         if other.get("source") == listing.get("source"):
@@ -477,16 +510,14 @@ def same_unit(listing, known):
         if other.get("price") != listing.get("price"):
             # A price cut often shows on one site first: same address, headline and nearly the same rent.
             close = abs((other.get("price") or 0) - (listing.get("price") or 0)) <= 0.05 * (listing.get("price") or 0)
-            if close and key and unit_key(other)[0] == key and len(title) >= 25 and words(other)[:25] == title[:25]:
+            if close and same_address(at, where(other)[0]) and other.get("beds") == listing.get("beds") and len(title) >= 25 and words(other)[:25] == title[:25]:
                 return other
             continue
         # Same headline, e.g. "Sunny flat with yard" / "Sunny flat with yard ~ J.Wavro"
         a, b = sorted((title, words(other)), key=len)
         if len(a) >= 25 and b.startswith(a) and other.get("beds") == listing.get("beds"):
             return other
-        if not key:
-            continue
-        k2, u2 = unit_key(other)
-        if k2 == key and (unit is None or u2 is None or unit == u2):
+        there, u2 = where(other)
+        if same_address(at, there) and other.get("beds") == listing.get("beds") and (unit is None or u2 is None or unit == u2):
             return other
     return None

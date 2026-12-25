@@ -256,12 +256,12 @@ def main(argv=None):
         twin = l["status"] != "excluded" and same_unit(l, listings.values())
         if twin and twin.get("from_email") and not l.get("from_email"):
             # The ad itself says more than the email did, so it takes the email's place.
-            share(l, twin, twin["source"])
+            share(l, twin, twin["source"], same_home=True)
             l["found_first"] = twin["first_seen"]
             seen[twin["id"]] = {"at": stamp, "status": "excluded", "why": f"already found on {l['source']}"}
             del listings[twin["id"]]
         elif twin:
-            share(twin, l, l["source"])
+            share(twin, l, l["source"], same_home=True)
             l["status"], l["exclude_reason"] = "excluded", f"already found on {twin['source']}"
         counts[l["status"]] = counts.get(l["status"], 0) + 1
         seen[l["id"]] = {"at": stamp, "status": l["status"], "why": l.get("exclude_reason")}
@@ -297,6 +297,16 @@ def main(argv=None):
     state["photos"] = {k: v for k, v in known_photos.items() if k in listings}
     state["fingerprints"] = {k: v for k, v in fps.items() if v.get("at", stamp) >= cutoff}
 
+    # An emailed place whose own ad is also here: the ad says more, so it stays.
+    for l in [l for l in listings.values() if l.get("from_email")]:
+        ad = same_unit(l, [o for o in listings.values() if not o.get("from_email")])
+        if ad:
+            share(ad, l, l["source"], same_home=True)
+            ad["first_seen"] = min(ad["first_seen"], l["first_seen"])
+            seen[l["id"]] = {"at": stamp, "status": "excluded", "why": f"already found on {ad['source']}"}
+            state["seen"][l["id"]] = seen[l["id"]]
+            del listings[l["id"]]
+            print(f"  same  {l['price']} {l['title'][:40]}: already found on {ad['source']}")
     share_by_building(listings.values())
     state["last_run"] = stamp
     save_json(STATE, state)
