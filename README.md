@@ -4,7 +4,7 @@ Every hour from 7am to 9pm Pacific, this bot:
 
 1. Collects new SF listings from **Craigslist** and **MLSListings** (places listed by brokers) and **39 property managers' own websites** (RentSFNow, J.Wavro, Gaetani, Structure, Chandler and others; see `property_managers` in `config.yaml`). It also reads saved-search alert emails from **Zillow, Trulia, HotPads, Zumper, PadMapper and Apartments.com**, because those sites block bots.
 2. Keeps the listings that are **1+ bedrooms, 1+ bathrooms and $4,500 to $10,000**, in Duboce Triangle, Lower Haight, Hayes Valley, Western Addition, Cole Valley, Castro, Noe Valley, NoPa, Haight-Ashbury, Japantown, Mission or Potrero Hill.
-3. Drops anything in **SoMa, Civic Center or the Tenderloin**, going by its map position first and the ad's wording second, plus anything that doesn't say where it is. Also drops anything that is **furnished, a sublet or short-term, a room share, or without any laundry**. On-site laundry and "no cats" places are kept and labeled, so the dashboard can filter them. A listing that doesn't mention laundry or cats is kept, but tagged **"confirm"** and ranked lower.
+3. Drops anything in **SoMa, Civic Center or the Tenderloin**, going by its map position first and the ad's wording second, plus anything that doesn't say where it is. Also drops anything that is **furnished, a sublet or short-term, a room share, or without any laundry**. On-site laundry and "no cats" places are kept and labeled, so the dashboard can filter them. A listing that doesn't mention laundry, cats or parking is kept and tagged **"not stated"**, or **"Likely: …"** when the same place's other ad, or another place in the building, says. Places turned down for something the owner may change are looked at again once a day.
 4. Can score listings for **scam or AI-generated** signs and hide the risky ones. This is **turned off**; set `enabled: true` under `scam_filter` in `config.yaml` to bring it back.
 5. Ranks listings higher for $6,000–7,000, parking, a dishwasher, sunlight and quiet or rear-facing units, and lower for street-facing or noisy ones.
 6. Updates the **dashboard**, a list and a map. It sends no alerts or emails.
@@ -43,7 +43,7 @@ Then turn on **instant** (or "as soon as possible") email alerts.
 | Zumper (also covers PadMapper) | Search → **Save search** → email alerts on |
 | Apartments.com | Search → **Save search** → email alerts on |
 
-The bot reads these emails every hour. The sites also send "deals" emails that ignore your filters, so the bot checks location, furnished, laundry and cats itself, and tags anything the email doesn't say as "confirm". Email layouts change sometimes. If a run log shows *"could not find listings in a … email"*, the parser for that site needs an update.
+The bot reads these emails every hour. The sites also send "deals" emails that ignore your filters, so the bot checks location, furnished, laundry and cats itself, and tags anything the email doesn't say as "not stated". Email layouts change sometimes. If a run log shows *"could not find listings in a … email"*, the parser for that site needs an update.
 
 ### 4. Dashboard
 1. Go to **Settings → Pages** and choose **Deploy from a branch**, branch `main`, folder `/docs`.

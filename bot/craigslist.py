@@ -33,6 +33,8 @@ def _price(text):
 
 
 STREET_ADDRESS = re.compile(r"\b(\d{1,5} (?:\w+ ){1,3}(?:St|Street|Ave|Avenue|Blvd|Way|Ter|Terrace|Pl|Place|Ct|Court|Dr|Rd|Ln))\b[^\n]{0,25}\s+San Francisco", re.I)
+BUDGET = 8 * 60  # seconds spent opening new ads per run; the rest wait for the next one
+FAR_CAP = 40  # ads labeled as another area, opened per run
 FULL = 250   # one results page stops at about 300 ads
 
 
@@ -216,12 +218,19 @@ def collect(cfg, already_seen, log=print):
     log(f"craigslist: {len(results)} results in search")
     if not results:
         raise RuntimeError("the search came back empty; its layout may have changed")
-    out = []
+    out, far, late, start = [], 0, 0, time.monotonic()
+    results.sort(key=lambda i: not worth_opening(i, wanted))
     for item in results:
         if item["id"] in already_seen:
             continue
         if not worth_opening(item, wanted):
-            already_seen[item["id"]] = {"skip": "outside neighborhoods"}
+            # Labeled as somewhere else, but some posters pick the wrong area: check the
+            # map pin too, a limited number per run. The rest wait for the next runs.
+            far += 1
+            if far > FAR_CAP:
+                continue
+        if time.monotonic() - start > BUDGET:
+            late += 1
             continue
         time.sleep(PAUSE)
         try:
@@ -232,5 +241,6 @@ def collect(cfg, already_seen, log=print):
             log(f"craigslist: could not read {item['url']}: {e}")
             continue
         out.append(item)
-    log(f"craigslist: {len(out)} new listings opened")
+    log(f"craigslist: {len(out)} new listings opened" + (f", {far - FAR_CAP} from other areas left for the next runs" if far > FAR_CAP else "")
+        + (f", {late} more left for the next run" if late else ""))
     return out

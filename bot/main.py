@@ -20,14 +20,14 @@ import requests
 import yaml
 
 from . import craigslist, email_alerts, live, managers, photos
-from .evaluate import decide, evaluate, recheck, restate_parking, same_unit
+from .evaluate import decide, evaluate, recheck, restate, same_unit, share, share_by_building
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "state.json"
 LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
 MIN_GAP = 40        # minutes; GitHub is asked to start 3x an hour because it skips some
-RULES_VERSION = 7   # raise after changing the filters in the code (config.yaml changes are noticed)
+RULES_VERSION = 8   # raise after changing the filters in the code (config.yaml changes are noticed)
 
 
 class Seen(dict):
@@ -72,6 +72,32 @@ def find_on_map(l, session):
         l["lat"], l["lon"] = managers.geocode(session, address)
         return l["lat"] is not None
     return False
+
+
+def in_range(l, search):
+    return bool(l["price"]) and l["price"] <= search["max_price"] and (l.get("price_to") or l["price"]) >= search["min_price"]
+
+
+def newest_emails(items, floor):
+    """One entry per place, from its newest email. A building's emails may each quote a
+    different unit, so when the newest is under the minimum, the higher rent is kept as a range."""
+    newest, top = {}, {}
+    for l in items:
+        newest[l["id"]] = l
+        top[l["id"]] = max(top.get(l["id"], 0), l.get("price_to") or l["price"] or 0)
+    for i, l in newest.items():
+        if l["price"] and (l.get("price_to") or l["price"]) < floor <= top[i]:
+            l["price_to"] = top[i]
+    return list(newest.values())
+
+
+SECOND_LOOK = ("doesn't fit", "not a home, or already taken", "under $", "over $", "no price", "too few", "no laundry", "furnished",
+               "sublet", "location not stated", "already found on", "repost of", "same photos")
+
+
+def second_look(key, v):
+    # RentSFNow units are reopened when their page changes; emails when their price does.
+    return key.startswith(("cl:", "mls:", "ri:", "ris:", "bd:", "af:", "jw:", "bp:")) and str(v.get("why") or v.get("skip")).startswith(SECOND_LOOK)
 
 
 def remember_photos(l, known, session):
@@ -124,10 +150,11 @@ def main(argv=None):
         state["seen"] = {k: v for k, v in state["seen"].items() if k in listings or v.get("skip") == "rented"}
         state["fingerprints"] = {k: v for k, v in state["fingerprints"].items() if v.get("id") in listings}
         state["rules"] = rules
-    if not state.get("parking_restated"):
         for l in listings.values():
-            restate_parking(l)
-        state["parking_restated"] = True
+            restate(l)
+    elif not last or datetime.fromisoformat(last).date() != now.date():
+        # Once a day, look again at places turned down for something the owner may have changed.
+        state["seen"] = {k: v for k, v in state["seen"].items() if k in listings or not second_look(k, v)}
     # ---- drop listings that were taken down ----
     gone = live.find_gone(listings.values(), now, state.get("craigslist_ok"), state.get("managers_ok"), cfg["neighborhoods"])
     for i, l in listings.items():  # prices and details may have changed
@@ -146,7 +173,8 @@ def main(argv=None):
         state["photos"] = {k: v for k, v in state.get("photos", {}).items() if k not in gone}
     print(f"still up: {len(listings)} listings ({len(gone)} removed)")
 
-    seen, fps = Seen(state["seen"]), state["fingerprints"]
+    # Only copies of a place that is on the dashboard count as reposts.
+    seen, fps = Seen(state["seen"]), {k: v for k, v in state["fingerprints"].items() if v.get("id") in listings}
 
     # ---- collect ----
     new = []
@@ -177,10 +205,15 @@ def main(argv=None):
         problems.append("the Zillow and Zumper emails")
 
     prices = {i: p for i, p in managers.PRICES.items() if p}
-    for l in {l["id"]: l for l in from_emails}.values():  # the newest email wins
+    for l in newest_emails(from_emails, cfg["search"]["min_price"]):
         if l["id"] in listings and l["price"]:
             prices[l["id"]] = l["price"]
-        if l["id"] not in seen:
+            listings[l["id"]].pop("price_to", None)
+            if l.get("price_to"):
+                listings[l["id"]]["price_to"] = l["price_to"]
+        # Turned down for its price before, but the price is in range now.
+        repriced = str((seen.get(l["id"]) or {}).get("why")).startswith(("under $", "over $", "no price")) and in_range(l, cfg["search"])
+        if l["id"] not in seen or repriced:
             new.append(email_alerts.place_listing(l, cfg["neighborhoods"], lambda a: managers.geocode(session, a), lambda n: managers.find_building(session, n)))
 
     for i, price in prices.items():
@@ -221,16 +254,26 @@ def main(argv=None):
             elif match:
                 l["status"], l["exclude_reason"] = "excluded", f"same photos and price as a listing from {match[1]}"
         twin = l["status"] != "excluded" and same_unit(l, listings.values())
-        if twin:
+        if twin and twin.get("from_email") and not l.get("from_email"):
+            # The ad itself says more than the email did, so it takes the email's place.
+            share(l, twin, twin["source"])
+            l["found_first"] = twin["first_seen"]
+            seen[twin["id"]] = {"at": stamp, "status": "excluded", "why": f"already found on {l['source']}"}
+            del listings[twin["id"]]
+        elif twin:
+            share(twin, l, l["source"])
             l["status"], l["exclude_reason"] = "excluded", f"already found on {twin['source']}"
         counts[l["status"]] = counts.get(l["status"], 0) + 1
         seen[l["id"]] = {"at": stamp, "status": l["status"], "why": l.get("exclude_reason")}
-        if l.get("fingerprint") and l["fingerprint"] not in fps:
+        if l["status"] == "excluded":
+            seen[l["id"]]["what"] = f"{l.get('price')} {l['title'][:60]}"  # to check later what was turned down
+        elif l.get("fingerprint") and l["fingerprint"] not in fps:
             fps[l["fingerprint"]] = {"id": l["id"], "price": l.get("price"), "neighborhood": l.get("neighborhood"), "at": stamp}
         if l["status"] == "excluded":
             print(f"  skip  {l.get('price')} {l.get('neighborhood')}: {l['exclude_reason']} | {l['title'][:60]}")
             continue
-        l["first_seen"] = stamp
+        l["first_seen"] = l.pop("found_first", stamp)
+        l["last_seen"] = stamp
         l["body"] = (l.get("body") or "")[:1500]
         l.pop("attrs", None)
         l.pop("facts", None)
@@ -254,6 +297,7 @@ def main(argv=None):
     state["photos"] = {k: v for k, v in known_photos.items() if k in listings}
     state["fingerprints"] = {k: v for k, v in fps.items() if v.get("at", stamp) >= cutoff}
 
+    share_by_building(listings.values())
     state["last_run"] = stamp
     save_json(STATE, state)
     save_json(LISTINGS, {

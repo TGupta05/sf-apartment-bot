@@ -58,6 +58,8 @@
   #hoodList label:first-child { margin-top: 6px; }
   details { font-size: 13px; color: var(--muted); }
   details p { white-space: pre-line; margin: 6px 0 0; color: var(--ink); max-height: 220px; overflow: auto; }
+  #held { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  #held button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
   .views { display: inline-flex; margin-left: auto; }
   .views button { border-radius: 0; }
   .views button:first-child { border-radius: 999px 0 0 999px; }
@@ -96,6 +98,7 @@
     .pick .menu { right: 0; }
     .menu label { padding: 11px 2px; font-size: 16px; }
     .menu input { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
+    #held button { min-height: 40px; padding: 0 13px; font-size: 14px; }
     .filters button { min-height: 42px; padding: 0 16px; font-size: 15px; }
     .meta { white-space: normal; }
     .head .meta { text-align: right; }
@@ -118,14 +121,15 @@
   <div class="filters" id="filters">
     <label>Beds <select id="beds"><option value="">Any</option><option value="1">1+</option><option value="2" selected>2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
     <label>Baths <select id="baths"><option value="">Any</option><option value="1" selected>1+</option><option value="1.5">1.5+</option><option value="2">2+</option></select></label>
-    <details class="pick" id="laundry"><summary>Laundry: <span></span></summary><div class="menu"><label><input type="checkbox" value="yes" checked> In-unit</label><label><input type="checkbox" value="onsite" checked> On-site</label><label><input type="checkbox" value="unknown"> Not stated</label></div></details>
-    <details class="pick" id="parking"><summary>Parking: <span></span></summary><div class="menu"><label><input type="checkbox" value="yes" checked> Yes</label><label><input type="checkbox" value="no"> No</label><label><input type="checkbox" value="unknown" checked> Not stated</label></div></details>
+    <details class="pick" id="laundry"><summary>Laundry: <span></span></summary><div class="menu"><label><input type="checkbox" value="yes" checked> In-unit</label><label><input type="checkbox" value="onsite" checked> On-site</label><label><input type="checkbox" value="unknown" checked> Not stated</label></div></details>
+    <details class="pick" id="parking"><summary>Parking: <span></span></summary><div class="menu"><label><input type="checkbox" value="yes" checked> Yes</label><label><input type="checkbox" value="street"> Street only</label><label><input type="checkbox" value="no"> No</label><label><input type="checkbox" value="unknown" checked> Not stated</label></div></details>
     <details class="pick" id="cats"><summary>Cats: <span></span></summary><div class="menu"><label><input type="checkbox" value="yes" checked> OK</label><label><input type="checkbox" value="no"> Not allowed</label><label><input type="checkbox" value="unknown" checked> Not stated</label></div></details>
     <label>Max $ <input id="max" type="number" step="250" min="0" placeholder="Any" value="8000"></label>
     <label>Min sq ft <input id="sqft" type="number" step="50" min="0" placeholder="Any"></label>
     <details class="pick" id="hoods"><summary>Neighborhoods: <span id="hoodCount">All</span></summary><div class="menu"><div><button id="hoodAll" type="button">All</button> <button id="hoodNone" type="button">None</button></div><div id="hoodList"></div></div></details>
     <label>Site <select id="site"><option value="">All</option></select></label>
   </div>
+  <div id="held"></div>
 </header>
 <section id="mapbox" hidden><div id="map"></div><p id="mapnote"></p></section>
 <main id="list"></main>
@@ -156,14 +160,26 @@ function ago(iso) {
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 }
 
+// What each answer is called. When an ad doesn't say, "likely" holds what the same place's
+// other ad, or its neighbors in the building, say.
+const FACTS = {
+  laundry: { yes: ["In-unit W/D", "good"], onsite: ["On-site laundry", ""], no: ["No laundry", "bad"], unknown: ["Laundry not stated", "warn"] },
+  cats: { yes: ["Cats OK", "good"], no: ["No cats", "bad"], unknown: ["Cats not stated", "warn"] },
+  parking: { yes: ["Parking", "good"], street: ["Street parking only", ""], no: ["No parking", ""], unknown: ["Parking not stated", "warn"] },
+};
+function fact(l, f) {
+  const guess = (l.likely || {})[f], said = l[f] || "unknown";
+  return said === "unknown" && guess && FACTS[f][guess[0]] ? [`Likely: ${FACTS[f][guess[0]][0]}`, "warn"] : FACTS[f][said] || FACTS[f].unknown;
+}
+
 function chips(l) {
-  const c = [];
-  c.push(l.laundry === "yes" ? ["In-unit W/D", "good"] : l.laundry === "onsite" ? ["On-site laundry", ""] : ["Laundry? confirm", "warn"]);
-  c.push(l.cats === "yes" ? ["Cats OK", "good"] : l.cats === "no" ? ["No cats", "bad"] : ["Cats? confirm", "warn"]);
+  const c = [fact(l, "laundry"), fact(l, "cats")];
   c.push([l.sqft ? `${l.sqft.toLocaleString()} sq ft` : "Sq ft not listed", ""]);
   if (l.location_unknown) c.push(["Location? confirm", "warn"]);
-  if (l.baths == null) c.push(["Baths? confirm", "warn"]);
-  c.push(l.parking === "yes" ? ["Parking", "good"] : l.parking === "no" ? ["No parking", ""] : ["Parking? confirm", "warn"]);
+  if (!l.beds) c.push(["Beds not stated", "warn"]);
+  if (l.baths == null) c.push(["Baths not stated", "warn"]);
+  c.push(fact(l, "parking"));
+  if (l.furnished === "maybe") c.push(["May be furnished, ask", "warn"]);
   if (l.dishwasher) c.push(["Dishwasher", "good"]);
   if (l.sunny) c.push(["Sunny", "good"]);
   if (l.quiet) c.push(["Quiet / rear", "good"]);
@@ -180,6 +196,7 @@ function toggleHidden(l) {
   render();
 }
 
+const rent = l => "$" + (l.price || 0).toLocaleString() + (l.price_to > l.price ? ` to $${l.price_to.toLocaleString()}` : "");
 const safe = u => /^https?:\/\//i.test(u || "") ? u : "#";
 function card(l) {
   const hidden = store.get("hidden");
@@ -191,7 +208,7 @@ function card(l) {
     el("a", { href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, img),
     el("div", { class: "body" },
       el("div", { class: "head" },
-        el("span", { class: "price" }, "$" + (l.price || 0).toLocaleString()),
+        el("span", { class: "price" }, rent(l)),
         el("span", { class: "meta" }, `${beds}${baths} · ${titleCase(l.neighborhood) || l.source}`)),
       el("a", { class: "title", href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, l.title || "(no title)"),
       el("div", { class: "meta" }, [l.address, "found " + ago(l.first_seen)].filter(Boolean).join(" · ")),
@@ -224,19 +241,38 @@ document.getElementById("showFilters").onclick = e => {
   e.currentTarget.setAttribute("aria-expanded", open);
   document.getElementById("filterArrow").textContent = open ? "Hide" : "Show";
 };
-const oneOf = (id, value) => !ticked[id] || ticked[id].includes(value || "unknown");
+// A place that doesn't say counts as "Not stated", and also as what it likely has.
+const oneOf = (id, l) => !ticked[id] || ticked[id].includes(l[id] || "unknown")
+  || ((l[id] || "unknown") === "unknown" && ticked[id].includes(((l.likely || {})[id] || [])[0]));
 
-function passes(l) {
-  const beds = val("beds"), baths = val("baths"), sqft = +val("sqft");
-  return !hoodsOff[l.neighborhood]
-    && (!beds || l.beds >= +beds)
-    && (!baths || l.baths >= +baths)
-    && oneOf("laundry", l.laundry)
-    && (l.price || 0) <= (+val("max") || Infinity)
-    && (!sqft || l.sqft >= sqft)
-    && (!val("site") || l.source === val("site"))
-    && oneOf("cats", l.cats)
-    && oneOf("parking", l.parking);
+// An ad that leaves out its beds or baths is shown: its chip says so.
+const CHECKS = {
+  beds: ["Beds", l => !val("beds") || !l.beds || l.beds >= +val("beds")],
+  baths: ["Baths", l => !val("baths") || l.baths == null || l.baths >= +val("baths")],
+  laundry: ["Laundry", l => oneOf("laundry", l)],
+  parking: ["Parking", l => oneOf("parking", l)],
+  cats: ["Cats", l => oneOf("cats", l)],
+  max: ["Max $", l => (l.price || 0) <= (+val("max") || Infinity)],
+  sqft: ["Min sq ft", l => !+val("sqft") || l.sqft >= +val("sqft")],
+  hoods: ["Neighborhoods", l => !hoodsOff[l.neighborhood]],
+  site: ["Site", l => !val("site") || l.source === val("site")],
+};
+const passes = l => Object.values(CHECKS).every(([, ok]) => ok(l));
+
+function turnOff(id) {
+  if (["laundry", "parking", "cats"].includes(id)) { for (const b of ticks(id)) b.checked = true; readTicks(); }
+  else if (id === "hoods") { for (const b of hoodBoxes()) b.checked = true; pickHoods(); }
+  else document.getElementById(id).value = "";
+  render();
+}
+
+// Which single filter is holding places back, and how many. Tapping one turns it off.
+function showHeld(open) {
+  const held = Object.entries(CHECKS).map(([id, [name, ok]]) =>
+    [id, name, open.filter(l => !ok(l) && Object.entries(CHECKS).every(([k, c]) => k === id || c[1](l))).length]).filter(h => h[2]).sort((a, b) => b[2] - a[2]);
+  document.getElementById("held").replaceChildren(...(held.length ? [
+    el("span", {}, `Showing ${open.filter(passes).length} of ${open.length}. Tap to turn off a filter:`),
+    ...held.map(([id, name, n]) => el("button", { type: "button", onclick: () => turnOff(id) }, `${name} +${n}`))] : []));
 }
 
 const newestFirst = (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || b.rank - a.rank;
@@ -244,6 +280,7 @@ const newestFirst = (a, b) => (b.first_seen || "").localeCompare(a.first_seen ||
 function render() {
   countFilters();
   const hidden = store.get("hidden");
+  showHeld(data.listings.filter(l => !hidden[l.id] && l.status !== "suspicious"));
   const inTab = (t, l) => t === "hidden" ? hidden[l.id] : !hidden[l.id] && TABS.find(x => x[0] === t)[2](l);
   const shown = data.listings.filter(passes);
   const nav = document.getElementById("tabs"); nav.replaceChildren();
@@ -341,7 +378,7 @@ function mini(l) {
   return el("div", { class: "mini" },
     l.images && l.images[0] && el("a", link, el("img", { src: safe(l.images[0]), alt: "", referrerpolicy: "no-referrer" })),
     el("div", { class: "head" },
-      el("span", { class: "price" }, "$" + (l.price || 0).toLocaleString()),
+      el("span", { class: "price" }, rent(l)),
       el("span", { class: "meta" }, `${l.beds || "?"} bd${l.baths ? ` · ${l.baths} ba` : ""}`)),
     el("a", { class: "title", ...link }, l.title || "(no title)"),
     el("div", { class: "meta", style: "white-space: normal" }, [l.address, titleCase(l.neighborhood)].filter(Boolean).join(" · ")),

@@ -215,7 +215,8 @@ def test_laundry_kinds():
     from bot.evaluate import laundry
     for text, want in (("In-unit washer/dryer", "yes"), ("Laundry on-site", "onsite"), ("Shared laundry room", "onsite"), ("Coin-op laundry", "onsite"),
                        ("Washer and dryer in the building", "onsite"), ("No in-unit laundry, but laundry in building", "onsite"),
-                       ("No laundry on site", "no"), ("W/D hookups", "no"), ("Hardwood floors", "unknown")):
+                       ("No laundry on site", "no"), ("W/D hookups", "unknown"), ("Near a laundromat", "no"), ("No more laundromat runs", "unknown"), ("Shared laundry room. Laundromat nearby", "onsite"), ("In-unit washer/dryer, near a laundromat", "yes"), ("Appliances: Dishwasher, washer/dryer, fridge", "yes"),
+                       ("In Home Washer and Dryer", "yes"), ("in-unit full-size washer/dryer", "yes"), ("a laundry area located in the garage", "onsite"), ("Washer/Dryer: In Building", "onsite"), ("Dishwasher, dryer rack", "unknown"), ("Hardwood floors", "unknown")):
         assert laundry({"title": "", "body": text}) == want, text
     assert laundry({"attrs": ["laundry in bldg"]}) == "onsite" and laundry({"attrs": ["no laundry on site"]}) == "no"
     l = run(title="2BR", body="Laundry on-site. Cats OK. " * 10)
@@ -309,17 +310,17 @@ def test_managers_that_only_allow_their_listings_page(monkeypatch):
 
 
 def test_parking_yes_no_or_not_stated():
-    from bot.evaluate import parking, restate_parking
-    for text, want in (("Garage parking available for $250", "yes"), ("*** No garage parking available; Street parking only. ***", "no"),
-                       ("GARAGE PARKING NOT AVAILABLE, STREET PARKING ONLY", "no"), ("No parking included", "no"), ("Parking\nStreet\nPets", "no"), ("Parking\nNo\nPets", "no"),
+    from bot.evaluate import parking, restate
+    for text, want in (("Garage parking available for $250", "yes"), ("*** No garage parking available; Street parking only. ***", "street"),
+                       ("GARAGE PARKING NOT AVAILABLE, STREET PARKING ONLY", "street"), ("No parking included", "no"), ("Parking\nStreet\nPets", "street"), ("Parking\nNo\nPets", "no"),
                        ("Motorcycle Parking", "unknown"), ("Sunny flat", "unknown"), ("On-Site Parking", "yes"), ("Covered Gated Parking Available", "yes"),
                        ("Off-street parking", "yes"), ("No parking included, but a garage spot can be rented", "yes"), ("Leased parking available nearby", "unknown")):
         assert parking({"title": "", "body": text}) == want, text
     assert parking({"title": "78 Buchanan/Parking/W+D"}) == "yes"
     assert parking({"attrs": ["no parking"]}) == "no" and parking({"attrs": ["attached garage"]}) == "yes"
-    for old, text, want in (("no", "Sunny flat", "unknown"), ("yes", "Sunny flat", "yes"), ("yes", "No garage parking available", "no")):
+    for old, text, want in (("unknown", "Street parking only", "street"), ("no", "Street parking only", "street"), ("no", "Sunny flat", "no"), ("yes", "Sunny flat", "yes")):
         l = {"title": "", "body": text, "parking": old}
-        restate_parking(l)
+        restate(l)
         assert l["parking"] == want
 
 
@@ -442,3 +443,107 @@ def test_price_change_out_of_range_does_not_stop_the_run(tmp_path, monkeypatch):
     monkeypatch.setattr(m.email_alerts, "collect", lambda *a, **k: [{**old, "price": 4400}])
     assert m.main(["--force"]) == 0
     assert json.loads(m.LISTINGS.read_text())["listings"] == []
+
+
+def test_unclear_or_contradicting_ads_are_not_a_no():
+    from bot.evaluate import cats, is_sublet, parking
+    for text, want in (("No dogs, cats ok", "yes"), ("No pets. Cats allowed with deposit", "unknown"), ("No pets", "no"), ("No cats or dogs", "no"),
+                       ("Pets considered", "yes"), ("Pets: negotiable", "yes"), ("Cats not allowed, Dogs not allowed", "no"), ("No cats allowed", "no")):
+        assert cats({"title": "", "body": text}) == want, text
+    assert cats({"title": "", "body": "Sorry, no pets", "attrs": ["cats are ok - purrr"]}) == "unknown"
+    assert parking({"title": "", "body": "Street parking only"}) == "street"
+    assert parking({"title": "", "body": "", "attrs": ["street parking"]}) == "street"
+    assert parking({"title": "", "body": "", "attrs": ["no parking"]}) == "no"
+    assert not is_sublet("6-12 month lease") and is_sublet("available 3-6 months")
+
+
+def test_building_price_ranges():
+    from bot.email_alerts import make_listing
+    from bot.main import in_range, newest_emails
+    l = make_listing("$4,092 to $6,530 \u00b7 1 Bed | 1 Bath The Fitzgerald Total Monthly Price View Listing", "https://zumper.com/x", "Zumper")
+    assert (l["price"], l["price_to"], l["title"]) == (4092, 6530, "The Fitzgerald")
+    s = {"min_price": 4500, "max_price": 10000}
+    assert in_range(l, s) and not in_range({"price": 4092}, s) and not in_range({"price": 11000, "price_to": 12000}, s)
+    # Two units of one building in two emails: the pricier one still fits.
+    got = newest_emails([{"id": "a", "price": 4781}, {"id": "a", "price": 4092}, {"id": "b", "price": 5695}, {"id": "b", "price": 5495}], 4500)
+    assert got == [{"id": "a", "price": 4092, "price_to": 4781}, {"id": "b", "price": 5495}]
+
+
+def test_facts_from_the_same_place_or_building():
+    from bot.evaluate import share, share_by_building
+    a = {"address": "642 Alvarado St", "title": "x", "beds": 2, "laundry": "unknown", "cats": "unknown", "parking": "unknown"}
+    b = {"address": "642 Alvarado", "title": "y", "beds": 1, "laundry": "yes", "cats": "yes", "parking": "no"}
+    c = dict(b, cats="no")
+    share_by_building([a, b, c])
+    assert a["likely"] == {"laundry": ["yes", "building"], "parking": ["no", "building"]} and a["laundry"] == "unknown"  # cats: they disagree
+    share_by_building([a])
+    assert a["likely"] == {}
+    share(a, b, "Craigslist")
+    share_by_building([a, c])
+    assert a["likely"]["cats"] == ["yes", "Craigslist"]
+
+
+def test_second_look_leaves_far_away_ads_alone():
+    from bot.main import second_look
+    assert second_look("cl:1", {"why": "no laundry"}) and second_look("mls:1", {"skip": "doesn't fit"})
+    assert not second_look("cl:1", {"skip": "outside neighborhoods"}) and not second_look("rsn:1", {"skip": "rented"}) and not second_look("zumper:1", {"why": "under $4,500"})
+
+
+def test_edges_and_contradictions():
+    from bot import neighborhoods as nh
+    from bot.evaluate import laundry
+    w = CFG["neighborhoods"]
+    assert nh.from_coords(37.7895155, -122.4313517, w) == "japantown"  # half a block outside the box
+    assert nh.from_coords(37.769428, -122.403979, w) == "potrero hill"  # 1 Henry Adams
+    assert nh.from_coords(37.790625, -122.427784, w) is None  # Lafayette Park
+    assert nh.from_coords(37.7785, -122.4205, w) is None  # Civic Center, next to Hayes Valley
+    tick = ["no laundry on site"]
+    assert laundry({"title": "", "body": "a convenient laundry area located in the garage", "attrs": tick}) == "onsite"
+    assert laundry({"title": "", "body": "Coin laundry one block away, wash and fold laundry service", "attrs": tick}) == "no"
+    assert laundry({"title": "", "body": "Coin laundry one block away"}) == "no"
+
+
+def test_ads_labeled_as_another_area_are_checked_by_their_pin(monkeypatch):
+    from bot import craigslist
+    ads = [{"id": f"cl:{i}", "url": "u", "title": "Flat", "area_text": "nob hill"} for i in range(50)] + [{"id": "cl:x", "url": "u", "title": "Flat", "area_text": "castro"}]
+    opened = []
+    monkeypatch.setattr(craigslist, "search", lambda *a: ads)
+    monkeypatch.setattr(craigslist, "PAUSE", 0)
+    monkeypatch.setattr(craigslist, "fetch_details", lambda s, item, w: opened.append(item["id"]))
+    seen = {}
+    craigslist.collect(CFG, seen, log=lambda *_: None)
+    assert opened[0] == "cl:x" and len(opened) == 1 + craigslist.FAR_CAP and not seen
+
+
+def test_furnished_box_alone_is_worth_asking():
+    from bot.evaluate import furnished
+    assert furnished({"title": "4BR Victorian", "body": "Freshly painted", "attrs": ["furnished"]}) == "maybe"
+    assert furnished({"title": "Flat", "body": "Furnishings included", "attrs": ["furnished"]}) is True
+    assert furnished({"title": "Flat", "body": "Unfurnished", "attrs": ["furnished"]}) is False
+    assert run(attrs=["furnished"])["status"] != "excluded"
+
+
+def test_ad_that_replaces_its_email_stays_up(tmp_path, monkeypatch):
+    import json
+    from bot import live, main as m
+    now = m.datetime.now(m.ZoneInfo("America/Los_Angeles"))
+    stamp, before = now.isoformat(timespec="minutes"), (now - m.timedelta(days=1)).isoformat(timespec="minutes")
+    mail = {"id": "zillow:1", "source": "Zillow", "url": "https://example.com", "title": "45 Ord Ct", "price": 5500, "beds": 1, "baths": 1.0,
+            "address": "45 Ord Ct, San Francisco, CA", "lat": 37.7640, "lon": -122.4400, "neighborhood": "castro", "body": "", "images": [],
+            "from_email": True, "first_seen": before, "last_seen": before, "laundry": "unknown", "cats": "yes", "parking": "unknown", "furnished": False,
+            "sublet": False, "scam_score": 0, "scam_reasons": [], "sqft": 560}
+    ad = {**{k: v for k, v in mail.items() if k not in ("from_email", "first_seen", "last_seen")}, "id": "cl:1", "source": "Craigslist", "attrs": ["w/d in unit"], "title": "Great 1BR"}
+    monkeypatch.setattr(m, "STATE", tmp_path / "state.json")
+    monkeypatch.setattr(m, "LISTINGS", tmp_path / "listings.json")
+    m.save_json(m.LISTINGS, {"listings": [mail]})
+    m.save_json(m.STATE, {"seen": {"zillow:1": {"at": before}}, "fingerprints": {}})
+    monkeypatch.setattr(m.email_alerts, "reread", lambda l, *a: l)
+    monkeypatch.setattr(m.email_alerts, "collect", lambda *a, **k: [])
+    monkeypatch.setattr(m.craigslist, "collect", lambda *a: [ad])
+    monkeypatch.setattr(m.managers, "collect", lambda *a: [])
+    monkeypatch.setattr(m.photos, "Image", None)
+    assert m.main(["--force"]) == 0
+    got = json.loads(m.LISTINGS.read_text())["listings"]
+    assert [(l["id"], l["first_seen"]) for l in got] == [("cl:1", before)]
+    monkeypatch.setattr(live, "_check_site", lambda *a: {})
+    assert live.find_gone(got, now, stamp) == {}

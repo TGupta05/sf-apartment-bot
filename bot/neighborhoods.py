@@ -39,7 +39,10 @@ BOXES = {
 
 # NoPa beside the Panhandle, west to Stanyan; and Alamo Square, north to McAllister.
 MORE_BOXES = [("nopa", (37.7710, 37.7772, -122.4545, -122.4470)),
-              ("nopa", (37.7710, 37.7786, -122.4365, -122.4320))]
+              ("nopa", (37.7710, 37.7786, -122.4365, -122.4320)),
+              ("potrero hill", (37.7680, 37.7699, -122.4050, -122.3970))]  # up to Division Street
+
+NEARBY_KM = 0.1  # the boxes are rough, so a place within about a block of one still counts
 
 # Labels next door to a wanted neighborhood: worth opening to check the map pin.
 ADJACENT = ["inner sunset", "ucsf", "pacific heights", "bernal"]
@@ -164,7 +167,10 @@ def from_coords(lat, lon, wanted):
             return name
     if "western addition" in wanted and _inside(lat, lon, BLOCKED_AREAS["western addition"]):
         return "western addition"  # last: its outline overlaps its neighbors
-    return None
+    if any(_inside(lat, lon, outline) for name, outline in BLOCKED_AREAS.items() if name not in wanted):
+        return None
+    km, name = min(((km_from(lat, lon, n), n) for n in wanted if n in BOXES), default=(9, None))
+    return name if km <= NEARBY_KM else None
 
 
 def settle(listing, wanted):

@@ -38,6 +38,7 @@ SITES = {
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()  # IMAP wants English names
 PRICE = re.compile(r"\$\s?(\d{1,2},?\d{3})(?!\d)")
+PRICE_RANGE = re.compile(r"\$\s?(\d{1,2},?\d{3})\s*(?:to|-|\u2013)\s*\$?\s?(\d{1,2},?\d{3})(?!\d)")
 BEDS = re.compile(r"(\d+)\s*(?:bd|bds|bed|beds|br|bedrooms?)\b", re.I)
 BATHS = re.compile(r"(\d+(?:\.\d)?)\s*(?:ba|bath|baths|bathrooms?)\b", re.I)
 ADDRESS = re.compile(r"\b\d{1,5}(?:\s+[A-Z0-9][A-Za-z0-9'.-]*){1,4}?\s+(?:St|Street|Ave|Avenue|Blvd|Way|Ter|Terrace|Pl|Place|Ct|Dr|Rd|Ln|Hwy|Plz|Aly)\b[^,\n$]*(?:,\s*[^,\n$]+)?(?:,\s*CA\s*\d{5})?")
@@ -58,7 +59,7 @@ def _clean_url(url):
 
 def _place(text):
     """Street address or building name on a listing card."""
-    t = re.sub(r"\$\s?[\d,]+(/mo)?", "|", re.sub(r"\s+", " ", text))  # "$6,295 251 San Jose Avenue"
+    t = re.sub(r"\$\s?[\d,]+(/mo)?(\s*(to|-|\u2013)\s*\$\s?[\d,]+)?", "|", re.sub(r"\s+", " ", text))  # "$6,295 251 San Jose Avenue"
     addr = ADDRESS.search(re.sub(r"\d+\s*(sq\.? ?ft|sqft)", "|", t, flags=re.I))
     m = re.search(r"\d\s*(?:ba|baths?|bathrooms?)\b(?:\s*\|\s*[\d,]+\s*sq\.?\s*ft)?\s*(.+?)"
                   r"(?:,?\s*San Francisco\b(?!,? San Francisco)|\s*Total Monthly Price|\s*View Listing|$)", t, re.I)
@@ -78,10 +79,12 @@ def make_listing(text, href, site, image=None):
     text = re.sub(r"\s+", " ", text).strip()
     prices = [int(p.replace(",", "")) for p in PRICE.findall(text)]
     prices = [p for p in prices if p >= 500]
+    span = PRICE_RANGE.search(text)
+    top = int(span.group(2).replace(",", "")) if span else None
     beds, baths, place = BEDS.search(text), BATHS.search(text), _place(text)
     # Links are often one-off tracking links, so the place identifies a listing.
     key = f"{place.lower()}|{beds.group(1) if beds else ''}" if place else _clean_url(href)
-    return {
+    item = {
         "id": f"{site.lower()}:" + hashlib.sha1(key.encode()).hexdigest()[:12],
         "source": site,
         "url": href,
@@ -97,6 +100,11 @@ def make_listing(text, href, site, image=None):
         "image_count": None,
         "from_email": True,
     }
+    if top and prices and top > min(prices):
+        item["price_to"] = top
+    if re.search(r"\|\s*Pets\b", text):  # Zillow's own tag
+        item["likely"] = {"cats": ["yes", "Zillow says pets are allowed"]}
+    return item
 
 
 def place_listing(item, wanted, geocode, find_building=None):
@@ -122,6 +130,8 @@ def place_listing(item, wanted, geocode, find_building=None):
 def reread(old, wanted, geocode, find_building=None):
     """A saved listing read again from its email text, after a change to the parser."""
     new = place_listing(make_listing(old["body"], old["url"], old["source"]), wanted, geocode, find_building)
+    old.pop("price_to", None)
+    old = {**old, **{k: new[k] for k in ("price_to", "likely") if k in new}}
     return {**old, **{k: new[k] for k in ("id", "title", "price", "beds", "baths", "address", "lat", "lon", "neighborhood", "location_unknown")}}
 
 

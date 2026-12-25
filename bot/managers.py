@@ -357,7 +357,7 @@ def rentalsinc(session, cfg, seen, name, _account=None):
 
 # ---------- RentSFNow ----------
 
-RSN_DAYS = 150  # look at units whose page changed this recently
+RSN_DAYS = 365  # look at units whose page changed this recently
 RSN_CAP = 80    # pages opened per run; a backlog carries over to the next run
 
 
@@ -447,13 +447,12 @@ def brownpatki(session, cfg, seen, name, _account=None):
 # ---------- MLSListings (rentals listed by brokers) ----------
 
 def mlslistings(session, cfg, seen, name, _account=None):
-    """Newest first; stops at the first page with nothing new. Only facts and a link
+    """Only facts and a link
     are kept, not the brokers' photos or descriptions, as the dashboard is public."""
     base = "https://www.mlslistings.com"
     url, total, out = f"{base}/search/result/city/San%20Francisco/rent", 0, []
     for page in range(2, 10):
         soup = BeautifulSoup(_get(session, url), "html.parser")
-        fresh = 0
         for c in soup.select(".listing-card"):
             a = c.select_one(".listing-address a[href]")
             if not a:
@@ -462,7 +461,6 @@ def mlslistings(session, cfg, seen, name, _account=None):
             uid = "mls:" + (c.get("data-target") or a["href"])
             if uid in seen:
                 continue
-            fresh += 1
             text = _text(c)
             if "for Rent" not in text or "Active" not in _text(c.select_one(".status-marker")):
                 seen[uid] = {"skip": "not a home, or already taken"}
@@ -499,7 +497,7 @@ def mlslistings(session, cfg, seen, name, _account=None):
                 item["facts"]["cats"] = cats
             out.append(item)
         more = soup.select_one(f'a[href*="/{page}?view=list"]')
-        if not fresh or not more:
+        if not more:
             break
         url = urljoin(base, more["href"])
         time.sleep(PAUSE)
