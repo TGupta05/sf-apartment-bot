@@ -515,7 +515,104 @@ def mlslistings(session, cfg, seen, name, _account=None):
     return total, out
 
 
-KINDS = {"mlslistings": mlslistings, "brownpatki": brownpatki, "appfolio": appfolio, "buildium": buildium, "jwavro": jwavro,
+# ---------- Big apartment buildings (one entry per bedroom count) ----------
+
+def _floors(name, prefix, url, building, address, units, cfg, **kw):
+    """One item per bedroom count, at its cheapest home in the price range. units: (beds, baths, rent, sqft)."""
+    low, high, out = cfg["search"].get("min_price", 0), cfg["search"]["max_price"], []
+    for beds in sorted({u[0] for u in units}):
+        homes = sorted((u for u in units if u[0] == beds and u[2]), key=lambda u: u[2])
+        if not homes:
+            continue
+        fits = [u for u in homes if low <= u[2] <= high]
+        _, baths, rent, sqft = (fits or homes)[0]
+        uid = f"{prefix}:{beds}br"
+        PRICES[uid] = rent
+        size = "Studio" if not beds else f"{beds} bedroom"
+        out.append(_item(name, uid, url, title=f"{building} ({size})", price=rent, beds=beds, baths=baths, address=address,
+                         attrs=[f"{int(sqft)} sqft"] if sqft else [], **kw))
+    return out
+
+
+GS_CITY = "https://www.greystar.com/homes-to-rent/us/ca/san-francisco"
+
+
+def greystar_units(page):
+    """(beds, baths, rent, sqft) of each open home, from the data inside a building's page."""
+    text = page.replace('\\"', '"')
+    m = re.search(r'"floorplans":(?=\[)', text)
+    n = re.search(r'"propertyUnits":(?=\[)', text)
+    if not m or not n:
+        return []
+    read = json.JSONDecoder().raw_decode
+    plans = {str(f["id"]): f for f in read(text[m.end():])[0]}
+    out = []
+    for u in read(text[n.end():])[0]:
+        f = plans.get(str(u.get("floorPlanId")))
+        if f and f.get("bedroomCount") is not None and u.get("minPrice"):
+            out.append((int(f["bedroomCount"]), f.get("bathroomCount"), int(u["minPrice"]), u.get("area")))
+    return out
+
+
+def greystar(session, cfg, seen, name, _account=None):
+    soup = BeautifulSoup(_get(session, GS_CITY), "html.parser")
+    places = {}
+    for a in soup.select('a[href*="/p_"]'):
+        m = re.search(r"\d+[^|]*?,\s*San Francisco,\s*CA\s*\d{5}", a.get_text(" | ", strip=True), re.I)
+        if m:
+            places.setdefault(a["href"], m.group(0))
+    out = []
+    for href, address in places.items():
+        spot = _item(name, "", "", address=address)
+        if not locate(session, spot, cfg):
+            continue
+        time.sleep(PAUSE)
+        try:
+            page = _get(session, "https://www.greystar.com" + href)
+        except requests.RequestException:
+            continue  # one building's page being down doesn't lose the others
+        d = BeautifulSoup(page, "html.parser")
+        photo = d.select_one('meta[property="og:image"]')
+        building = _text(d.select_one("h1")) or href.split("/")[1]
+        for junk in d(["script", "style"]):
+            junk.decompose()
+        body = d.get_text("\n", strip=True).split("\nPolicies\n")[0].split("\nBuilding overview\n")[-1]
+        for item in _floors(name, "gs:" + href.rsplit("/", 1)[-1], "https://www.greystar.com" + href, building, address,
+                            greystar_units(page), cfg, lat=spot["lat"], lon=spot["lon"], neighborhood=spot["neighborhood"],
+                            body=body, images=[photo["content"]] if photo else []):
+            if item["id"] not in seen and _wanted(item, cfg):
+                out.append(item)
+    return len(places), out
+
+
+def venn(session, cfg, seen, name, _account=None):
+    """Venn on Market. Its pages promise a washer and dryer in every home, garage parking and pets."""
+    url = "https://vennonmarket.com/floorplans/"
+    page, units = _get(session, url), []
+    for m in re.finditer(r'"card_html":("(?:[^"\\]|\\.)*")', page):
+        text = BeautifulSoup(json.loads(m.group(1)), "html.parser").get_text(" ", strip=True)
+        beds, baths = _beds_baths(text)
+        sqft = re.search(r"([\d,]+) sq", text)
+        if beds is not None and _price(text):
+            units.append((beds, baths, _price(text), _num(sqft.group(1)) if sqft else None))
+    items = _floors(name, "venn", url, "Venn on Market", "1844 Market St, San Francisco, CA 94102", units, cfg,
+                    body="Pets welcome. In-home washer and dryer. Garage parking.",
+                    facts={"laundry": "yes", "cats": "yes", "parking": "yes"})
+    return len(units), [i for i in items if i["id"] not in seen and _wanted(i, cfg) and locate(session, i, cfg)]
+
+
+def udr(session, cfg, seen, name, account):
+    """2000 Post, from the search-engine data on its price page."""
+    url = f"https://www.udr.com/san-francisco-bay-area-apartments/san-francisco/{account}/apartments-pricing/"
+    units = []
+    for s in BeautifulSoup(_get(session, url), "html.parser").find_all("script", type="application/ld+json"):
+        for m in re.finditer(r'"price":\s*"?(\d+).{0,200}?"value":\s*"?(\d+).{0,80}?"numberOfBathroomsTotal":\s*"?([\d.]+)"?,\s*"numberOfBedrooms":\s*"?(\d+)', s.string or "", re.S):
+            units.append((int(m.group(4)), float(m.group(3)), int(m.group(1)), int(m.group(2))))
+    items = _floors(name, f"udr:{account}", url, name, "2000 Post St, San Francisco, CA 94115", units, cfg)
+    return len(units), [i for i in items if i["id"] not in seen and _wanted(i, cfg) and locate(session, i, cfg)]
+
+
+KINDS = {"greystar": greystar, "venn": venn, "udr": udr, "mlslistings": mlslistings, "brownpatki": brownpatki, "appfolio": appfolio, "buildium": buildium, "jwavro": jwavro,
          "rentalsinsf": rentalsinsf, "rentalsinc": rentalsinc, "rentsfnow": rentsfnow}
 
 

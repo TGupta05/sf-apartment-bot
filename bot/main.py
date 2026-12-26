@@ -97,7 +97,7 @@ SECOND_LOOK = ("doesn't fit", "not a home, or already taken", "under $", "over $
 
 def second_look(key, v):
     # RentSFNow units are reopened when their page changes; emails when their price does.
-    return key.startswith(("cl:", "mls:", "ri:", "ris:", "bd:", "af:", "jw:", "bp:")) and str(v.get("why") or v.get("skip")).startswith(SECOND_LOOK)
+    return key.startswith(("cl:", "mls:", "ri:", "ris:", "bd:", "af:", "jw:", "bp:", "gs:", "venn:", "udr:")) and str(v.get("why") or v.get("skip")).startswith(SECOND_LOOK)
 
 
 def remember_photos(l, known, session):
@@ -206,6 +206,7 @@ def main(argv=None):
     except Exception as e:
         print(f"WARNING: email alerts failed: {e}")
         problems.append("the Zillow and Zumper emails")
+    problems += [f"some {site} emails" for site in sorted(email_alerts.UNREADABLE)]
 
     prices = {i: p for i, p in managers.PRICES.items() if p}
     for l in newest_emails(from_emails, cfg["search"]["min_price"]):

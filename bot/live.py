@@ -94,7 +94,7 @@ def _check_site(items, wanted):
                 l["price"] = page_price(l["source"], r.text) or l["price"]
                 if l["source"] == "J.Wavro" and l.get("lat") is None:
                     l["lat"], l["lon"] = managers.embedded_map(r.text)
-                if l.get("sqft") is None:
+                if l.get("sqft") is None and "greystar.com" not in l["url"]:  # that page lists every home in the building
                     l["sqft"] = page_size(r.text)
         except requests.RequestException:
             pass

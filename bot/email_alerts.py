@@ -2,9 +2,9 @@
 Apartments.com) from the bot's Gmail inbox.
 
 Those sites block bots, but they all email new matches for a saved search.
-Set each saved search up with your filters (2+ beds, price, in-unit laundry,
-cats OK, your neighborhoods) and have the alerts sent to the bot's Gmail
-address. This module turns those emails into listings.
+Set each saved search up with only beds, price and neighborhoods (laundry and
+cats filters hide places that don't say) and have the alerts sent to the bot's
+Gmail address. This module turns those emails into listings.
 
 The sites also send "deals" and "similar places" emails that ignore the saved
 filters, so nothing is taken on trust: location, laundry and cats are checked
@@ -28,9 +28,9 @@ from bs4 import BeautifulSoup
 from . import neighborhoods as nh
 
 SITES = {
-    "zillow.com": "Zillow",
+    "hotpads.com": "HotPads",  # before Zillow, which owns both and may send their emails
     "trulia.com": "Trulia",
-    "hotpads.com": "HotPads",
+    "zillow.com": "Zillow",
     "zumper.com": "Zumper",
     "padmapper.com": "PadMapper",
     "apartments.com": "Apartments.com",
@@ -42,6 +42,9 @@ PRICE_RANGE = re.compile(r"\$\s?(\d{1,2},?\d{3})\s*(?:to|-|\u2013)\s*\$?\s?(\d{1
 BEDS = re.compile(r"(\d+)\s*(?:bd|bds|bed|beds|br|bedrooms?)\b", re.I)
 BATHS = re.compile(r"(\d+(?:\.\d)?)\s*(?:ba|bath|baths|bathrooms?)\b", re.I)
 ADDRESS = re.compile(r"\b\d{1,5}(?:\s+[A-Z0-9][A-Za-z0-9'.-]*){1,4}?\s+(?:St|Street|Ave|Avenue|Blvd|Way|Ter|Terrace|Pl|Place|Ct|Dr|Rd|Ln|Hwy|Plz|Aly)\b[^,\n$]*(?:,\s*[^,\n$]+)?(?:,\s*CA\s*\d{5})?")
+
+
+UNREADABLE = set()  # sites that sent an email with rents in it that couldn't be read this run
 
 
 def _site_for(text):
@@ -251,10 +254,13 @@ def _read_inbox(user, app_password, log, days):
             site = _site_for(sender)
             if not site:
                 continue
-            items = parse_email_html(_html_of(msg), site)
+            html = _html_of(msg)
+            items = parse_email_html(html, site)
             log(f"email alerts: {site} '{_subject(msg)[:60]}' -> {len(items)} listings")
             if not items:
                 log(f"email alerts: could not find listings in a {site} email; parser may need an update")
+                if PRICE.search(BeautifulSoup(html, "html.parser").get_text(" ")):
+                    UNREADABLE.add(site)
             out.extend(items)
     finally:
         try:

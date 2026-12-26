@@ -33,7 +33,7 @@ def _price(text):
 
 
 STREET_ADDRESS = re.compile(r"\b(\d{1,5} (?:\w+ ){1,3}(?:St|Street|Ave|Avenue|Blvd|Way|Ter|Terrace|Pl|Place|Ct|Court|Dr|Rd|Ln))\b[^\n]{0,25}\s+San Francisco", re.I)
-BUDGET = 8 * 60  # seconds spent opening new ads per run; the rest wait for the next one
+BUDGET = 6 * 60  # seconds spent opening new ads per run; the rest wait for the next one
 FAR_CAP = 40  # ads labeled as another area, opened per run
 FULL = 250   # one results page stops at about 300 ads
 
@@ -52,9 +52,16 @@ def search(session, cfg):
             found.update((i["id"], i) for i in page)
         time.sleep(PAUSE)
     # Some posters leave the bedroom box at 0 on a "1BR" or "2 bedroom" ad.
-    for i in search_range(session, {**s, "min_bedrooms": 0, "max_bedrooms": 0}, s.get("min_price", 0), s["max_price"]):
-        if beds_in_title(i.get("title")) >= s["min_bedrooms"]:
-            found.setdefault(i["id"], i)
+    todo = [(s.get("min_price", 0), s["max_price"])]
+    while todo:
+        lo, hi = todo.pop()
+        page = search_range(session, {**s, "min_bedrooms": 0, "max_bedrooms": 0}, lo, hi)
+        if len(page) >= FULL and hi - lo > 50:
+            mid = (lo + hi) // 2
+            todo += [(lo, mid), (mid + 1, hi)]
+        for i in page:
+            if beds_in_title(i.get("title")) >= s["min_bedrooms"]:
+                found.setdefault(i["id"], i)
     return list(found.values())
 
 

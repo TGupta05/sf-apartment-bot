@@ -118,8 +118,8 @@ def test_private_room_wording():
 
 def test_price_and_bath_limits():
     ok = "In-unit W/D. Cats OK. " * 10
-    assert run(title="2BR", body=ok, price=4495)["exclude_reason"] == "under $4,500"
-    assert run(title="2BR", body=ok, price=4500)["status"] == "top"
+    assert run(title="2BR", body=ok, price=3495)["exclude_reason"] == "under $3,500"
+    assert run(title="2BR", body=ok, price=3500)["status"] == "top"
     assert run(title="2BR", body=ok, baths=1)["status"] == "top"
     assert run(title="2BR", body=ok, baths=0.5)["exclude_reason"] == "too few bathrooms"
     assert run(title="2BR", body=ok, baths=1.5)["status"] == "top"
@@ -440,7 +440,7 @@ def test_price_change_out_of_range_does_not_stop_the_run(tmp_path, monkeypatch):
     monkeypatch.setattr(m.managers, "collect", lambda *a: [])
     monkeypatch.setattr(m.live, "find_gone", lambda *a: {})
     monkeypatch.setattr(m.photos, "Image", None)
-    monkeypatch.setattr(m.email_alerts, "collect", lambda *a, **k: [{**old, "price": 4400}])
+    monkeypatch.setattr(m.email_alerts, "collect", lambda *a, **k: [{**old, "price": 3400}])
     assert m.main(["--force"]) == 0
     assert json.loads(m.LISTINGS.read_text())["listings"] == []
 
@@ -652,3 +652,29 @@ def test_buildings_that_rent_both_kinds():
     from bot.evaluate import furnished
     f = lambda t, *a: furnished({"title": t, "body": "", "attrs": list(a)})
     assert f("Furnished or Unfinished", "furnished") == "maybe" and f("Furnished Units Available", "furnished") == "maybe" and f("Furnished 2BR", "furnished") is True
+
+
+def test_hotpads_emails_keep_their_name_and_are_read():
+    from bot.email_alerts import _site_for, parse_email_html
+    assert _site_for("HotPads <alerts@mail.zillow.com>") == "HotPads"
+    assert _site_for("Zillow <instant-updates@mail.zillow.com>") == "Zillow"
+    a, b = parse_email_html(
+        '<html><body><table><tr><td><a href="https://hotpads.com/x/1"><img src="https://photos.zillowstatic.com/fp/a.jpg" width="300"></a></td></tr>'
+        '<tr><td><a href="https://hotpads.com/x/1"><b>$4,200</b></a><br>2 beds, 1 bath, 900 sqft<br>4155 Cesar Chavez St, San Francisco, CA 94131</td></tr></table>'
+        '<table><tr><td><p>1040 Dolores St #3</p><p>San Francisco, CA</p><p>$5,100/mo</p><p>1 Bed &middot; 1 Bath</p>'
+        '<a href="https://hotpads.com/y/2">View listing</a></td></tr></table></body></html>', "HotPads")
+    assert (a["title"], a["price"], a["beds"], len(a["images"])) == ("4155 Cesar Chavez St", 4200, 2, 1)
+    assert (b["title"], b["price"], b["beds"], b["source"]) == ("1040 Dolores St #3", 5100, 1, "HotPads")
+
+
+def test_building_shows_cheapest_home_in_range_per_bedroom_count():
+    from bot import managers
+    cfg = {"search": {**CFG["search"], "min_price": 3500, "max_price": 10000}}
+    page = (r'x\"floorplans\":[{\"id\":\"1\",\"bathroomCount\":1,\"bedroomCount\":1},{\"id\":\"2\",\"bathroomCount\":2,\"bedroomCount\":2}],'
+            r'\"y\":1,\"propertyUnits\":[{\"area\":650,\"floorPlanId\":\"1\",\"minPrice\":5000},{\"area\":600,\"floorPlanId\":\"1\",\"minPrice\":3000},'
+            r'{\"area\":900,\"floorPlanId\":\"2\",\"minPrice\":7460},{\"area\":900,\"floorPlanId\":\"9\",\"minPrice\":1}]')
+    units = managers.greystar_units(page)
+    assert units == [(1, 1, 5000, 650), (1, 1, 3000, 600), (2, 2, 7460, 900)]
+    one, two = managers._floors("Greystar", "gs:p_1", "https://x", "Alchemy", "200 Buchanan St", units, cfg)
+    assert (one["price"], one["beds"], one["id"], two["price"]) == (5000, 1, "gs:p_1:1br", 7460)
+    assert managers.greystar_units("no homes listed") == []

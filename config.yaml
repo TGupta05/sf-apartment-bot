@@ -4,7 +4,7 @@
 search:
   min_bedrooms: 1
   min_bathrooms: 1
-  min_price: 4500          # anything below is ignored
+  min_price: 3500          # anything below is ignored
   max_price: 10000         # hard limit: anything above is ignored
   ideal_price: 7000        # ranked higher at or below this
   sweet_spot: [6000, 7000] # ranked highest; cheaper is fine too
@@ -100,3 +100,12 @@ property_managers:
   - {name: "GWTRE Properties", type: buildium, account: gwtreproperties, may_be_empty: true}
   - {name: Mavericks, type: buildium, account: mavericks, may_be_empty: true}
   - {name: KeyOpp, type: buildium, account: keyopp, may_be_empty: true}
+  - {name: Anchor Realty, type: appfolio, account: anchorrlty, may_be_empty: true}
+  - {name: Anchor Realty (Dolores), type: appfolio, account: anchordc, may_be_empty: true}
+  - {name: Goodwin Realty, type: appfolio, account: georgegoodwin, may_be_empty: true}
+  - {name: Hogan & Vest, type: appfolio, account: hoganvest, may_be_empty: true}
+  - {name: Tower Rents, type: appfolio, account: towerrents, may_be_empty: true}
+  # Apartment buildings: one entry per bedroom count, at the lowest rent.
+  - {name: Greystar, type: greystar}
+  - {name: Venn on Market, type: venn, may_be_empty: true}
+  - {name: 2000 Post, type: udr, account: 2000-post, may_be_empty: true}
