@@ -124,6 +124,17 @@ def _hotpads_place(text):
 FAR_ZIPS = {"94104", "94105", "94108", "94111", "94112", "94121", "94123", "94124", "94130", "94132", "94133", "94134", "94158"}
 
 
+def is_banner(text):
+    """A promotion above the listings ("Check out these places starting at $4,200"), not a place."""
+    return bool(re.search(r"starting at \$|check out these|match your saved search|explore (new|more) ", text, re.I)) and not (BEDS.search(text) or BATHS.search(text))
+
+
+def other_city(text):
+    """The email gives a zip code, and it isn't a San Francisco one."""
+    zips = re.findall(r"\b[A-Z]{2} (\d{5})\b", text)
+    return bool(zips) and not any(z.startswith("941") for z in zips)
+
+
 def make_listing(text, href, site, image=None):
     """One listing from the text of its card in an email."""
     text = re.sub(r"\s+", " ", text).strip()
@@ -135,8 +146,14 @@ def make_listing(text, href, site, image=None):
     top = int(span.group(2).replace(",", "")) if span else None
     beds, baths, place = BEDS.search(text), BATHS.search(text), _place(text)
     # Links are often one-off tracking links, so the place identifies a listing.
-    key = f"{place.lower()}|{beds.group(1) if beds else ''}" if place else _clean_url(href)
+    # Without a place, the same card in several emails is told apart by its photo, rent and size.
+    sqft = re.search(r"([\d,]+)\s*sq\.?\s*ft", text, re.I)
+    key = f"{place.lower()}|{beds.group(1) if beds else ''}" if place else "|".join(
+        ["no address", urlsplit(image or "").path] + [str(p) for p in prices] + [m.group(1) if m else "" for m in (beds, baths, sqft)]) if prices and beds else _clean_url(href)
     place = place.rstrip(" *")
+    inside = re.search(r"\((\d{2,5} [A-Z][A-Za-z ]+)\)", place)  # "096 (700 Presidio)"
+    if inside:
+        place = inside.group(1)
     title, address = place, f"{place}, San Francisco, CA" if re.match(r"\d+(\w|-\d+)?\s+\w", place) else ""
     if site == "HotPads" and HOTPADS_CARD.match(text):
         title, street, zipcode = _hotpads_place(text)
@@ -175,6 +192,8 @@ def make_listing(text, href, site, image=None):
 def place_listing(item, wanted, geocode, find_building=None):
     """Set the neighborhood, or location_unknown when the email doesn't say."""
     item["location_unknown"] = False
+    if other_city(item["body"]):
+        return item
     if item["address"]:  # first: 2037 Castro St is in Noe Valley, not the Castro
         item["lat"], item["lon"] = geocode(item["address"])
         if item["lat"] is not None:
@@ -186,7 +205,8 @@ def place_listing(item, wanted, geocode, find_building=None):
             item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
             return item
     item["neighborhood"] = nh.from_text(item["title"], wanted)
-    if item["neighborhood"] or nh.is_known_other(item["title"] + " " + item["body"]):
+    # "700 Presidio" is Presidio Avenue, beside Laurel Heights, not the Presidio.
+    if item["neighborhood"] or nh.is_known_other(re.sub(r"\d+[A-Z]?\s+(presidio|richmond|marina)\b", " ", item["title"] + " " + item["body"], flags=re.I)):
         return item
     zips = set(re.findall(r"\bCA (94\d{3})\b", item["body"]))
     item["location_unknown"] = item["lat"] is None and not (zips and zips <= FAR_ZIPS)
@@ -195,7 +215,7 @@ def place_listing(item, wanted, geocode, find_building=None):
 
 def reread(old, wanted, geocode, find_building=None):
     """A saved listing read again from its email text, after a change to the parser."""
-    new = place_listing(make_listing(old["body"], old["url"], old["source"]), wanted, geocode, find_building)
+    new = place_listing(make_listing(old["body"], old["url"], old["source"], (old.get("images") or [None])[0]), wanted, geocode, find_building)
     for k in ("price_to", "price_from", "beds_from"):
         old.pop(k, None)
     old = {**old, **{k: new[k] for k in ("price_to", "price_from", "beds_from", "likely") if k in new}}
@@ -251,6 +271,26 @@ def _photo(block):
     return None
 
 
+def _wider(block, text):
+    """The card's text with the parts beside it, for cards that keep the name apart from the
+    price. Stops before the next card. Failing that, the photo's description may say."""
+    prices, inner = PRICE.findall(text), block
+    for _ in range(4):
+        block = block.parent
+        if block is None or block.name in ("body", "[document]"):
+            break
+        more = block.get_text(" ", strip=True)
+        if PRICE.findall(more) != prices or len(more) > 600:
+            break
+        inner = block
+        if _place(more):
+            return more
+    for img in inner.find_all("img", alt=True):
+        if re.match(r"\d{1,5}[A-Z]?(-\d+)? [A-Z0-9]", img["alt"]) and _place(f"{text} {img['alt']}, San Francisco View Listing"):
+            return re.sub(r"\s*View Listing.*$", "", text, flags=re.I) + f" {img['alt']}, San Francisco View Listing"
+    return text
+
+
 def parse_email_html(html, site):
     """Return listing dicts found in one alert email."""
     soup = BeautifulSoup(html, "html.parser")
@@ -271,6 +311,10 @@ def parse_email_html(html, site):
                 break
         if not text or not PRICE.search(text) or len(text) > 600:
             continue  # not a card, or we climbed into the whole email
+        if is_banner(text):
+            continue
+        if not _place(text):
+            text = _wider(block, text)
         if site == "HotPads" and (not text.startswith("$") or len(re.findall(r"\$[\d,]+\+?/mo\b", text)) != 1):
             continue  # the email's heading or footer, or several listings at once
         item = make_listing(text, href, site, _photo(block))

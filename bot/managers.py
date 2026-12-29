@@ -105,6 +105,7 @@ def geocode(session, address):
     """(lat, lon) of a street address or a corner ("Haight near Cole"), or (None, None).
     Asks the US Census, then San Francisco's own address list. Free, no keys."""
     street = re.sub(r"\s*(#|\bunit\b|\bapt\b)[^,]*", "", address, flags=re.I)
+    street = re.sub(r"\s+-\s*(?=,|$)", "", street)  # "1201 Sutter - #603"
     place, comma, rest = street.partition(",")
     place = re.sub(r"^(\d+)\s*-\s*\d+\b", r"\1", place.strip())  # "9-11 Castro St"
     parts = re.split(r"\s+(?:near|at|and)\s+|\s*[&@]\s*", place, maxsplit=1, flags=re.I)
@@ -131,14 +132,10 @@ def geocode(session, address):
     return None, None
 
 
-# Buildings the map search doesn't know by name.
-BUILDINGS = {"fifteen fifty": "1550 Mission St", "one henry adams": "1 Henry Adams St", "potrero 1010": "1010 16th St", "the fitzgerald": "2095 Bryant St", "alta potrero": "1301 16th St", "avalon hayes valley": "325 Octavia St"}
-
-
 def find_building(session, name):
     """(lat, lon) of a named apartment building ("Potrero 1010"), or (None, None)."""
-    if name.lower().strip() in BUILDINGS:
-        return geocode(session, BUILDINGS[name.lower().strip()] + ", San Francisco, CA")
+    if name.lower().strip() in nh.BUILDINGS:
+        return geocode(session, nh.BUILDINGS[name.lower().strip()] + ", San Francisco, CA")
     try:
         time.sleep(1)  # OpenStreetMap asks for one lookup a second at most
         for r in session.get(PLACES, timeout=20, headers={"User-Agent": UA}, params={
@@ -159,10 +156,15 @@ def locate(session, item, cfg, area_text=""):
     if item["lat"] is None and item["address"] and not (area_text and nh.is_known_other(area_text)):
         item["lat"], item["lon"] = geocode(session, item["address"])
     item["neighborhood"] = nh.from_coords(item["lat"], item["lon"], wanted)
-    return item["neighborhood"]
+    # An address the map doesn't know is shown as "location not stated" rather than dropped.
+    item["location_unknown"] = item["lat"] is None and bool(item["address"]) and not nh.is_known_other(area_text)
+    return item["neighborhood"] or item["location_unknown"]
 
 
 # ---------- AppFolio (many SF managers) ----------
+
+NOT_A_HOME = re.compile(r"\b(commercial|retail|offices?|storefront|store front|shop space|warehouse|garage (for|space)|parking (space|spot) (for|only)|single rooms?|private room|application|restaurant)\b", re.I)
+
 
 def appfolio(session, cfg, seen, name, account):
     """Reads only the /listings page: robots.txt puts the listings' own pages off limits."""
@@ -189,7 +191,8 @@ def appfolio(session, cfg, seen, name, account):
         if uid in seen:
             continue
         beds, baths = _beds_baths(_text(c.select_one(".js-listing-blurb-bed-bath")))
-        if beds is None:
+        rent = PRICES[uid] or 0
+        if beds is None and (NOT_A_HOME.search(_text(c)) or not cfg["search"]["min_price"] <= rent <= cfg["search"]["max_price"]):
             seen[uid] = {"skip": "not a home"}  # shops and offices state no bedrooms
             continue
         lat, lon = coords.get(a["href"], (None, None))

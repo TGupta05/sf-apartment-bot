@@ -203,7 +203,7 @@ def look_again(session, item, wanted):
     and a pin in the middle of a zip code doesn't say where the place is."""
     area = item["area_text"].lower()
     nearby = any(a in area for a in nh.ADJACENT)
-    if (nh.is_known_other(area) and not nearby) or re.search(r"\b(outer|central) (richmond|sunset)\b|parkside|ocean beach", item["title"], re.I):
+    if (nh.is_known_other(area) and not nearby) or re.search(r"\b(outer|central) (richmond|sunset)\b|parkside|ocean beach|\b(2[1-9]|3\d|4\d)(st|nd|rd|th) ave", item["title"], re.I):
         return
     street = re.match(r"\d{1,5}\s+\w+[^,]*?(?=\s+near\b|\s*[-,#]|$)", item.get("address") or "")
     if street and not item["approx"]:

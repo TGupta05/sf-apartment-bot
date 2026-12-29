@@ -296,10 +296,10 @@ def test_managers_that_only_allow_their_listings_page(monkeypatch):
       <h2 class="js-listing-title">Flat</h2><div class="js-listing-blurb-rent">$6,000</div><span class="js-listing-blurb-bed-bath">%s</span>
       <p>Square Feet: 900</p><p>Laundry in unit. Pet Policy: Cats allowed</p></div>"""
     opened = []
-    monkeypatch.setattr(managers, "_get", lambda s, url, **kw: opened.append(url) or card % ("a", "2 bd / 1 ba") + card % ("shop", ""))
+    monkeypatch.setattr(managers, "_get", lambda s, url, **kw: opened.append(url) or card % ("a", "2 bd / 1 ba") + (card % ("shop", "")).replace("Flat", "Retail space") + (card % ("nobeds", "")).replace("Flat", "1821 Irving"))
     monkeypatch.setattr(managers, "geocode", lambda s, a: (37.7665, -122.4320))
     total, items = managers.appfolio(None, CFG, {}, "X", "x")
-    assert opened == ["https://x.appfolio.com/listings"] and total == 2 and len(items) == 1
+    assert opened == ["https://x.appfolio.com/listings"] and total == 3 and [i["id"] for i in items] == ["af:x:a", "af:x:nobeds"]
     l = evaluate(items[0], CFG, {})
     assert (l["status"], l["sqft"], l["cats"], l["neighborhood"]) == ("top", 900, "yes", "duboce triangle")
 
@@ -496,7 +496,9 @@ def test_edges_and_contradictions():
     assert nh.from_coords(37.7895155, -122.4313517, w) == "lower pac heights"  # just north of Japantown
     assert nh.from_coords(37.7895155, -122.4313517, ["japantown"]) == "japantown"  # half a block outside the box
     assert nh.from_coords(37.769428, -122.403979, w) == "potrero hill"  # 1 Henry Adams
-    assert nh.from_coords(37.790625, -122.427784, w) is None  # Lafayette Park
+    assert nh.from_coords(37.790625, -122.427784, w) == "lower pac heights"  # a block past the edge still counts
+    assert nh.from_coords(37.7934, -122.4179, w) is None  # Nob Hill
+    assert nh.from_coords(37.775682, -122.455340, w) == "nopa"  # 2620 McAllister
     assert nh.from_coords(37.7785, -122.4205, w) is None  # Civic Center, next to Hayes Valley
     tick = ["no laundry on site"]
     assert laundry({"title": "", "body": "a convenient laundry area located in the garage", "attrs": tick}) == "onsite"
@@ -724,3 +726,70 @@ def test_hotpads_headings_are_not_listings_and_addresses_are_clean():
     nowhere = lambda *a: (None, None)
     assert not place_listing(read("$4,395/mo 1 bed 4424 San Francisco, CA 94121"), ["castro"], nowhere)["location_unknown"]
     assert place_listing(read("$4,395/mo 1 bed 4424 San Francisco, CA 94114"), ["castro"], nowhere)["location_unknown"]
+
+
+def test_location_misreads():
+    from bot.email_alerts import is_banner, make_listing, place_listing
+    from bot import neighborhoods as nh
+    w = CFG["neighborhoods"]
+    spots = {"700 Presidio, San Francisco, CA": (37.785321, -122.446339), "1212 Harrison St Seattle, WA 98109": (37.7709, -122.4098)}
+
+    def read(text, site="Zumper"):
+        return place_listing(make_listing(text, "https://x.com/a", site), w, lambda a: spots.get(a, (None, None)), lambda n: (None, None))
+    l = read("$4,000 1 Bed | 1 Bath 096 (700 Presidio), San Francisco View Listing")
+    assert (l["title"], l["neighborhood"]) == ("700 Presidio", "lower pac heights")
+    l = read("$4,900 1 Bed | 1 Bath 700 Presidio, San Francisco View Listing")
+    assert l["neighborhood"] == "lower pac heights"
+    l = read("$3,626 - $7,788 Studio - 3 Beds | 1 - 2 Baths Highwater 1405 El Camino Real Redwood City, CA 94063 View Listing", "Apartments.com")
+    assert l["neighborhood"] is None and not l["location_unknown"]
+    assert read("$4,900 2 Beds | 2 Baths Avalon Dogpatch, San Francisco View Listing")["neighborhood"] == "potrero hill"
+    # Without an address it is shown as "location not stated", and only once however many emails it is in.
+    a, b = (place_listing(make_listing("$4,500 2 Beds | 1 Bath View Listing", f"https://x.com/{n}", "Zumper"), w, None, lambda n: (None, None)) for n in "ab")
+    assert a["location_unknown"] and a["id"] == b["id"]
+    c, d = (make_listing("$4,500 2 Beds | 1 Bath View Listing", "https://x.com/c", "Zumper", f"https://img.zumpercdn.com/{n}/1280x960?w=756") for n in (111, 222))
+    assert c["id"] != d["id"]  # different photos: different homes
+    assert is_banner("Check out these move-in ready places starting at $4,200 Explore new places in San Francisco that fit your moving timeline.")
+    assert not is_banner("Check out these homes $4,295/mo Studio to 3 beds 1369 Hyde San Francisco, CA 94109")
+    near = {"lat": 37.788066, "lon": -122.424817, "neighborhood": nh.from_coords(37.788066, -122.424817, w)}  # 1677 Bush
+    assert near["neighborhood"] and nh.just_outside(near)
+
+
+def test_cards_with_the_name_apart_from_the_price():
+    from bot.email_alerts import parse_email_html
+    def card(price, name):
+        return f'<table><tr><td><h3>{name}, San Francisco</h3></td></tr><tr><td><div><p>{price}</p><p>2 Beds | 1 Bath</p><a href="https://z.com/{price[1:]}">View Listing</a></div></td></tr></table>'
+    got = parse_email_html("<body>" + card("$4,500", "123 Noe St") + card("$5,100", "77 Fair Oaks St") + "</body>", "Zumper")
+    assert len(got) == 2 and "123 Noe" in got[0]["body"] and "77 Fair Oaks" not in got[0]["body"]
+
+
+def test_laundry_cats_parking_wording():
+    from bot.evaluate import cats, laundry, parking
+    ad = lambda body, *attrs: {"title": "Flat", "body": body, "attrs": list(attrs)}
+    assert laundry(ad("Shared laundry room. The unit also comes with its own dedicated Washer and Dryer.")) == "yes"
+    assert laundry(ad("Laundry: on-site washer/dryer")) == "onsite"
+    assert cats(ad("Pet Fees: $0 Pets:  No View: Panoramic")) == "no"
+    assert cats(ad("Pets: No dogs, cats considered")) != "no"
+    assert parking(ad("There is ample street parking. Sorry no pets. Garage available.", "street parking")) == "yes"
+    assert parking(ad("No garage parking available; Street parking only.")) == "street"
+    assert parking(ad("Amenities: parking, laundry on site")) == "yes"
+    assert parking(ad("Laundry \u2022 Garage \u2022 Storage \u2022 Motorcycle Parking", "no parking")) == "unknown"
+    assert parking(ad("No parking. Lovely flat.", "no parking")) == "no"
+
+
+def test_more_wording_from_real_ads():
+    from bot.evaluate import is_sublet, laundry, parking
+    ad = lambda body, *attrs: {"title": "Flat", "body": body, "attrs": list(attrs)}
+    assert parking(ad("PARKING (Subcompact Only): $400/month MOTORCYCLE: $300/month", "no parking")) == "yes"
+    assert laundry(ad("Oven Range - Electric, Dryer, Washer")) == "yes"
+    assert laundry(ad("Laundry In Closet")) == "yes"
+    assert laundry(ad("Separate coin-free laundry off the garage")) == "onsite"
+    assert not is_sublet("Short-term rentals and commercial re-rental arrangements are not permitted.")
+    assert is_sublet("Short-term rental, 3 months only. Pets are not allowed.")
+
+
+def test_address_the_map_does_not_know_is_kept(monkeypatch):
+    from bot import managers
+    monkeypatch.setattr(managers, "geocode", lambda s, a: (None, None))
+    item = managers._item("X", "x:1", "u", address="12 New Ln, San Francisco, CA")
+    assert managers.locate(None, item, CFG) and item["location_unknown"]
+    assert not managers.locate(None, managers._item("X", "x:1", "u", address="12 New Ln, San Francisco, CA"), CFG, "Marina")

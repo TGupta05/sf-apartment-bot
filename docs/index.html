@@ -155,6 +155,7 @@ function el(tag, attrs = {}, ...kids) {
   return e;
 }
 const titleCase = s => (s || "").replace(/\b\w/g, c => c.toUpperCase());
+const hood = l => (l.near && l.neighborhood ? "near " : "") + titleCase(l.neighborhood);  // two or three blocks outside it
 function ago(iso) {
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
@@ -209,7 +210,7 @@ function card(l) {
     el("div", { class: "body" },
       el("div", { class: "head" },
         el("span", { class: "price" }, rent(l)),
-        el("span", { class: "meta" }, `${beds}${baths} · ${titleCase(l.neighborhood) || l.source}`)),
+        el("span", { class: "meta" }, `${beds}${baths} · ${hood(l) || l.source}`)),
       el("a", { class: "title", href: safe(l.url), target: "_blank", rel: "noopener noreferrer" }, l.title || "(no title)"),
       el("div", { class: "meta" }, [l.address, ...notes(l), "found " + ago(l.first_seen)].filter(Boolean).join(" · ")),
       chips(l),
@@ -381,7 +382,7 @@ function mini(l) {
       el("span", { class: "price" }, rent(l)),
       el("span", { class: "meta" }, `${size(l)} · ${l.baths || "?"} ba`)),
     el("a", { class: "title", ...link }, l.title || "(no title)"),
-    el("div", { class: "meta", style: "white-space: normal" }, [l.address, titleCase(l.neighborhood), ...notes(l)].filter(Boolean).join(" · ")),
+    el("div", { class: "meta", style: "white-space: normal" }, [l.address, hood(l), ...notes(l)].filter(Boolean).join(" · ")),
     l.approx && el("div", { class: "meta" }, "General area only: the ad gives no address"),
     chips(l),
     el("div", { class: "actions" }, el("button", { onclick: () => toggleHidden(l) }, store.get("hidden")[l.id] ? "Unhide" : "Hide")));

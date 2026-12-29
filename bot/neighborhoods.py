@@ -18,7 +18,7 @@ ALIASES = {
     "haight ashbury": ["haight ashbury", "haight-ashbury", "upper haight", "buena vista"],
     "japantown": ["japantown", "japan town", "j-town"],
     "mission": ["mission district", "mission dolores", "inner mission", "liberty hill", "the mission", "mission"],
-    "potrero hill": ["potrero hill", "potrero", "portrero"],
+    "potrero hill": ["potrero hill", "potrero", "portrero", "dogpatch"],  # its box reaches the Dogpatch waterfront
     # Craigslist files UCSF, Presidio Heights and Twin Peaks under the same labels as these.
     "inner sunset": ["inner sunset"],
     "bernal heights": ["bernal"],
@@ -53,7 +53,7 @@ MORE_BOXES = [("nopa", (37.7710, 37.7772, -122.4545, -122.4470)),
               ("nopa", (37.7710, 37.7786, -122.4365, -122.4320)),
               ("potrero hill", (37.7680, 37.7699, -122.4050, -122.3970))]  # up to Division Street
 
-NEARBY_KM = 0.1  # the boxes are rough, so a place within about a block of one still counts
+NEARBY_KM = 0.25  # the boxes are rough, so a place within two or three blocks of one still counts
 
 # Labels next door to a wanted neighborhood: worth opening to check the map pin.
 ADJACENT = ["sunset", "ucsf", "pacific heights", "bernal", "richmond", "presidio", "twin peaks", "glen park"]
@@ -94,6 +94,18 @@ def from_text(text, wanted):
 def is_known_other(text):
     t = _norm(text)
     return any(o in t for o in KNOWN_OTHER)
+
+
+# Apartment buildings that ads and emails give by name only (none is certain to be on the map by name).
+BUILDINGS = {
+    "fifteen fifty": "1550 Mission St", "one henry adams": "1 Henry Adams St", "potrero 1010": "1010 16th St",
+    "the fitzgerald": "2095 Bryant St", "alta potrero": "1301 16th St", "sage at potrero": "1301 16th St",
+    "avalon hayes valley": "325 Octavia St", "avalon dogpatch": "800 Indiana St", "the landing": "1395 22nd St",
+    "brick + iron lofts at dogpatch": "2235 3rd St", "windsor at dogpatch": "2660 3rd St", "the grid potrero hill": "1468 25th St",
+    "alchemy": "200 Buchanan St", "the madelon": "2823 18th St", "konrad on the park": "971 Eddy St", "vara": "1600 15th St",
+    "delphine on diamond": "5285 Diamond Heights Blvd", "sunset towers": "8 Locksley Ave",
+    "park west": "1201 Funston Ave", "the sutherland": "915 Minna St",
+}
 
 
 # Areas to block: words posters use, and rough (lat, lon) outlines.
@@ -150,10 +162,12 @@ def blocked(listing, wanted, unwanted):
 
 def km_from(lat, lon, name):
     """Distance from a map position to the edge of a neighborhood's box."""
-    s, n, w, e = BOXES[name]
-    dy = max(s - lat, 0, lat - n) * 111
-    dx = max(w - lon, 0, lon - e) * 88
-    return (dx * dx + dy * dy) ** 0.5
+    def gap(box):
+        s, n, w, e = box
+        dy = max(s - lat, 0, lat - n) * 111
+        dx = max(w - lon, 0, lon - e) * 88
+        return (dx * dx + dy * dy) ** 0.5
+    return min(gap(box) for box in [BOXES[name]] + [b for n, b in MORE_BOXES if n == name])
 
 
 def pin_problem(lat, lon, name):
@@ -182,6 +196,14 @@ def from_coords(lat, lon, wanted):
         return None
     km, name = min(((km_from(lat, lon, n), n) for n in wanted if n in BOXES), default=(9, None))
     return name if km <= NEARBY_KM else None
+
+
+def just_outside(listing):
+    """True when an exact position is a block or more past the edge: shown as "near Japantown"."""
+    lat, lon, name = listing.get("lat"), listing.get("lon"), listing.get("neighborhood")
+    if lat is None or name not in BOXES or listing.get("approx"):
+        return False
+    return 0.1 < km_from(lat, lon, name) <= NEARBY_KM
 
 
 def settle(listing, wanted):

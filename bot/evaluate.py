@@ -21,10 +21,11 @@ def _has(pattern, text):
 
 IN_UNIT = r"(w/?d|washer\s*(/|&|and)\s*dryer|laundry)\s*(is\s*)?(in[\s-]*unit|inside the unit|in the unit|in apartment|in[\s-]*suite)|in[\s-]*unit\s*(w/?d|washer|laundry)|private (laundry|washer)|washer\s*/\s*dryer:\s*in unit"
 IN_UNIT += r"|in[\s-]*(unit|home|suite)\s+((?!dishwasher|shared|on)[\w-]+\s+)?(w/?d\b|washer|laundry)|(washer|dryer|w/d)\s*(is |are )?(located )?(in|inside) (the |your )?(unit|home|apartment|flat|condo)\b|laundry (room|closet) in (the |your )?(unit|apartment|flat|condo)"
+IN_UNIT += r"|(its|your|their) own ([\w-]+ ){0,2}(w/d\b|washer|laundry)|\bdedicated (w/d\b|washer)|laundry in closet"
 # Ads that simply list a washer and dryer mean the unit's own: Craigslist's tick box agreed every time this was checked.
-LISTED = r"(?<!dish)(?<!dish )\bwashers?\b[\s,/&+]*(and\s+)?\bdryers?\b|\bw/d\b"
+LISTED = r"(?<!dish)(?<!dish )\bwashers?\b[\s,/&+]*(and\s+)?\bdryers?\b|\bdryers?\b[\s,/&+]*(and\s+)?\bwashers?\b|\bw/d\b"
 ONSITE = r"(laundry|w/?d|washers?\s*(/|&|and)\s*dryers?)\s*(is |are )?(located )?(in|on)[\s-]*(the )?(bldg|building|site|premises|garage|basement)|(shared|communal|community|common[\s-]*area|on[\s-]*site)[\s,-]*(on[\s-]*site |coin[\s-]*(op\.?|operated)? ?)?(laundry|washer)|coin[\s-]*(op\.?|operated)?[\s-]*laundry|laundry (room|facilit)"
-ONSITE += r"|(laundry|w/?d|washers?\s*(/|&|and)\s*dryers?)\s*[:\-]\s*(located )?(in|on)[\s-]*(the )?(bldg|building|site|premises|garage|basement)|laundry (area|room)? ?(is )?located in the (garage|basement|building)|(shared|communal|coin[\s-]*op\w*)\s+(w/?d\b|washer|dryer)"
+ONSITE += r"|(laundry|w/?d|washers?\s*(/|&|and)\s*dryers?)\s*[:\-]\s*(located )?(in|on)[\s-]*(the )?(bldg|building|site|premises|garage|basement)|laundry off the garage|laundry (area|room)? ?(is )?located in the (garage|basement|building)|(shared|communal|coin[\s-]*op\w*)\s+(w/?d\b|washer|dryer)"
 NO_LAUNDRY = r"no laundry|no (washer|w/d)\b"
 LAUNDRY_ELSEWHERE = r"laundry[^.\n]{0,25}\b(blocks?|away|nearby|near by|across|around the corner|down the street)\b"
 # "On-site laundry just a few blocks from the park" is laundry in the building.
@@ -82,7 +83,7 @@ def cats(listing):
         return listing["facts"]["cats"]
     attrs = " | ".join(listing.get("attrs", []))
     text = listing.get("title", "") + "\n" + listing.get("body", "")
-    said_no = _has(r"no (pets|cats|animals)\b(?! (over|above|larger|bigger|fees?|deposit|rent)\b)|pets? (are )?not (allowed|permitted|accepted)|cats? (are )?not (allowed|permitted|accepted)|no pet policy|dogs only", text)
+    said_no = _has(r"no (pets|cats|animals)\b(?! (over|above|larger|bigger|fees?|deposit|rent)\b)|pets? (are )?not (allowed|permitted|accepted)|cats? (are )?not (allowed|permitted|accepted)|no pet policy|dogs only|\bpets?( allowed| policy)?\s*:\s*(no|none|not allowed)\b(?!\s*(dogs|large|limit|fee|deposit|breed|restrict))", text)
     cat_ok = "cats are ok" in attrs or _has(r"(?<!no )\bcats?:? *(are |is )?(ok|okay|allowed|welcome|friendly|considered|negotiable)|cat[\s-]*friendly|cats? only", text)
     if said_no:
         return "unknown" if cat_ok else "no"  # the ad contradicts itself, or bars other pets: ask
@@ -113,10 +114,12 @@ def parking_in(attrs, text):
     rest = re.sub(NO_PARKING + r"|(motorcycle|bike|bicycle|scooter) parking|parking[^.\n]{0,20}nearby", " ", text, flags=re.I)
     none = _has(r"no parking|street parking", attrs)
     # A bare "Garage" among the amenities doesn't outweigh the ad's own "no parking" field.
-    if _has(PARKING.replace(r"|\bgarage\b", "") if none else PARKING, rest) or _has(r"\bparking\b", rest.split("\n")[0]):
+    if _has(r"\bgarage (is |also )?available|amenities:[^\n]*\bparking\b|parking( \([^)\n]*\))?:?\s*\$\s?[1-9]", rest) or _has(PARKING.replace(r"|\bgarage\b", "") if none else PARKING, rest) or _has(r"\bparking\b", rest.split("\n")[0]):
         return "yes"
     if _has(r"street parking", attrs) or _has(r"(?<!off-)(?<!off )street parking|parking:?\s*\n?\s*street\b", text):
         return "street"
+    if none and _has(r"\bgarage\s*[•|,\n]|(leased|paid|monthly|rental) parking (is )?(available|nearby)", rest + "\n") and not _has(r"\bno parking", text):
+        return "unknown"  # the "no parking" box is ticked but the ad lists a garage: ask
     if none or _has(NO_PARKING, re.sub(NOT_INCLUDED, " ", text, flags=re.I)):
         return "no"
     return "unknown"
@@ -159,10 +162,18 @@ KNOWN_BUILDINGS = {
     (2100, "market"): {"laundry": "yes"},
     (2095, "bryant"): {"laundry": "yes", "cats": "yes", "parking": "yes"},   # The Fitzgerald
     (1, "henry"): {"laundry": "yes", "cats": "yes", "parking": "yes"},       # One Henry Adams
+    (200, "buchanan"): {"laundry": "yes", "cats": "yes", "parking": "yes"},  # Alchemy
+    (800, "indiana"): {"laundry": "yes", "cats": "yes", "parking": "yes"},   # Avalon Dogpatch
+    (971, "eddy"): {"laundry": "yes", "cats": "yes", "parking": "yes"},      # Konrad on the Park
+    (2235, "3rd"): {"laundry": "yes", "cats": "yes", "parking": "yes"},      # Brick + Iron Lofts
+    (1468, "25th"): {"laundry": "onsite", "cats": "yes", "parking": "yes"},  # The Grid
+    (2000, "post"): {"laundry": "onsite", "cats": "yes", "parking": "yes"},
+    (2823, "18th"): {"laundry": "yes", "cats": "yes", "parking": "yes"},     # The Madelon ("pet friendly")
+    (1600, "15th"): {"laundry": "yes", "cats": "yes", "parking": "yes"},     # Vara ("pet friendly")
+    (1395, "22nd"): {"laundry": "yes", "cats": "yes"},                       # The Landing ("pet friendly")
+    (8, "locksley"): {"laundry": "onsite", "parking": "yes"},                # Sunset Towers: some homes have their own
     (8, "octavia"): {"laundry": "yes"},                                      # condos: pets and parking vary
 }
-NAMED = {"avalon hayes valley": "325 Octavia St", "potrero 1010": "1010 16th St", "the fitzgerald": "2095 Bryant St",
-         "one henry adams": "1 Henry Adams St", "alta potrero": "1301 16th St"}
 
 
 def share_by_building(listings):
@@ -195,6 +206,7 @@ _SUB = r"(sub[\s-]*(lets?|leases?|letting|leasing)|short[\s-]*term (rentals?|sta
 SUBLET_RULE = (
     rf"\b(no|not|never|cannot|can't|without)\b[^.\n]{{0,40}}?{_SUB}(\s*(or|and|/|,)\s*{_SUB})*"
     rf"|\b{_SUB}(\s*(or|and|/|,)\s*{_SUB})*\s+(is |are )?(strictly |absolutely )?(not (allowed|permitted|accepted)|prohibited|forbidden)"
+    rf"|\b{_SUB}[^.\n]{{0,90}}\b(not (be )?(allowed|permitted|accepted)|prohibited|forbidden)"
     rf"|\b(may|can) {_SUB}|\b{_SUB}[^.\n]{{0,40}}(approval|consent|permission)"
     rf"|(come across|encounter) (a |any )?{_SUB}(\s*(or|and|/)\s*{_SUB})*"
 )
@@ -215,7 +227,7 @@ def furnished(listing):
         if _has(r"furnished (units?|apartments?|homes?|options?) (are |also )?available|furnished or unf|furnished (is )?optional|furnished option", title + " " + body):
             return "maybe"  # the building rents both kinds
         # The box is sometimes ticked by mistake: with no word of it in the ad, show it and ask.
-        return True if _has(r"\bfurnish|\bfurniture", title + " " + body) else "maybe"
+        return True if _has(r"\bfurnish(ed|ings?)\b|\bfurniture", title + " " + body) else "maybe"
     if listing.get("from_email") and _has(r"\bfurnished\b", body):
         return True  # listed among the amenities
     # "Photos are of a similar furnished unit" describes the pictures.
@@ -428,6 +440,7 @@ def decide(listing, cfg):
     if listing.get("baths") is not None and listing["baths"] < s["min_bathrooms"]:
         return exclude("too few bathrooms")
     nh.settle(listing, cfg["neighborhoods"])
+    listing["near"] = nh.just_outside(listing)
     area = nh.blocked(listing, cfg["neighborhoods"], cfg.get("exclude_neighborhoods") or [])
     if area:
         return exclude(f"in {area}")
@@ -497,7 +510,7 @@ def where(listing):
     """((lowest number, highest number, street name), unit number) from the address or title.
     Sites write one building differently: "409 Laguna St", "405-413 Laguna St", "158A Clinton Park"."""
     title = listing.get("title") or ""
-    for text in (listing.get("address"), NAMED.get(title.lower().strip()), title):
+    for text in (listing.get("address"), nh.BUILDINGS.get(title.lower().strip()), title):
         text = text or ""
         m = re.search(r"\b(\d{1,5})[a-z]?(?:\s*[-\u2013]\s*(\d{1,5})[a-z]?)?[\s-]+(\d+(?:st|nd|rd|th)\b|[a-z]{3,})", text, re.I)
         # "Rhode Island Street - 1143-1145"

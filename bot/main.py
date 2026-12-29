@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 from statistics import median
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import requests
@@ -27,7 +28,7 @@ STATE = ROOT / "data" / "state.json"
 LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
 MIN_GAP = 40        # minutes; GitHub is asked to start 3x an hour because it skips some
-RULES_VERSION = 10   # raise after changing the filters in the code (config.yaml changes are noticed)
+RULES_VERSION = 11   # raise after changing the filters in the code (config.yaml changes are noticed)
 
 
 class Seen(dict):
@@ -136,8 +137,12 @@ def main(argv=None):
     rules_changed = state.get("rules") != rules
     if rules_changed:
         for old in [l for l in listings.values() if l.get("from_email")]:
+            if email_alerts.is_banner(old["body"]):
+                del listings[old["id"]]
+                continue
             l = email_alerts.reread(old, cfg["neighborhoods"], lambda a: managers.geocode(session, a), lambda n: managers.find_building(session, n))
             if l["id"] != old["id"]:
+                l["first_seen"] = min(l["first_seen"], listings.get(l["id"], l)["first_seen"])
                 state["seen"][l["id"]] = state["seen"].pop(old["id"], {"at": old["first_seen"]})
                 state.get("photos", {}).pop(old["id"], None)
                 del listings[old["id"]]
@@ -317,6 +322,17 @@ def main(argv=None):
             state["seen"][l["id"]] = seen[l["id"]]
             del listings[l["id"]]
             print(f"  same  {l['price']} {l['title'][:40]}: already found on {ad['source']}")
+    # An emailed card without an address, when another card shows the same photo at the same rent and says where it is.
+    def photo(l):
+        return urlsplit((l.get("images") or [""])[0]).path
+    for l in [l for l in listings.values() if l.get("from_email") and l.get("location_unknown") and photo(l)]:
+        other = next((o for o in listings.values() if o.get("from_email") and not o.get("location_unknown") and photo(o) == photo(l)
+                      and (o["price"], o.get("beds")) == (l["price"], l.get("beds"))), None)
+        if other:
+            seen[l["id"]] = {"at": stamp, "status": "excluded", "why": f"already found on {other['source']}"}
+            state["seen"][l["id"]] = seen[l["id"]]
+            del listings[l["id"]]
+            print(f"  same  {l['price']} {l['title'][:40]}: same photo as {other['title'][:40]}")
     # HotPads sends one card for a whole building ("from $4,375, studio to 2 beds"). When the building's
     # homes of that size are here from another site, those say more, so its card is dropped.
     for l in [l for l in listings.values() if l["source"] == "HotPads" and l.get("price_from")]:
