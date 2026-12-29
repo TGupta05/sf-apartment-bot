@@ -530,7 +530,7 @@ def _floors(name, prefix, url, building, address, units, cfg, **kw):
         PRICES[uid] = rent
         size = "Studio" if not beds else f"{beds} bedroom"
         out.append(_item(name, uid, url, title=f"{building} ({size})", price=rent, beds=beds, baths=baths, address=address,
-                         attrs=[f"{int(sqft)} sqft"] if sqft else [], **kw))
+                         attrs=[f"{int(sqft)} sqft"] if sqft else [], **({"price_from": True} if len(fits) > 1 else {}), **kw))
     return out
 
 

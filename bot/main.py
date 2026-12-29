@@ -20,14 +20,14 @@ import requests
 import yaml
 
 from . import craigslist, email_alerts, live, managers, photos
-from .evaluate import decide, different_unit, evaluate, recheck, restate, same_unit, share, share_by_building
+from .evaluate import decide, different_unit, evaluate, reaches, recheck, restate, same_address, same_unit, share, share_by_building, where
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "data" / "state.json"
 LISTINGS = ROOT / "docs" / "listings.json"
 KEEP_DAYS = 30
 MIN_GAP = 40        # minutes; GitHub is asked to start 3x an hour because it skips some
-RULES_VERSION = 9   # raise after changing the filters in the code (config.yaml changes are noticed)
+RULES_VERSION = 10   # raise after changing the filters in the code (config.yaml changes are noticed)
 
 
 class Seen(dict):
@@ -75,7 +75,7 @@ def find_on_map(l, session):
 
 
 def in_range(l, search):
-    return bool(l["price"]) and l["price"] <= search["max_price"] and (l.get("price_to") or l["price"]) >= search["min_price"]
+    return bool(l["price"]) and l["price"] <= search["max_price"] and reaches(l, search["min_price"])
 
 
 def newest_emails(items, floor):
@@ -214,9 +214,11 @@ def main(argv=None):
             prices[l["id"]] = l["price"]
             if l["images"]:
                 listings[l["id"]]["images"] = l["images"]
-            listings[l["id"]].pop("price_to", None)
-            if l.get("price_to"):
-                listings[l["id"]]["price_to"] = l["price_to"]
+            listings[l["id"]]["url"] = l["url"]
+            for k in ("price_to", "price_from"):
+                listings[l["id"]].pop(k, None)
+                if l.get(k):
+                    listings[l["id"]][k] = l[k]
         # Turned down for its price before, but the price is in range now.
         repriced = str((seen.get(l["id"]) or {}).get("why")).startswith(("under $", "over $", "no price")) and in_range(l, cfg["search"])
         if l["id"] not in seen or repriced:
@@ -315,6 +317,17 @@ def main(argv=None):
             state["seen"][l["id"]] = seen[l["id"]]
             del listings[l["id"]]
             print(f"  same  {l['price']} {l['title'][:40]}: already found on {ad['source']}")
+    # HotPads sends one card for a whole building ("from $4,375, studio to 2 beds"). When the building's
+    # homes of that size are here from another site, those say more, so its card is dropped.
+    for l in [l for l in listings.values() if l["source"] == "HotPads" and l.get("price_from")]:
+        other = next((o for o in listings.values() if o["source"] != "HotPads" and (o.get("beds") or 0) >= (l.get("beds") or 0)
+                      and same_address(where(l)[0], where(o)[0])), None)
+        if other:
+            share(other, l, l["source"])
+            seen[l["id"]] = {"at": stamp, "status": "excluded", "why": f"already found on {other['source']}"}
+            state["seen"][l["id"]] = seen[l["id"]]
+            del listings[l["id"]]
+            print(f"  same  {l['price']} {l['title'][:40]}: building already found on {other['source']}")
     share_by_building(listings.values())
     state["last_run"] = stamp
     save_json(STATE, state)

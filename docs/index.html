@@ -195,11 +195,12 @@ function toggleHidden(l) {
   render();
 }
 
-const rent = l => "$" + (l.price || 0).toLocaleString() + (l.price_to > l.price ? ` to $${l.price_to.toLocaleString()}` : "");
+const rent = l => (l.price_from ? "from $" : "$") + (l.price || 0).toLocaleString() + (l.price_to > l.price ? ` to $${l.price_to.toLocaleString()}` : "");
+const size = l => !l.beds ? "? bd" : l.beds_from == null || l.beds_from >= l.beds ? `${l.beds} bd` : `${l.beds_from || "studio"} to ${l.beds} bd`;
 const safe = u => /^https?:\/\//i.test(u || "") ? u : "#";
 function card(l) {
   const hidden = store.get("hidden");
-  const beds = l.beds ? `${l.beds} bd` : "? bd", baths = ` · ${l.baths || "?"} ba`;
+  const beds = size(l), baths = ` · ${l.baths || "?"} ba`;
   const img = l.images && l.images[0]
     ? el("img", { src: safe(l.images[0]), alt: "", loading: "lazy", referrerpolicy: "no-referrer" })
     : el("div", { class: "noimg" }, l.image_count === 0 ? "No photos in the ad" : `Photos on ${l.source}`);
@@ -378,7 +379,7 @@ function mini(l) {
     l.images && l.images[0] && el("a", link, el("img", { src: safe(l.images[0]), alt: "", referrerpolicy: "no-referrer" })),
     el("div", { class: "head" },
       el("span", { class: "price" }, rent(l)),
-      el("span", { class: "meta" }, `${l.beds || "?"} bd · ${l.baths || "?"} ba`)),
+      el("span", { class: "meta" }, `${size(l)} · ${l.baths || "?"} ba`)),
     el("a", { class: "title", ...link }, l.title || "(no title)"),
     el("div", { class: "meta", style: "white-space: normal" }, [l.address, titleCase(l.neighborhood), ...notes(l)].filter(Boolean).join(" · ")),
     l.approx && el("div", { class: "meta" }, "General area only: the ad gives no address"),

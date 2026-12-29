@@ -398,6 +398,13 @@ def recheck(listing, cfg):
     return decide(listing, cfg)
 
 
+def reaches(listing, floor):
+    """True when the rent, or any part of a building's range, is at least the minimum. A building
+    "from $3,200" has dearer homes too, so it counts when it starts within 30% of the minimum."""
+    price = listing["price"]
+    return (listing.get("price_to") or price) >= floor or bool(listing.get("price_from") and price >= 0.7 * floor)
+
+
 def decide(listing, cfg):
     """Status and rank, from the features and scam score already on the listing."""
     s, f, score = cfg["search"], listing, listing["scam_score"]
@@ -414,7 +421,7 @@ def decide(listing, cfg):
         return exclude("no price")
     if price > s["max_price"]:
         return exclude(f"over ${s['max_price']:,}")
-    if (listing.get("price_to") or price) < s.get("min_price", 0):  # a building's range counts if any of it fits
+    if not reaches(listing, s.get("min_price", 0)):
         return exclude(f"under ${s['min_price']:,}")
     if listing.get("beds") is not None and listing["beds"] < s["min_bedrooms"]:
         return exclude("too few bedrooms")

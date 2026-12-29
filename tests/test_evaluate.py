@@ -654,17 +654,10 @@ def test_buildings_that_rent_both_kinds():
     assert f("Furnished or Unfinished", "furnished") == "maybe" and f("Furnished Units Available", "furnished") == "maybe" and f("Furnished 2BR", "furnished") is True
 
 
-def test_hotpads_emails_keep_their_name_and_are_read():
-    from bot.email_alerts import _site_for, parse_email_html
+def test_hotpads_emails_keep_their_name():
+    from bot.email_alerts import _site_for
     assert _site_for("HotPads <alerts@mail.zillow.com>") == "HotPads"
     assert _site_for("Zillow <instant-updates@mail.zillow.com>") == "Zillow"
-    a, b = parse_email_html(
-        '<html><body><table><tr><td><a href="https://hotpads.com/x/1"><img src="https://photos.zillowstatic.com/fp/a.jpg" width="300"></a></td></tr>'
-        '<tr><td><a href="https://hotpads.com/x/1"><b>$4,200</b></a><br>2 beds, 1 bath, 900 sqft<br>4155 Cesar Chavez St, San Francisco, CA 94131</td></tr></table>'
-        '<table><tr><td><p>1040 Dolores St #3</p><p>San Francisco, CA</p><p>$5,100/mo</p><p>1 Bed &middot; 1 Bath</p>'
-        '<a href="https://hotpads.com/y/2">View listing</a></td></tr></table></body></html>', "HotPads")
-    assert (a["title"], a["price"], a["beds"], len(a["images"])) == ("4155 Cesar Chavez St", 4200, 2, 1)
-    assert (b["title"], b["price"], b["beds"], b["source"]) == ("1040 Dolores St #3", 5100, 1, "HotPads")
 
 
 def test_building_shows_cheapest_home_in_range_per_bedroom_count():
@@ -678,3 +671,56 @@ def test_building_shows_cheapest_home_in_range_per_bedroom_count():
     one, two = managers._floors("Greystar", "gs:p_1", "https://x", "Alchemy", "200 Buchanan St", units, cfg)
     assert (one["price"], one["beds"], one["id"], two["price"]) == (5000, 1, "gs:p_1:1br", 7460)
     assert managers.greystar_units("no homes listed") == []
+
+
+def test_from_prices_of_buildings():
+    from bot.email_alerts import make_listing
+    from bot.evaluate import reaches
+    from bot.main import in_range
+    a = make_listing("$3,985+/mo Studio to 2 beds The Madelon 2823 18th St, San Francisco, CA 94110 Contact View listing", "https://hotpads.com/a", "HotPads")
+    assert (a["price"], a["beds_from"], a["beds"], a["price_from"], a["title"]) == (3985, 0, 2, True, "The Madelon, 2823 18th St")
+    low = make_listing("$3,200+/mo Studio to 2 beds 12 Noe St, San Francisco, CA 94114 View listing", "https://hotpads.com/b", "HotPads")
+    assert in_range(low, CFG["search"])
+    assert run(**{**low, "neighborhood": "castro"})["status"] == "confirm"
+    assert not reaches({"price": 1500, "price_from": True}, 3500) and not reaches({"price": 3200}, 3500)
+    one = make_listing("$4,200 2 beds, 1 bath 14 Noe St, San Francisco, CA 94114", "https://hotpads.com/c", "HotPads")
+    assert "price_from" not in one and "beds_from" not in one
+    span = make_listing("$3,626 - $7,788 Studio - 3 Beds | 1 - 2 Baths 12 Noe St San Francisco, CA 94114 View Listing", "https://x", "Apartments.com")
+    assert (span["price"], span["price_to"], span["beds"]) == (3626, 7788, 3) and "price_from" not in span
+
+
+def test_real_hotpads_card_layout():
+    from bot.email_alerts import parse_email_html
+    def card(price, beds, name, photo):
+        q = "?ref=savedSearch&nid=abc"
+        return (f'<table><tr><td><a href="https://hotpads.com/{photo}/pad{q}"><img src="https://hotpads.com/photo/stream/{photo}.thumb{q}" width="1" height="1" alt="Rental property"></a></td>'
+                f'<td><p>{price}/mo</p><p><img src="https://nodes3cdn.hotpads.com/static/media/total-price.png" width="14px" height="14px">Total price</p><p>{beds}</p><p>{name}</p>'
+                f'<a href="https://hotpads.com/{photo}/pad{q}">View listing</a></td></tr></table>')
+    html = "<html><body>" + card("$4,463+", "1 bed", "Vara 1600 15th St, San Francisco, CA 94103", "aa") + card("$6,095+", "Studio to 2 beds", "1320-1380 Lombard San Francisco, CA 94109", "bb") + "</body></html>"
+    a, b = parse_email_html(html.replace("<p>Total price</p>", ""), "HotPads")
+    assert (a["title"], a["images"], a["url"]) == ("Vara, 1600 15th St", ["https://hotpads.com/photo/stream/aa.medium"], "https://hotpads.com/aa/pad")
+    assert (b["title"], b["price"], b["beds"], b["images"]) == ("1320-1380 Lombard", 6095, 2, ["https://hotpads.com/photo/stream/bb.medium"])
+
+
+def test_hotpads_headings_are_not_listings_and_addresses_are_clean():
+    from bot.email_alerts import make_listing, parse_email_html, place_listing
+    card = '<table><tr><td><p>$3,800/mo</p><p>1 bed</p><p>3538 18th St</p><p>San Francisco, CA 94110</p><a href="https://hotpads.com/a/pad?nid=1">View listing</a></td></tr></table>'
+    html = ('<html><body><div><p>New rentals that match your <a href="https://hotpads.com/s">saved search</a></p><p>San Francisco</p><p>$3500-$10000</p>'
+            + card + '<a href="https://hotpads.com/all">See all homes</a></div></body></html>')
+    one, = parse_email_html(html, "HotPads")
+    assert (one["price"], one.get("price_to"), one["title"], one["url"]) == (3800, None, "3538 18th St", "https://hotpads.com/a/pad")
+
+    def read(text):
+        return make_listing(text + " Contact View listing", "https://hotpads.com/x", "HotPads")
+    for text, title, address in (
+            ("$4,984+/mo New! 1 to 3 beds The Landing 1395 22nd St, San Francisco, CA 94107", "The Landing, 1395 22nd St", "1395 22nd St, San Francisco, CA 94107"),
+            ("$5,140+/mo 1 to 2 beds 500 Stanyan Street 500 Stanyan St, San Francisco, CA 94117", "500 Stanyan St", "500 Stanyan St, San Francisco, CA 94117"),
+            ("$4,329+/mo Studio to 2 beds Potrero 1010 1010 16th St, San Francisco, CA 94107", "Potrero 1010, 1010 16th St", "1010 16th St, San Francisco, CA 94107"),
+            ("$4,295/mo Studio to 3 beds 1369 Hyde San Francisco, CA 94109", "1369 Hyde", "1369 Hyde, San Francisco, CA 94109"),
+            ("$5,000/mo 2 beds 12 Noe Street, #7 12 Noe St, San Francisco, CA 94114", "12 Noe Street, #7", "12 Noe St, San Francisco, CA 94114"),
+            ("New rentals that match your saved search San Francisco $3500-$10000 $5,902+/mo New! 2 to 3 beds The Grid 1468 25th St, San Francisco, CA 94107", "The Grid, 1468 25th St", "1468 25th St, San Francisco, CA 94107")):
+        l = read(text)
+        assert (l["title"], l["address"], l.get("price_to")) == (title, address, None), text
+    nowhere = lambda *a: (None, None)
+    assert not place_listing(read("$4,395/mo 1 bed 4424 San Francisco, CA 94121"), ["castro"], nowhere)["location_unknown"]
+    assert place_listing(read("$4,395/mo 1 bed 4424 San Francisco, CA 94114"), ["castro"], nowhere)["location_unknown"]

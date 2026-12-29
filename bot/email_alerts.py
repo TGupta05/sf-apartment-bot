@@ -40,6 +40,8 @@ MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()  # IMAP wants
 PRICE = re.compile(r"\$\s?(\d{1,2},?\d{3})(?!\d)")
 PRICE_RANGE = re.compile(r"\$\s?(\d{1,2},?\d{3})\s*(?:to|-|\u2013)\s*\$?\s?(\d{1,2},?\d{3})(?!\d)")
 BEDS = re.compile(r"(\d+)\s*(?:bd|bds|bed|beds|br|bedrooms?)\b", re.I)
+FROM_PRICE = re.compile(r"\$\s?\d{1,2},?\d{3}\s*\+")  # "$3,985+/mo"
+BED_RANGE = re.compile(r"\b(studio|\d+)\s*(?:beds?\s*)?(?:to|-|\u2013)\s*(\d+)\s*(?:bd|beds?|br|bedrooms?)\b", re.I)
 BATHS = re.compile(r"(\d+(?:\.\d)?)\s*(?:ba|bath|baths|bathrooms?)\b", re.I)
 ADDRESS = re.compile(r"\b\d{1,5}(?:\s+[A-Z0-9][A-Za-z0-9'.-]*){1,4}?\s+(?:St|Street|Ave|Avenue|Blvd|Way|Ter|Terrace|Pl|Place|Ct|Dr|Rd|Ln|Hwy|Plz|Aly)\b[^,\n$]*(?:,\s*[^,\n$]+)?(?:,\s*CA\s*\d{5})?")
 
@@ -55,6 +57,11 @@ def _site_for(text):
     return None
 
 
+def _no_ids(url):
+    """HotPads links and photos work without the part that identifies whose alert it was; the dashboard is public."""
+    return _clean_url(url) if re.match(r"https?://(www\.)?hotpads\.com/", url or "") else url
+
+
 def _clean_url(url):
     parts = urlsplit(url)
     return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
@@ -62,7 +69,7 @@ def _clean_url(url):
 
 def _place(text):
     """Street address or building name on a listing card."""
-    t = re.sub(r"\$\s?[\d,]+(/mo)?(\s*(to|-|\u2013)\s*\$\s?[\d,]+)?", "|", re.sub(r"\s+", " ", text))  # "$6,295 251 San Jose Avenue"
+    t = re.sub(r"\$\s?[\d,]+\+?(/mo)?(\s*(to|-|\u2013)\s*\$\s?[\d,]+)?", "|", re.sub(r"\s+", " ", text))  # "$6,295 251 San Jose Avenue"
     addr = ADDRESS.search(re.sub(r"\d+\s*(sq\.? ?ft|sqft)", "|", t, flags=re.I))
     m = re.search(r"\d\s*(?:ba|baths?|bathrooms?)\b(?:\s*\|\s*[\d,]+\s*sq\.?\s*ft)?\s*(.+?)"
                   r"(?:,?\s*San Francisco\b(?!,? San Francisco)|\s*Total Monthly Price|\s*View Listing|$)", t, re.I)
@@ -71,6 +78,7 @@ def _place(text):
         # Building cards leave out beds and baths: "$3,995 to $6,195 642 Alvarado, San Francisco View Listing"
         m = re.search(r"\|\s*(?:Total Monthly Price)?[\s|]*([^|$]{3,60}?),?\s*(?:San Francisco\b|View Listing)", t, re.I)
         name = m.group(1).strip(" ,|") if m else ""
+        name = re.sub(r"^(?:(?:New!|Total price)\s*)*(?:studio|\d+)(?:\s*(?:to|-|\u2013)\s*\d+)?\s*beds?\s+(?!\W*\d+(?:\.\d)?\s*ba)", "", name, flags=re.I)  # HotPads
         if re.match(r"(\d+(\.\d)?|studio)\s*(beds?|bd|br|baths?|ba|sq)?\b.{0,3}\d*\s*(beds?|baths?|bd|br|ba|sq)", name, re.I):
             name = ""
     # Zillow puts "| -- sqft | Pets" before the address; some buildings lead with a name.
@@ -83,9 +91,44 @@ def _place(text):
     return re.sub(r",?\s*(San Francisco.*|View Listing.*)$", "", addr.group(0)).strip() if addr else ""
 
 
+# "$4,984+/mo New! Total price 1 to 3 beds The Landing 1395 22nd St, San Francisco, CA 94107 Contact View listing"
+HOTPADS_CARD = re.compile(
+    r"\$[\d,]+\+?/mo\s+(?:(?:New!|Total price|Price (?:drop|cut|reduced)!?)\s+)*(?:(?:studio|\d+)(?:\s*(?:to|-|\u2013)\s*\d+)?(?:\s*(?:beds?|bd))?\b[\s,|]*)?"
+    r"(?:[\d.]+(?:\s*(?:to|-|\u2013)\s*[\d.]+)?\s*(?:baths?|ba)\b[\s,|]*)?(?:[\d,]+\+?\s*sq\.?\s*ft\.?[\s,|]*)?(?P<place>.*?),?\s*San Francisco,\s*CA\s*(?P<zip>\d{5})", re.I)
+
+
+def _hotpads_card(text):
+    """The first listing in a piece of a HotPads email, without the "Your saved search
+    San Francisco $3500-$10000" heading above it. "" when there is none."""
+    m = re.search(r"\$[\d,]+\+?/mo\b", text)
+    return re.split(r"(?<=View listing)", text[m.start():])[0] if m else ""
+
+
+def _hotpads_place(text):
+    """(title, street, zip): "The Landing 1395 22nd St" is a building's name and then its address."""
+    m = HOTPADS_CARD.match(text)
+    if not m:
+        return "", "", ""
+    place = m.group("place").strip(" ,|")
+    starts = list(re.finditer(r"(?<!\S)\d{1,5}[A-Z]?(?:-\d{1,5})?\s+(?:\d+(?:st|nd|rd|th)\b|[A-Za-z])", place, re.I))
+    if not starts:
+        return place, "", m.group("zip")
+    street, name = place[starts[-1].start():], place[:starts[-1].start()].strip(" ,|")
+    if "#" in name:
+        return name, street, m.group("zip")
+    repeated = re.match(r"\d+", street).group(0) in re.findall(r"\d+", name[:6]) and not re.match(r"[A-Za-z]", name)
+    return (f"{name}, {street}" if name and not repeated else street), street, m.group("zip")
+
+
+# San Francisco zip codes with none of the wanted neighborhoods in them.
+FAR_ZIPS = {"94104", "94105", "94108", "94111", "94112", "94121", "94123", "94124", "94130", "94132", "94133", "94134", "94158"}
+
+
 def make_listing(text, href, site, image=None):
     """One listing from the text of its card in an email."""
     text = re.sub(r"\s+", " ", text).strip()
+    if site == "HotPads":
+        text = _hotpads_card(text) or text
     prices = [int(p.replace(",", "")) for p in PRICE.findall(text)]
     prices = [p for p in prices if p >= 500]
     span = PRICE_RANGE.search(text)
@@ -94,24 +137,36 @@ def make_listing(text, href, site, image=None):
     # Links are often one-off tracking links, so the place identifies a listing.
     key = f"{place.lower()}|{beds.group(1) if beds else ''}" if place else _clean_url(href)
     place = place.rstrip(" *")
+    title, address = place, f"{place}, San Francisco, CA" if re.match(r"\d+(\w|-\d+)?\s+\w", place) else ""
+    if site == "HotPads" and HOTPADS_CARD.match(text):
+        title, street, zipcode = _hotpads_place(text)
+        address = f"{street}, San Francisco, CA {zipcode}" if street else ""
+        key = f"{(street or title + zipcode).lower()}|{beds.group(1) if beds else ''}"
     item = {
         "id": f"{site.lower()}:" + hashlib.sha1(key.encode()).hexdigest()[:12],
         "source": site,
-        "url": href,
-        "title": place or text[:90],
+        "url": _no_ids(href),
+        "title": title or text[:90],
         "price": min(prices) if prices else None,
         "beds": int(beds.group(1)) if beds else None,
         "baths": float(baths.group(1)) if baths else None,
-        "address": f"{place}, San Francisco, CA" if re.match(r"\d+(\w|-\d+)?\s+\w", place) else "",
+        "address": address,
         "lat": None, "lon": None, "neighborhood": None,
         "body": text,
         "attrs": [],
-        "images": [image] if image else [],
+        "images": [_no_ids(image).replace(".thumb", ".medium") if "hotpads.com" in image else image] if image else [],  # HotPads emails link tiny ones
         "image_count": None,
         "from_email": True,
     }
     if top and prices and top > min(prices):
         item["price_to"] = top
+    sizes = BED_RANGE.search(text)
+    sizes = sizes if sizes and (sizes.group(1).lower() == "studio" or int(sizes.group(1)) < int(sizes.group(2))) else None
+    if sizes:  # a building: "Studio to 2 beds"
+        item["beds"] = int(sizes.group(2))
+        item["beds_from"] = 0 if sizes.group(1).lower() == "studio" else int(sizes.group(1))
+    if "price_to" not in item and (sizes or FROM_PRICE.search(text)):
+        item["price_from"] = True  # the cheapest home there; bigger ones cost more
     if re.search(r"\|\s*Pets\b", text):  # Zillow's own tag
         item["likely"] = {"cats": ["yes", "Zillow says pets are allowed"]}
     return item
@@ -133,16 +188,18 @@ def place_listing(item, wanted, geocode, find_building=None):
     item["neighborhood"] = nh.from_text(item["title"], wanted)
     if item["neighborhood"] or nh.is_known_other(item["title"] + " " + item["body"]):
         return item
-    item["location_unknown"] = item["lat"] is None
+    zips = set(re.findall(r"\bCA (94\d{3})\b", item["body"]))
+    item["location_unknown"] = item["lat"] is None and not (zips and zips <= FAR_ZIPS)
     return item
 
 
 def reread(old, wanted, geocode, find_building=None):
     """A saved listing read again from its email text, after a change to the parser."""
     new = place_listing(make_listing(old["body"], old["url"], old["source"]), wanted, geocode, find_building)
-    old.pop("price_to", None)
-    old = {**old, **{k: new[k] for k in ("price_to", "likely") if k in new}}
-    return {**old, **{k: new[k] for k in ("id", "title", "price", "beds", "baths", "address", "lat", "lon", "neighborhood", "location_unknown")}}
+    for k in ("price_to", "price_from", "beds_from"):
+        old.pop(k, None)
+    old = {**old, **{k: new[k] for k in ("price_to", "price_from", "beds_from", "likely") if k in new}}
+    return {**old, **{k: new[k] for k in ("id", "url", "title", "price", "beds", "baths", "address", "lat", "lon", "neighborhood", "location_unknown")}}
 
 
 def _subject(msg):
@@ -171,7 +228,8 @@ def real_photo(url):
 def _photos_in(block):
     for el in block.find_all(True):
         style = re.search(r"url\(\s*['\"]?(https?://[^'\")\s]+)", el.get("style") or "")
-        small = any(re.fullmatch(r"\d{1,2}(px)?", str(el.get(k) or "")) for k in ("width", "height"))
+        # HotPads sizes its photos with styles and gives them width="1" height="1", like a tracking pixel.
+        small = "/photo/stream/" not in (el.get("src") or "") and any(re.fullmatch(r"\d{1,2}(px)?", str(el.get(k) or "")) for k in ("width", "height"))
         for url in (el.get("src") if el.name == "img" and not small else None, el.get("background"), style and style.group(1)):
             if real_photo(url):
                 yield url
@@ -213,6 +271,8 @@ def parse_email_html(html, site):
                 break
         if not text or not PRICE.search(text) or len(text) > 600:
             continue  # not a card, or we climbed into the whole email
+        if site == "HotPads" and (not text.startswith("$") or len(re.findall(r"\$[\d,]+\+?/mo\b", text)) != 1):
+            continue  # the email's heading or footer, or several listings at once
         item = make_listing(text, href, site, _photo(block))
         kept = found.setdefault(item["id"], item)
         kept["images"] = kept["images"] or item["images"]
